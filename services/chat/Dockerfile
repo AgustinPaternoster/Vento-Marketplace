@@ -10,7 +10,7 @@ RUN npm install
 
 COPY . .
 
-EXPOSE 3002
+EXPOSE 3004
 
 # Command progress (hot reload)
 CMD ["npm", "run", "dev"]

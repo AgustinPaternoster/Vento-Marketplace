@@ -2,15 +2,18 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-# Copy package.json
-COPY package*.json ./
+# Crear carpeta de uploads y asignar permisos al usuario 'node' (seguridad)
+RUN mkdir -p /uploads && chown -R node:node /uploads
 
-# Depedencies
+COPY package*.json ./
 RUN npm install
 
 COPY . .
 
-EXPOSE 3002
+# Puerto interno de Media
+EXPOSE 3003
 
-# Command progress (hot reload)
+# Cambiamos al usuario node para ejecutar (buena práctica, opcional)
+USER node
+
 CMD ["npm", "run", "dev"]

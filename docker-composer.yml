@@ -1,0 +1,122 @@
+version: '3.8'
+
+services:
+  gateway:
+    image: nginx:alpine
+    container_name: tr_gateway
+    ports:
+      - "443:443"
+    volumes:
+      - ./infra/nginx/conf.d:/etc/nginx/conf.d
+      - ./infra/nginx/certs:/etc/nginx/certs
+    depends_on:
+      - frontend
+      - bff
+      - chat
+    networks:
+      - trans_net
+
+# Unified Database (Contains 3 logical databases) 
+  postgres:
+    image: postgres:15-alpine
+    container_name: tr_postgres
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+# This script will create the 3 databases on startup so that it doesn't overload the RAM.    
+    volumes:
+      - ./infra/postgres/init_dbs.sh:/docker-entrypoint-initdb.d/init_dbs.sh
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - trans_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER}"]
+      interval: 5s
+      retries: 5
+
+  # --- Services ---
+
+  # Frontend (React)
+  frontend:
+    build: ./services/frontend
+    container_name: tr_frontend
+    environment:
+      VITE_API_URL: https://localhost/api
+      VITE_WS_URL: wss://localhost/chat
+    networks:
+      - trans_net
+
+  # BFF (Backend For Frontend) - The logic orchestrator
+  bff:
+    build: ./services/bff
+    container_name: tr_bff
+    environment:
+      PORT: 3000
+      AUTH_URL: http://auth:3001
+      CATALOG_URL: http://catalog:3002
+      MEDIA_URL: http://media:3003
+    depends_on:
+      - auth
+      - catalog
+      - media
+    networks:
+      - trans_net
+
+  # Microservice 1: Auth
+  auth:
+    build: ./services/auth
+    container_name: tr_auth
+    environment:
+      PORT: 3001
+      DATABASE_URL: postgres://${DB_USER}:${DB_PASS}@postgres:5432/auth_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - trans_net
+
+  # Microservice 2: Catalog (Products + PostGIS for geolocation)
+  catalog:
+    build: ./services/catalog
+    container_name: tr_catalog
+    environment:
+      PORT: 3002
+      DATABASE_URL: postgres://${DB_USER}:${DB_PASS}@postgres:5432/catalog_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - trans_net
+
+  # Microservice 3: Media (File Management)
+  media:
+    build: ./services/media
+    container_name: tr_media
+    environment:
+      PORT: 3003
+      UPLOAD_DIR: /uploads
+    volumes:
+      - media_hdd:/uploads # File persistence (Your "HDD")
+    networks:
+      - trans_net
+
+  # Microservice 4: Chat (WebSockets)
+  chat:
+    build: ./services/chat
+    container_name: tr_chat
+    environment:
+      PORT: 3004
+      DATABASE_URL: postgres://${DB_USER}:${DB_PASS}@postgres:5432/chat_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - trans_net
+
+volumes:
+  db_data:
+  media_hdd:
+
+networks:
+  trans_net:
+    driver: bridge
