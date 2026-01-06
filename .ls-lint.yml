@@ -1,0 +1,43 @@
+# .ls-lint.yml
+
+ls:
+  .js: kebab-case
+  .ts: kebab-case
+  .css: kebab-case
+  .html: kebab-case
+  .json: kebab-case
+  .d.ts: kebab-case
+  
+  # Regla: Carpetas en minúsculas/kebab-case
+  .dir: kebab-case
+
+  # Regla: Imágenes
+  .png: snake_case | kebab-case
+  .jpg: snake_case | kebab-case
+  .webp: snake_case | kebab-case
+  
+  # Regla específica: Componentes Frontend (PascalCase)
+  services/frontend/src/components:
+    .jsx: PascalCase
+    .tsx: PascalCase
+    .vue: PascalCase
+    .dir: PascalCase | kebab-case
+
+ignore:
+  - .git
+  - node_modules
+  - .github
+  - dist
+  - build
+  - .eslintrc.js
+  - eslint.config.mjs
+  
+
+  - .vscode                   # Configuración del IDE
+  - .idea                     # Configuración de JetBrains (por si acaso)
+  - infra/nginx/conf.d        # Estándar de Nginx (conf.d usa punto)
+  
+
+  - services/frontend/tsconfig.app.json
+  - services/frontend/tsconfig.node.json
+  - services/frontend/vite.config.ts
