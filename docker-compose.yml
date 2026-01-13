@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   gateway:
     image: nginx:alpine
@@ -45,13 +43,18 @@ services:
       VITE_WS_URL: wss://localhost/chat
     networks:
       - trans_net
+    volumes:
+      - ./services/frontend:/app
+      - /app/node_modules
 
   # BFF (Backend For Frontend) - The logic orchestrator
   bff:
     build: ./services/bff
     container_name: tr_bff
     environment:
-      PORT: 3000
+      PORT: ${BFF_PORT}
+      HOST: ${DOCKER_HOST_IP}
+      SERVICE_NAME: "BFF Service"
       AUTH_URL: http://auth:3001
       CATALOG_URL: http://catalog:3002
       MEDIA_URL: http://media:3003
@@ -61,17 +64,25 @@ services:
       - media
     networks:
       - trans_net
+    volumes:
+      - ./services/bff/src:/app
+      - /app/node_modules
 
   # Microservice 1: Auth
   auth:
     build: ./services/auth
     container_name: tr_auth
     environment:
-      PORT: 3001
+      PORT: ${AUTH_PORT}
+      HOST: ${DOCKER_HOST_IP}
+      SERVICE_NAME: "Auth Service"
       DATABASE_URL: postgres://${DB_USER}:${DB_PASS}@postgres:5432/auth_db
     depends_on:
       postgres:
         condition: service_healthy
+    volumes:
+      - ./services/auth/src:/app
+      - /app/node_modules
     networks:
       - trans_net
 
@@ -80,11 +91,16 @@ services:
     build: ./services/catalog
     container_name: tr_catalog
     environment:
-      PORT: 3002
+      PORT: ${CATALOG_PORT}
+      HOST: ${DOCKER_HOST_IP}
+      SERVICE_NAME: "Catalog Service"
       DATABASE_URL: postgres://${DB_USER}:${DB_PASS}@postgres:5432/catalog_db
     depends_on:
       postgres:
         condition: service_healthy
+    volumes:
+      - ./services/catalog/src:/app
+      - /app/node_modules
     networks:
       - trans_net
 
@@ -93,10 +109,14 @@ services:
     build: ./services/media
     container_name: tr_media
     environment:
-      PORT: 3003
+      PORT: ${MEDIA_PORT}
+      HOST: ${DOCKER_HOST_IP}
+      SERVICE_NAME: "Media Service"
       UPLOAD_DIR: /uploads
     volumes:
       - media_hdd:/uploads # File persistence (Your "HDD")
+      - ./services/media/src:/app
+      - /app/node_modules
     networks:
       - trans_net
 
@@ -105,11 +125,16 @@ services:
     build: ./services/chat
     container_name: tr_chat
     environment:
-      PORT: 3004
+      PORT: ${CHAT_PORT}
+      HOST: ${DOCKER_HOST_IP}
+      SERVICE_NAME: "Chat Service"
       DATABASE_URL: postgres://${DB_USER}:${DB_PASS}@postgres:5432/chat_db
     depends_on:
       postgres:
         condition: service_healthy
+    volumes:
+      - ./services/chat/src:/app
+      - /app/node_modules
     networks:
       - trans_net
 
