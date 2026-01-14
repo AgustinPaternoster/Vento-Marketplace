@@ -16,17 +16,29 @@ services:
 
 # Unified Database (Contains 3 logical databases) 
   postgres:
-    image: postgres:15-alpine
+    image: postgis/postgis:15-3.5-alpine
     container_name: tr_postgres
     environment:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASS}
+      AUTH_DB_USER: ${AUTH_DB_USER}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD}
+      AUTH_DB_NAME: ${AUTH_DB_NAME}
+      CHAT_DB_USER: ${CHAT_DB_USER}
+      CHAT_DB_PASSWORD: ${CHAT_DB_PASSWORD}
+      CHAT_DB_NAME: ${CHAT_DB_NAME}
+      CATALOG_DB_USER: ${CATALOG_DB_USER}
+      CATALOG_DB_PASSWORD: ${CATALOG_DB_PASSWORD}
+      CATALOG_DB_NAME: ${CATALOG_DB_NAME}
 # This script will create the 3 databases on startup so that it doesn't overload the RAM.    
     volumes:
       - ./infra/postgres/init_dbs.sh:/docker-entrypoint-initdb.d/init_dbs.sh
       - db_data:/var/lib/postgresql/data
     networks:
       - trans_net
+    ## TMP: temporary configuration to access external access ##
+    ports:
+      - 5432:5432 
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER}"]
       interval: 5s
