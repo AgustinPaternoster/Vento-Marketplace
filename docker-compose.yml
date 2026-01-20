@@ -105,7 +105,7 @@ services:
       PORT: ${CATALOG_PORT}
       HOST: ${DOCKER_HOST_IP}
       SERVICE_NAME: "Catalog Service"
-      DATABASE_URL: postgres://${DB_USER}:${DB_PASS}@postgres:5432/catalog_db
+      DATABASE_URL: postgres://${CATALOG_DB_USER}:${CATALOG_DB_PASSWORD}@postgres:5432/${CATALOG_DB_NAME}
     depends_on:
       postgres:
         condition: service_healthy
