@@ -7,7 +7,7 @@ const sleep = (ms) =>new Promise ((resolve) => setTimeout(resolve, ms));
 export async function dbmigrations(fastify){
     const __dirname = fileURLToPath(new URL('.', import.meta.url));
     const dirpath = join(__dirname, '/migrations');
-    let maxRetries = 5;
+    const maxRetries = 5;
     let currentRetries = 0;
 
     while(currentRetries < maxRetries)
@@ -18,7 +18,7 @@ export async function dbmigrations(fastify){
                 const files = await readdir(dirpath);
                 for (let file of files){                   
                     const sqlstatment = await readFile(join(dirpath,file),'utf8');
-                    const result = await client.query(sqlstatment);
+                    await client.query(sqlstatment);
                 }
             }catch(error){
                 if(client)
