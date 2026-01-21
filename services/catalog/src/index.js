@@ -1,7 +1,7 @@
 import Fastify from 'fastify';
 import routes from './routes/catalog-routes.js';
 import { dbmigrations } from './db-migrations.js';
-import {fastifyPostgres} from '@fastify/postgres'
+import {fastifyPostgres} from '@fastify/postgres';
 
 const fastify = Fastify({logger:true});
 const SERVICE_NAME = process.env.SERVICE_NAME;
@@ -9,7 +9,7 @@ const SERVICE_NAME = process.env.SERVICE_NAME;
 await fastify.register(routes);
 await fastify.register(fastifyPostgres, {
   connectionString: process.env.DATABASE_URL
-})
+});
 
 const start = async () => {
   try {

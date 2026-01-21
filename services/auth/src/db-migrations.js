@@ -23,16 +23,16 @@ export async function dbmigrations(fastify){
             }catch(error){
                 if(client)
                     client.release();
-                throw new Error(`Migration failed in: ${error.message}`)
+                throw new Error(`Migration failed in: ${error.message}`);
             }
             client.release();
             return;
         }
         catch(connError)
         {
-            if(connError.message.includes('Migration failed in'))
+            if(connError.message.includes('Migration failed in:'))
                 throw ("error");
-            console.log(`Conection failes (Attempt ${currentRetries}/${maxRetries})`);
+            console.log(`connection failed (Attempt ${currentRetries}/${maxRetries})`);
             currentRetries++;
             await sleep(3000); 
         }

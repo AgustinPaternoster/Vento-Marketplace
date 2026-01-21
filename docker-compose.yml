@@ -36,6 +36,7 @@ services:
       - db_data:/var/lib/postgresql/data
     networks:
       - trans_net
+# TMP : port exposed temporally for testing purpose    
     ports:
       - 5432:5432
     healthcheck:
@@ -139,7 +140,7 @@ services:
       PORT: ${CHAT_PORT}
       HOST: ${DOCKER_HOST_IP}
       SERVICE_NAME: "Chat Service"
-      DATABASE_URL: postgres://${DB_USER}:${DB_PASS}@postgres:5432/chat_db
+      DATABASE_URL: postgres://${CHAT_DB_USER}:${CHAT_DB_PASSWORD}@postgres:5432/${CHAT_DB_NAME}
     depends_on:
       postgres:
         condition: service_healthy
