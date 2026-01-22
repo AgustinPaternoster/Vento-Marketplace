@@ -28,7 +28,9 @@ export default [
       "camelcase": ["error", { "properties": "always" }],
 
       // PascalCase para Clases (Constructores)
-      "new-cap": ["error", { "newIsCap": true, "capIsNew": true }],
+      "new-cap": ["error", { "newIsCap": true, "capIsNew": true,"capIsNewExceptions": ["Fastify"] }],
+
+      // Prohibido var, priorizar const
       "no-var": "error",
       "prefer-const": "error",
       "no-unused-vars": "off",

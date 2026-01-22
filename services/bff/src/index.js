@@ -1,19 +1,42 @@
-const fastify = require('fastify')({ logger: true });
-const SERVICE_NAME = process.env.SERVICE_NAME || 'Unknown Service';
+import Fastify from 'fastify';
+import fastifyCookie from '@fastify/cookie';
+
+//rutas (proxies)
+import authRoutes from './routes/auth-routes.js';
+import catalogRoutes from './routes/catalog-routes.js';
+import mediaRoutes from './routes/media-routes.js';
+
+const fastify = Fastify({ 
+  logger: true,
+  // Importante: Aumentar el límite del body si vamos a pasar archivos grandes
+  // Pero como las imagenes pesan maximo 2mb supongo que con 10mb es suficiente
+  bodyLimit: 1048576 * 10 // 10MB
+});
+
+
+const PORT = parseInt(process.env.PORT);
+const HOST = process.env.HOST || '0.0.0.0';
+fastify.register(fastifyCookie);
+
+
+fastify.register(authRoutes, { prefix: '/auth' });
+fastify.register(catalogRoutes, { prefix: '/catalog' });
+fastify.register(mediaRoutes, { prefix: '/media' });
+
 fastify.get('/', async () => {
   return { 
-    hello: 'world', 
-    service: SERVICE_NAME,
-    port: process.env.PORT 
+    service: process.env.SERVICE_NAME, 
+    status: 'OK', 
+    timestamp: new Date() 
   };
 });
 
 const start = async () => {
   try {
-    const PORT = process.env.PORT;
-    const HOST = process.env.HOST;
-    await fastify.listen({ port: parseInt(PORT), host: HOST });
-    console.log(`Servidor ${SERVICE_NAME} corriendo en http://${HOST}:${PORT}`);
+    await fastify.listen({ port: PORT, host: HOST });
+    console.log(`🚀 BFF Service corriendo en http://${HOST}:${PORT}`);
+    console.log(`🔗 Conectado a Auth: ${process.env.AUTH_URL}`);
+    console.log(`🔗 Conectado a Catalog: ${process.env.CATALOG_URL}`);
   } catch (err) {
     fastify.log.error(err);
     process.exit(1);

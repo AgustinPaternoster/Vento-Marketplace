@@ -67,9 +67,9 @@ services:
       PORT: ${BFF_PORT}
       HOST: ${DOCKER_HOST_IP}
       SERVICE_NAME: "BFF Service"
-      AUTH_URL: http://auth:3001
-      CATALOG_URL: http://catalog:3002
-      MEDIA_URL: http://media:3003
+      AUTH_URL: http://auth:${AUTH_PORT}
+      CATALOG_URL: http://catalog:${CATALOG_PORT}
+      MEDIA_URL: http://media:${MEDIA_PORT}
     depends_on:
       - auth
       - catalog
