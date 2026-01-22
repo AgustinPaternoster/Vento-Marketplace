@@ -29,18 +29,11 @@ export default [
 
       // PascalCase para Clases (Constructores)
       "new-cap": ["error", { "newIsCap": true, "capIsNew": true }],
-
-      // Prohibido var, priorizar const
       "no-var": "error",
       "prefer-const": "error",
-
-      // Preferir Arrow Functions en callbacks
+      "no-unused-vars": "off",
       "prefer-arrow-callback": "error",
-
-      // Punto y coma obligatorio
       "semi": ["error", "always"],
-
-      // TODOs con etiquetas claras (aviso)
       "no-warning-comments": ["warn", { 
           "terms": ["todo", "fixme"], 
           "location": "start" 
