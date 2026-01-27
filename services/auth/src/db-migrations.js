@@ -15,8 +15,8 @@ export async function dbmigrations(fastify){
         try{
             const client = await fastify.pg.connect();
             try{
-                const files = await readdir(dirpath);
-                for (let file of files){
+                const files = (await readdir(dirpath)).sort();
+                for (const file of files){
                     const sqlstatment = await readFile(join(dirpath,file),'utf8');
                     await client.query(sqlstatment);
                 }
@@ -39,3 +39,4 @@ export async function dbmigrations(fastify){
     }
     throw new Error("Could not connect to the database after multiple attempts.");
 }
+export default dbmigrations;

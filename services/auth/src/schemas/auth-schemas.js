@@ -1,0 +1,69 @@
+export const signupSchema = {
+  body: {
+    type: 'object',
+    required: ['email', 'password', 'name', 'lastNames', 'lat', 'lng'],
+    properties: {
+      email: { type: 'string', format: 'email' },
+      password: { type: 'string', minLength: 8 },
+      name: { type: 'string', minLength: 2 },
+      lastNames: { type: 'string', minLength: 2 }, 
+      lat: { type: 'number', minimum: -90, maximum: 90 },
+      lng: { type: 'number', minimum: -180, maximum: 180 }
+    }
+  }
+};
+
+export const signinSchema = {
+  body: {
+    type: 'object',
+    required: ['email', 'password'],
+    properties: {
+      email: { type: 'string', format: 'email' },
+      password: { type: 'string' }
+    }
+  }
+};
+
+export const userResponseSchema = {
+  type: 'object',
+  properties: {
+    id: { type: 'string', format: 'uuid' },
+    email: { type: 'string', format: 'email' },
+    name: { type: 'string' },
+    lastNames: { type: 'string' },     
+    avatarUrl: { type: 'string', nullable: true }, 
+    coordinates: { 
+      type: 'object', 
+      properties: {
+        lat: { type: 'number' },
+        lng: { type: 'number' }
+      }
+    }
+  }
+};
+
+export const userIdParamSchema = {
+  type: 'object',
+  properties: {
+    id: { type: 'string', format: 'uuid' },
+  },
+  required: ['id']
+};
+
+export const updateUserSchema = {
+  params: userIdParamSchema,
+  body: {
+    type: 'object',
+    properties: {
+      name: { type: 'string', minLength: 2 },
+      lastNames: { type: 'string', minLength: 2 },
+      lat: { type: 'number' },
+      lng: { type: 'number' }
+    },
+    additionalProperties: false
+  }
+};
+
+export const deleteUserSchema = {
+  params: userIdParamSchema
+};

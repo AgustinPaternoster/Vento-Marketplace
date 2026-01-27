@@ -87,6 +87,7 @@ services:
     environment:
       PORT: ${AUTH_PORT}
       HOST: ${DOCKER_HOST_IP}
+      JWT_SECRET: ${JWT_SECRET}
       SERVICE_NAME: "Auth Service"
       DATABASE_URL: postgres://${AUTH_DB_USER}:${AUTH_DB_PASSWORD}@postgres:5432/${AUTH_DB_NAME}
     depends_on:

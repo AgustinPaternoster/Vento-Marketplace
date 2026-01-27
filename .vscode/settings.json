@@ -1,15 +1,14 @@
 {
-  "eslint.useFlatConfig": true, // Forza el uso del nuevo sistema (v9)
+  "eslint.useFlatConfig": true,
   "eslint.workingDirectories": [
-    { "mode": "auto" }
+    "." 
   ],
-  // Opcional: Que arregle los errores automáticamente al guardar (Ctrl+S)
-  "editor.codeActionsOnSave": {
-    "source.fixAll.eslint": "explicit"
-  },
-  // Opcional: Valida JS, MJS y CJS
+
   "eslint.validate": [
     "javascript",
     "javascriptreact"
-  ]
+  ],
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  }
 }
