@@ -16,7 +16,7 @@ export async function dbmigrations(fastify){
             const client = await fastify.pg.connect();
             try{
                 const files = await readdir(dirpath);
-                for (let file of files){
+                for (const file of files){
                     const sqlstatment = await readFile(join(dirpath,file),'utf8');
                     await client.query(sqlstatment);
                 }

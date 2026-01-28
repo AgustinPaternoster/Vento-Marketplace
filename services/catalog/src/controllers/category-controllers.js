@@ -29,6 +29,70 @@ async function getAllCategories(request, reply)
     }   
 }
 
+async function getCategoryTree(response, reply) {
+    const server = response.server;
+    const sqlStatement = `
+    WITH RECURSIVE hierarchy AS (
+    SELECT id, name, parent_id
+    FROM categories
+    WHERE parent_id IS NULL
+
+    UNION ALL
+    SELECT c.id , c.name , c.parent_id
+    FROM categories c
+    JOIN hierarchy h ON c.parent_id = h.id
+    )
+    SELECT h.id , h.name , h.parent_id AS parent , COUNT(l.id) AS count
+    FROM hierarchy h
+    LEFT JOIN listing_categories l ON l.categorie_id = h.id
+    GROUP BY h.id, h.name, parent
+    ORDER BY h.id`;
+    try{
+        const categoryRows = await server.pg.query(sqlStatement);
+        const categoryTree = buildCategoryHierarchy(categoryRows.rows);
+        return({"status": "success", "data": categoryTree});
+    }
+    catch(error){
+        console(error.message);
+        reply.status(500).send({"status": "error", "message":"Internal Server Error", "code": "500"});
+    }
+}
+
+function buildCategoryHierarchy(result){
+     const treeMap = new Map();
+     const rootCategories = [];
+    result.forEach(element => {
+        treeMap.set(element.id, {...element, "subcategories": []});
+    });
+    result.forEach((element)=>{
+        if(element.parent)
+        {    
+            const parent = treeMap.get(element.parent);
+            parent.subcategories.push(treeMap.get(element.id));
+        }
+        else
+            rootCategories.push(treeMap.get(element.id));  
+    });
+    rootCategories.forEach(element=>{
+        element.count = aggregateAdCounts(element);
+    });
+    return rootCategories;
+}
+
+function aggregateAdCounts(node){
+    let total = Number(node.count);
+    if(node.subcategories.length) 
+    { 
+        node.subcategories.forEach(element =>{
+            total = total + aggregateAdCounts(element);
+        });
+    }
+    node.count = total;
+    return(total);
+    }
+    
+
+
 export default {
-    getAllCategories
+    getAllCategories, getCategoryTree
 };
