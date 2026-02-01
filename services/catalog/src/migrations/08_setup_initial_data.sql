@@ -337,3 +337,5 @@ VALUES
 (19,'28218cc8-8203-435f-9577-8c24368b1af0', 52),
 (20,'6aede4d9-ba5e-43ab-97ce-0256826a75c8', 273 )
 ON CONFLICT (id) DO NOTHING;
+
+SELECT setval(pg_get_serial_sequence('listing_categories','id'), (SELECT MAX(id) FROM listing_categories));

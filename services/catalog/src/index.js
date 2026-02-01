@@ -4,23 +4,35 @@ import listingRoutes from './routes/listing-routes.js';
 import {categoryNodeSchema} from './schemas/category-schema.js';
 import { dbmigrations } from './db-migrations.js';
 import {fastifyPostgres} from '@fastify/postgres';
+import fastifyJwt from '@fastify/jwt';
+import fastifyCookie from '@fastify/cookie';
 
 
 const fastify = Fastify({logger:true});
 const SERVICE_NAME = process.env.SERVICE_NAME;
+const DATABASE_URL = process.env.DATABASE_URL;
+const PORT = process.env.PORT;
+const HOST = process.env.HOST;
+const JWT_SECRET = process.env.JWT_SECRET;
 
 await fastify.addSchema(categoryNodeSchema);
 await fastify.register(listingRoutes);
 await fastify.register(categoryRoutes);
-await fastify.register(fastifyPostgres, {
-  connectionString: process.env.DATABASE_URL
+await fastify.register(fastifyPostgres, {connectionString: DATABASE_URL});
+await fastify.register(fastifyCookie);
+await fastify.register(fastifyJwt , {
+  secret: JWT_SECRET,
+  cookie :{
+    cookieName: 'token',
+    httpOnly: true,
+    secure: true,
+    signed: false,
+    sameSite: 'lax'
+  }
 });
-
 
 const start = async () => {
   try {
-    const PORT = process.env.PORT;
-    const HOST = process.env.HOST;
     await dbmigrations(fastify);
     await fastify.listen({ port: parseInt(PORT), host: HOST });
     console.log(`Servidor ${SERVICE_NAME} corriendo en http://${HOST}:${PORT}`);

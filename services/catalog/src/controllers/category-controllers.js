@@ -1,7 +1,7 @@
 
 async function getAllCategories(request, reply)
 {
-    const server = request.server;
+    const { pg } = request.server;
     const sqlStatement = `
     WITH RECURSIVE cat_CTE AS (
     SELECT id, name, id as base_category_id
@@ -21,8 +21,8 @@ async function getAllCategories(request, reply)
     ORDER BY name;
     `;
     try{
-        const result = await server.pg.query(sqlStatement);
-        return ({"status": "success", "data": result.rows});
+        const { rows } = await pg.query(sqlStatement);
+        return ({"status": "success", "data": rows});
     }catch(error){
         console.error(error.message);
         reply.status(500).send({"status": "error", "message": "Internal Server Error", "code": "500"});
@@ -30,7 +30,7 @@ async function getAllCategories(request, reply)
 }
 
 async function getCategoryTree(response, reply) {
-    const server = response.server;
+    const { pg } = response.server;
     const sqlStatement = `
     WITH RECURSIVE hierarchy AS (
     SELECT id, name, parent_id
@@ -48,8 +48,8 @@ async function getCategoryTree(response, reply) {
     GROUP BY h.id, h.name, parent
     ORDER BY h.id`;
     try{
-        const categoryRows = await server.pg.query(sqlStatement);
-        const categoryTree = buildCategoryHierarchy(categoryRows.rows);
+        const { rows } = await pg.query(sqlStatement);
+        const categoryTree = buildCategoryHierarchy(rows);
         return({"status": "success", "data": categoryTree});
     }
     catch(error){
