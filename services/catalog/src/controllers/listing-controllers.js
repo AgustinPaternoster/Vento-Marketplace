@@ -1,10 +1,12 @@
+import { AppError } from "../utils/app-errors.js";
 
 async function getListings(request, reply) {  
   try{
+    const { pg } = request.server;
     return{
     "status": "success",
-    "data": "no implemtdado"
-    }
+    "data": "no implemtado"
+    };
   }catch(error){
     console.log(error.message);
     reply.status(500).send({"status": "error", "message": "Internal Server Error", "code": 500});
@@ -13,46 +15,106 @@ async function getListings(request, reply) {
 
 
 async function createListing(request, reply) {
-const { pg } = request.server;
-const insertListing = `
-INSERT INTO listings (user_id,title,description, price,location)
-VALUES
-($1,$2,$3,$4,ST_SetSRID(ST_Point($5, $6), 4326))
-RETURNING *;
-`;
-const insertCategory  = `
-INSERT INTO listing_categories(listing_id, categorie_id)
-VALUES
-($1,$2);
-`;
-try{
-  await request.jwtVerify();
+  const { pg } = request.server;
+  const insertListing = `
+    INSERT INTO listings (user_id,title,description, price,location)
+    VALUES
+    ($1,$2,$3,$4,ST_SetSRID(ST_Point($5, $6), 4326))
+    RETURNING *;
+    `;
+  const insertCategory  = `
+    INSERT INTO listing_categories(listing_id, categorie_id)
+    VALUES
+    ($1,$2)
+    RETURNING *;
+    `;
   try{
+    await request.jwtVerify();
     const {id , email } = request.user;
     const { title , description, price, latitude, longitude, idCategory } = request.body;
-    const { rows } = await pg.query(insertListing,[id, title, description, price, longitude, latitude]);
-    await pg.query(insertCategory,[rows[0].id, idCategory]);
-    return{"status": "success", "data": rows};
+    const { rows: createListing } = await pg.query(insertListing,[id, title, description, price, longitude, latitude]);
+    const { rows: insertedCategory } = await pg.query(insertCategory,[createListing[0].id, idCategory]);
+    const listing = createListing[0];
+    listing.idCategory = insertedCategory[0].categorie_id;
+    return{"status": "success", "message": "Listing created successfully","data": createListing[0]}; 
   }catch(error){
-    throw new Error(`Insert failed: ${error.message}`);
-  }
-}catch(connerror){
-    if(connerror.message.includes("Insert failed:"))
-    {
-      console.log(connerror.message);
-      reply.code(500).send({
-        "status":"error", 
-        "message":"Internal server error", 
-        "code":"500"});      
-    }  
-    else
-    {
-      console.log(connerror.message);
-      reply.code(401).send({
+    switch (error.code){
+      case "FST_JWT_NO_AUTHORIZATION_IN_COOKIE":
+      case "FST_JWT_AUTHORIZATION_TOKEN_INVALID":
+        reply.code(401).send({
           "status":"error",
           "message": "Unauthorized: Invalid or expired token",
           "code" : 401});
+      break;
+      default:
+        reply.code(500).send({
+          "status":"error", 
+          "message":"Internal server error", 
+          "code":"500"});      
+      }  
+    }    
+}
+
+async function unpdateListing(request, reply) {
+  const { pg } = request.server;
+  const { title , description, price, state, latitude, longitude, idCategory } = request.body;
+  const { idListing } = request.params;
+  const findListing = 'SELECT id , user_id AS user FROM listings WHERE id = $1';
+  const updateListing = `
+    UPDATE listings
+    SET title = $1, description = $2, price = $3, state = $4, location = ST_SetSRID(ST_Point($5, $6), 4326)
+    WHERE id = $7
+    RETURNING *;`;
+  const updateCategories = `
+    UPDATE listing_categories
+    SET categorie_id = $1
+    WHERE listing_id = $2
+    RETURNING categorie_id AS categorie, listing_id AS listing;
+  `;
+  try{
+    await request.jwtVerify();
+    const { id } = request.user; 
+    const { rows: currentListing } = await pg.query(findListing, [idListing]);
+    if(!currentListing[0])
+      { throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND')};
+    if(currentListing[0].user !== id)
+      {throw new AppError(`${id} not allow`, 'FORBIDDEN' )};
+    const { rows: updatedListing } = await pg.query(updateListing,[title, description, price, state, latitude, longitude, idListing]);
+    const { rows: updateCatefories } = await pg.query(updateCategories,[idCategory, idListing]);
+    const listing = updatedListing[0];
+    listing.idCategory = updateCatefories[0].categorie;
+    return {"status": "success", "message": "Listing updated successfully", "data": updatedListing[0]};
+  }catch(error){
+    switch (error.code){
+    case "22P02":
+    case "NOT_FOUND":
+      reply.code(404).send({
+        "status": "error",
+        "message": "The requested listing does not exist.",
+        "code": 404
+        });
+      break;
+    case "FST_JWT_NO_AUTHORIZATION_IN_COOKIE":
+    case "FST_JWT_AUTHORIZATION_TOKEN_INVALID":
+      reply.code(401).send({
+        "status":"error",
+        "message": "Unauthorized: Invalid or expired token",
+        "code" : 401});
+      break;
+    case "FORBIDDEN":
+      reply.code(403).send({
+        "status":"error",
+        "message": "You do not have permission to modify this listing",
+        "code" : 403});
+      break;
+    default:
+      reply.status(500).send({
+        "status": "error", 
+        "message":"Internal Server Error", 
+        "code": "500"});
     }
+  }
 }
-}
-export default {createListing, getListings};
+
+export default {createListing, getListings, unpdateListing};
+ 
