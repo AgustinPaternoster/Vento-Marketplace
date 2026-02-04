@@ -31,6 +31,7 @@ ignore:
   - build
   - .eslintrc.js
   - eslint.config.mjs
+  - commitlint.config.js      # Standard commitlint configuration file
   
 
   - .vscode                   # Configuración del IDE
