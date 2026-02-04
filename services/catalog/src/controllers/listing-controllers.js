@@ -14,6 +14,42 @@ async function getListings(request, reply) {
 }
 
 
+async function getOwnListings(request, reply) {
+  const { pg } = request.server;
+  const selectUserListings = `
+    SELECT l.id , title, description, price, state, created_at AS createdAt, 
+      ST_X(location) AS latitude, ST_Y(location) AS longitude,
+      lc.categorie_id AS categoryId , c.name AS categoryName 
+    FROM listings AS l
+    INNER JOIN listing_categories AS lc ON l.id = lc.listing_id
+    INNER JOIN categories AS c ON lc.categorie_id = c.id
+    WHERE l.user_id = $1 AND l.state != 'cancelled';
+  `;
+  try{
+    await request.jwtVerify();
+    const { id } = request.user;
+    const { rows: ownListings } = await pg.query(selectUserListings,[id]);
+    return {"status": "success", "data": ownListings};
+  }catch(error)
+  {
+    switch (error.code){
+      case "FST_JWT_NO_AUTHORIZATION_IN_COOKIE":
+      case "FST_JWT_AUTHORIZATION_TOKEN_INVALID":
+        reply.code(401).send({
+          "status":"error",
+          "message": "Unauthorized: Invalid or expired token",
+          "code" : 401});
+      break;
+      default:
+        reply.code(500).send({
+            "status":"error", 
+            "message":"Internal server error", 
+            "code":"500"});  
+    }
+  }
+}
+
+
 async function createListing(request, reply) {
   const { pg } = request.server;
   const insertListing = `
@@ -30,7 +66,7 @@ async function createListing(request, reply) {
     `;
   try{
     await request.jwtVerify();
-    const {id , email } = request.user;
+    const { id } = request.user;
     const { title , description, price, latitude, longitude, idCategory } = request.body;
     const { rows: createListing } = await pg.query(insertListing,[id, title, description, price, longitude, latitude]);
     const { rows: insertedCategory } = await pg.query(insertCategory,[createListing[0].id, idCategory]);
@@ -55,7 +91,7 @@ async function createListing(request, reply) {
     }    
 }
 
-async function unpdateListing(request, reply) {
+async function updateListing(request, reply) {
   const { pg } = request.server;
   const { title , description, price, state, latitude, longitude, idCategory } = request.body;
   const { idListing } = request.params;
@@ -76,9 +112,9 @@ async function unpdateListing(request, reply) {
     const { id } = request.user; 
     const { rows: currentListing } = await pg.query(findListing, [idListing]);
     if(!currentListing[0])
-      { throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND')};
+      throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND');
     if(currentListing[0].user !== id)
-      {throw new AppError(`${id} not allow`, 'FORBIDDEN' )};
+      throw new AppError(`${id} not allow`, 'FORBIDDEN' );
     const { rows: updatedListing } = await pg.query(updateListing,[title, description, price, state, latitude, longitude, idListing]);
     const { rows: updateCatefories } = await pg.query(updateCategories,[idCategory, idListing]);
     const listing = updatedListing[0];
@@ -116,5 +152,5 @@ async function unpdateListing(request, reply) {
   }
 }
 
-export default {createListing, getListings, unpdateListing};
+export default {createListing, getListings, updateListing, getOwnListings};
  
