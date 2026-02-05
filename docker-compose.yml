@@ -108,7 +108,8 @@ services:
       HOST: ${DOCKER_HOST_IP}
       SERVICE_NAME: "Catalog Service"
       DATABASE_URL: postgres://${CATALOG_DB_USER}:${CATALOG_DB_PASSWORD}@postgres:5432/${CATALOG_DB_NAME}
-      JWT_SECRET : ${JWT_SECRET}
+      JWT_SECRET: ${JWT_SECRET}
+      SERVICE_SECRET: ${SERVICE_SECRET}
     depends_on:
       postgres:
         condition: service_healthy
@@ -127,6 +128,7 @@ services:
       HOST: ${DOCKER_HOST_IP}
       SERVICE_NAME: "Media Service"
       UPLOAD_DIR: /uploads
+      SERVICE_SECRET: ${SERVICE_SECRET}
     volumes:
       - media_hdd:/uploads # File persistence (Your "HDD")
       - ./services/media/src:/app

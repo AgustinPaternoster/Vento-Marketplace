@@ -62,6 +62,33 @@ curl https://localhost/api/media/img_550e8400-e29b-41d4-a716-446655440000.webp
 
 ---
 
+### `DELETE /:filename`
+Elimina una imagen. **Solo para comunicación interna entre microservicios.**
+
+**Request (desde Catalog):**
+```javascript
+await fetch(`http://media:3003/${filename}`, {
+  method: 'DELETE',
+  headers: { 'X-Service-Secret': process.env.SERVICE_SECRET }
+});
+```
+
+**Response:**
+```json
+{
+  "status": "success",
+  "data": { "deleted": "img_550e8400.webp" }
+}
+```
+
+**Errores:**
+- 403 si falta o es inválido `X-Service-Secret`
+- 404 si la imagen no existe
+
+**Nota:** Este endpoint NO está expuesto al frontend. Solo Catalog puede llamarlo después de verificar que el usuario es dueño del producto.
+
+---
+
 ## 🔐 Seguridad
 
 ### 1. Validación Estricta de Formatos

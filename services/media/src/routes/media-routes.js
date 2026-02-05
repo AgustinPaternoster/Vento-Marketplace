@@ -1,7 +1,7 @@
 // Media routes configuration
 
 import mediaController from '../controllers/media-controller.js';
-import { uploadSchema, getImageSchema } from '../schemas/media-schemas.js';
+import { uploadSchema, getImageSchema, deleteImageSchema } from '../schemas/media-schemas.js';
 
 async function mediaRoutes(fastify) {
   
@@ -17,6 +17,11 @@ async function mediaRoutes(fastify) {
   fastify.post('/upload', {
     schema: uploadSchema
   }, mediaController.uploadImages);
+  
+  // Delete image (internal service only)
+  fastify.delete('/:filename', {
+    schema: deleteImageSchema
+  }, mediaController.deleteImage);
 }
 
 export default mediaRoutes;

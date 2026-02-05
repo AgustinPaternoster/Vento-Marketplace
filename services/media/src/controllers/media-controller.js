@@ -2,8 +2,10 @@
 
 import path from 'path';
 import sharp from 'sharp';
+import { unlink } from 'fs/promises';
 
 const UPLOAD_DIR = process.env.UPLOAD_DIR || '/uploads';
+const SERVICE_SECRET = process.env.SERVICE_SECRET;
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
 
@@ -122,8 +124,53 @@ async function uploadImages(request, reply) {
   }
 }
 
+async function deleteImage(request, reply) {
+  try {
+    // Validate internal service authentication
+    const serviceSecret = request.headers['x-service-secret'];
+    
+    if (!serviceSecret || serviceSecret !== SERVICE_SECRET) {
+      return reply.code(403).send({
+        status: 'error',
+        message: 'Forbidden: Invalid service credentials',
+        code: 403
+      });
+    }
+    
+    const { filename } = request.params;
+    const filepath = path.join(UPLOAD_DIR, filename);
+    
+    await unlink(filepath);
+    
+    return {
+      status: 'success',
+      data: {
+        deleted: filename
+      }
+    };
+    
+  } catch (error) {
+    request.log.error(error);
+    
+    if (error.code === 'ENOENT') {
+      return reply.code(404).send({
+        status: 'error',
+        message: 'Image not found',
+        code: 404
+      });
+    }
+    
+    return reply.code(500).send({
+      status: 'error',
+      message: 'Internal server error',
+      code: 500
+    });
+  }
+}
+
 export default {
   healthCheck,
   getImage,
-  uploadImages
+  uploadImages,
+  deleteImage
 };
