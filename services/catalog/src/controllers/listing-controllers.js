@@ -94,7 +94,7 @@ async function createListing(request, reply) {
 async function updateListing(request, reply) {
   const { pg } = request.server;
   const { title , description, price, state, latitude, longitude, idCategory } = request.body;
-  const { idListing } = request.params;
+  const { id: idListing } = request.params;
   const findListing = 'SELECT id , user_id AS user FROM listings WHERE id = $1';
   const updateListing = `
     UPDATE listings
@@ -152,5 +152,84 @@ async function updateListing(request, reply) {
   }
 }
 
-export default {createListing, getListings, updateListing, getOwnListings};
+async function addListingPhoto(request, reply) {
+  const { pg } = request.server;
+  const { idListing, path, position } = request.body;
+  const insertPhotho = `
+  INSERT INTO photos (listing_id, path, position)
+  VALUES
+  ($1, $2, $3)
+  RETURNING id , listing_id AS idListing , path, position;
+  `;
+  try{
+    const { rows } = await pg.query(insertPhotho,[idListing, path, position]);
+    return({"status": "success", "message": "photo added successfully", "data": rows[0]});
+
+  }catch(error){
+    switch (error.code){
+      case "23505":
+        if(error.constraint === 'unique_listing_photo_order')
+        {
+          reply.status(409).send({
+            "status": "error", 
+            "message":"The position specified for this photo is already taken.", 
+            "code": "DUPLICATE_PHOTO_POSITION"});
+        }
+        else
+        {
+          reply.status(409).send({
+            "status": "error", 
+            "message":"A record with this information already exists.", 
+            "code": "DUPLICATE_RECORD_ERROR"});
+        }        
+      break;
+      case "23503":
+        reply.status(404).send({
+          "status": "error", 
+          "message":"Cannot add photo: The specified listing does not exist.", 
+          "code": "RESOURCE_NOT_FOUND"});
+        break;
+      default:
+        reply.status(500).send({
+          "status": "error", 
+          "message":"Internal Server Error", 
+          "code": "500"});
+    }
+  }
+}
+
+async function deleteListingPhoto(request, reply) {
+  const { pg } = request.server;
+  const { id } = request.params;
+  const deletePhoto = `
+    DELETE FROM photos
+    WHERE id = $1
+    RETURNING *;
+    `;
+  try{
+    const { rows } = await pg.query(deletePhoto,[id]);
+    if(!rows.length)
+      throw new AppError(`${id} not fouded in db`, 'NOT_FOUND');
+    return ({"status": "success", "message": " Photo deleted successesfully", "data": rows[0]});
+  }catch(error){
+    switch (error.code){
+      case "NOT_FOUND":
+        reply.status(404).send({
+        "status": "error", 
+        "message":"Cannot delete photo: The specified id does not exist.", 
+        "code": "RESOURCE_NOT_FOUND"});
+        break;
+      default:
+        reply.status(500).send({
+            "status": "error", 
+            "message":"Internal Server Error", 
+            "code": "500"});
+    }     
+  }
+}
+
+
+
+export default {createListing, getListings, updateListing, 
+                getOwnListings, addListingPhoto, deleteListingPhoto };
  

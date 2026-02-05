@@ -1,5 +1,8 @@
 CREATE TABLE IF NOT EXISTS photos (
-    if SERIAL NOT NULL,
+    id SERIAL NOT NULL,
     listing_id UUID REFERENCES listings(id),
-    path VARCHAR(355) NOT NULL
-)
+    path VARCHAR(355) NOT NULL,
+    position SMALLINT NOT NULL,
+
+    CONSTRAINT unique_listing_photo_order UNIQUE(listing_id, position)
+);
