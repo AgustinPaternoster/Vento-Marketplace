@@ -90,6 +90,8 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       SERVICE_NAME: "Auth Service"
       DATABASE_URL: postgres://${AUTH_DB_USER}:${AUTH_DB_PASSWORD}@postgres:5432/${AUTH_DB_NAME}
+      SERVICE_SECRET: ${SERVICE_SECRET}
+      MEDIA_URL: http://media:${MEDIA_PORT}
     depends_on:
       postgres:
         condition: service_healthy

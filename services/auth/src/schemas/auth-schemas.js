@@ -58,7 +58,8 @@ export const updateUserSchema = {
       name: { type: 'string', minLength: 2 },
       lastNames: { type: 'string', minLength: 2 },
       lat: { type: 'number' },
-      lng: { type: 'number' }
+      lng: { type: 'number' },
+      avatarUrl: { type: 'string', pattern: '^img_[a-f0-9-]+\\.webp$' }
     },
     additionalProperties: false
   }

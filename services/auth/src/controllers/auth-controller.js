@@ -1,5 +1,26 @@
 import bcrypt from 'bcrypt';
 
+const SERVICE_SECRET = process.env.SERVICE_SECRET;
+const MEDIA_URL = process.env.MEDIA_URL || 'http://media:3003';
+
+// Helper to delete avatar from Media service
+async function deleteAvatarFromMedia(avatarUrl) {
+  if (!avatarUrl) return;
+  
+  try {
+    const response = await fetch(`${MEDIA_URL}/${avatarUrl}`, {
+      method: 'DELETE',
+      headers: { 'X-Service-Secret': SERVICE_SECRET }
+    });
+    
+    if (!response.ok && response.status !== 404) {
+      console.error(`Failed to delete avatar: ${avatarUrl}`);
+    }
+  } catch (error) {
+    console.error(`Error deleting avatar from media: ${error.message}`);
+  }
+}
+
 export const authController = {
   
   // --- REGISTRO ---
@@ -98,7 +119,7 @@ export const authController = {
   // --- ACTUALIZAR PERFIL ---
   updateUser: async (request, reply) => {
     const { id } = request.params;
-    const { name, lastNames, lat, lng } = request.body;
+    const { name, lastNames, lat, lng, avatarUrl } = request.body;
     const { pg } = request.server;
 
     // 1. Verificar que el usuario autenticado sea el dueño del perfil
@@ -108,19 +129,49 @@ export const authController = {
     }
 
     try {
+      // 2. If changing avatar, get old one to delete it
+      let oldAvatarUrl = null;
+      if (avatarUrl !== undefined) {
+        const { rows: currentUser } = await pg.query(
+          'SELECT avatar_url FROM users WHERE id = $1',
+          [id]
+        );
+        if (currentUser.length > 0) {
+          oldAvatarUrl = currentUser[0].avatar_url;
+        }
+      }
+
+      // 3. Update user profile
       const { rows } = await pg.query(
         `UPDATE users 
-         SET name = $1, last_names = $2, location = ST_SetSRID(ST_Point($3, $4), 4326)
-         WHERE id = $5
-         RETURNING id, name, last_names, email`,
-        [name, lastNames, lng, lat, id]
+         SET name = COALESCE($1, name), 
+             last_names = COALESCE($2, last_names), 
+             location = COALESCE(ST_SetSRID(ST_Point($3, $4), 4326), location),
+             avatar_url = COALESCE($5, avatar_url)
+         WHERE id = $6
+         RETURNING id, name, last_names, email, avatar_url`,
+        [name, lastNames, lng, lat, avatarUrl, id]
       );
 
       if (rows.length === 0) {
         return reply.code(404).send({ message: 'Usuario no encontrado' });
       }
 
-      return { message: 'Perfil actualizado', user: rows[0] };
+      // 4. Delete old avatar from Media if it changed
+      if (oldAvatarUrl && oldAvatarUrl !== avatarUrl) {
+        await deleteAvatarFromMedia(oldAvatarUrl);
+      }
+
+      return { 
+        message: 'Perfil actualizado', 
+        user: {
+          id: rows[0].id,
+          name: rows[0].name,
+          lastNames: rows[0].last_names,
+          email: rows[0].email,
+          avatarUrl: rows[0].avatar_url
+        }
+      };
     } catch (err) {
       request.log.error(err);
       return reply.code(500).send({ message: 'Error al actualizar el usuario' });
@@ -137,10 +188,23 @@ export const authController = {
       return reply.code(403).send({ message: 'No tienes permiso para eliminar esta cuenta' });
     }
 
+    // 1. Get user's avatar before deleting
+    const { rows } = await pg.query(
+      'SELECT avatar_url FROM users WHERE id = $1',
+      [id]
+    );
+    const avatarUrl = rows.length > 0 ? rows[0].avatar_url : null;
+
+    // 2. Delete user from database
     const { rowCount } = await pg.query('DELETE FROM users WHERE id = $1', [id]);
 
     if (rowCount === 0) {
       return reply.code(404).send({ message: 'Usuario no encontrado' });
+    }
+
+    // 3. Delete avatar from Media service
+    if (avatarUrl) {
+      await deleteAvatarFromMedia(avatarUrl);
     }
 
     // Al eliminar la cuenta, limpiamos la cookie de sesión
