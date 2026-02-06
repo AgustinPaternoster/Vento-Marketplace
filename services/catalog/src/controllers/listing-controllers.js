@@ -228,8 +228,38 @@ async function deleteListingPhoto(request, reply) {
   }
 }
 
-
+async function randomListing(request, reply) {
+   const { pg } = request.server;
+   const countlistings = `
+    SELECT COUNT(*)
+    FROM listings
+    WHERE state = 'pending' 
+   `;
+   const selectRandomListing =`
+   SELECT l.id , l.user_id AS "userId",  title, description, price, state, created_at AS "createdAt", 
+      ST_X(location) AS latitude, ST_Y(location) AS longitude,
+      lc.categorie_id AS "categoryId" , c.name AS "categoryName" 
+    FROM listings AS l
+    INNER JOIN listing_categories AS lc ON l.id = lc.listing_id
+    INNER JOIN categories AS c ON lc.categorie_id = c.id
+    WHERE l.state = 'pending'
+    LIMIT 1 OFFSET $1 ;
+    `;
+    try{
+      const { rows: listngNumbers} = await pg.query(countlistings);
+      const { count } = listngNumbers[0];
+      const randomNumber = Math.floor(Math.random() * (count - 1));
+      const { rows: randomListing } = await pg.query(selectRandomListing, [randomNumber]);
+      return({"status": "success","data": randomListing[0]});      
+    }catch(error){
+       reply.status(500).send({
+          "status": "error", 
+          "message":"Internal Server Error", 
+          "code": "500"});
+    }
+}
 
 export default {createListing, getListings, updateListing, 
-                getOwnListings, addListingPhoto, deleteListingPhoto };
+                getOwnListings, addListingPhoto, deleteListingPhoto ,
+                randomListing};
  

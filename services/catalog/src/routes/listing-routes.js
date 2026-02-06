@@ -7,6 +7,7 @@ async function listingRoutes(fastify, options){
     fastify.put('/listings/:id', listings.updateListing);
     fastify.post('/listings/photo', listings.addListingPhoto);
     fastify.delete('/listings/photo/:id', listings.deleteListingPhoto);
+    fastify.get('/listings/random', listings.randomListing);
 }
 
 export default listingRoutes;
