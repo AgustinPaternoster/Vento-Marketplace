@@ -23,6 +23,24 @@ ls:
     .vue: PascalCase
     .dir: PascalCase | kebab-case
 
+  # Regla específica: React Router loaders y actions (PascalCase)
+  services/frontend/src/pages:
+    .loader.ts: PascalCase
+    .action.ts: PascalCase
+    .tsx: PascalCase
+    .dir: PascalCase | kebab-case
+
+  # Regla específica: TypeScript types (camelCase)
+  services/frontend/src/types:
+    .ts: camelCase
+    .d.ts: camelCase
+    .dir: kebab-case
+
+  # Regla específica: Utilities (camelCase)
+  services/frontend/src/utils:
+    .ts: camelCase
+    .dir: kebab-case
+
 ignore:
   - .git
   - node_modules

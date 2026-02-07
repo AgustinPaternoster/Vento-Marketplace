@@ -3,7 +3,7 @@ services:
     image: nginx:alpine
     container_name: tr_gateway
     ports:
-      - "443:443"
+      - "8443:443"
     volumes:
       - ./infra/nginx/conf.d:/etc/nginx/conf.d
       - ./infra/nginx/certs:/etc/nginx/certs
@@ -14,7 +14,7 @@ services:
     networks:
       - trans_net
 
-# Unified Database (Contains 3 logical databases) 
+# Unified Database (Contains 3 logical databases)
   postgres:
     image: postgis/postgis:15-3.5-alpine
     container_name: tr_postgres
@@ -30,13 +30,13 @@ services:
       CATALOG_DB_USER: ${CATALOG_DB_USER}
       CATALOG_DB_PASSWORD: ${CATALOG_DB_PASSWORD}
       CATALOG_DB_NAME: ${CATALOG_DB_NAME}
-# This script will create the 3 databases on startup so that it doesn't overload the RAM.    
+# This script will create the 3 databases on startup so that it doesn't overload the RAM.
     volumes:
       - ./infra/postgres/init_dbs.sh:/docker-entrypoint-initdb.d/init_dbs.sh
       - db_data:/var/lib/postgresql/data
     networks:
       - trans_net
-# TMP : port exposed temporally for testing purpose    
+# TMP : port exposed temporally for testing purpose
     ports:
       - 5432:5432
     healthcheck:
@@ -51,8 +51,11 @@ services:
     build: ./services/frontend
     container_name: tr_frontend
     environment:
-      VITE_API_URL: https://localhost/api
+      VITE_API_URL: /api
       VITE_WS_URL: wss://localhost/chat
+      AUTH_URL: http://auth:${AUTH_PORT}
+      CATALOG_URL: http://catalog:${CATALOG_PORT}
+      MEDIA_URL: http://media:${MEDIA_PORT}
     networks:
       - trans_net
     volumes:

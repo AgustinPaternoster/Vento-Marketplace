@@ -6,11 +6,20 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 5173,
-    allowedHosts: true,      
+    allowedHosts: true,
     hmr: {
-      clientPort: 443, 
+      clientPort: 443,
+    },
+    proxy: {
+      '/api': {
+        target: process.env.BFF_PROXY_TARGET ?? 'http://bff:3000',
+        changeOrigin: true,
+        secure: false,
+        rewrite: (path) => path.replace(/^\/api/, ''),
+      }
     }
   },
+
   plugins: [
     react({
       babel: {
