@@ -261,5 +261,52 @@ export const authController = {
         },
         isOwnerView: true
     };
+  },
+  // --- CURRENT SESSION ---
+  getMe: async (request, reply) => {
+    const { pg } = request.server;
+
+    try {
+      await request.jwtVerify();
+    } catch (err) {
+      return reply.code(401).send({
+        status: 'error',
+        message: 'Unauthorized',
+        code: 401
+      });
+    }
+
+    const { rows } = await pg.query(
+      `SELECT
+        id, email, name, last_names, avatar_url,
+        ST_X(location::geometry) as lng,
+        ST_Y(location::geometry) as lat
+       FROM users WHERE id = $1`,
+      [request.user.id]
+    );
+
+    if (rows.length === 0) {
+      return reply.code(404).send({
+        status: 'error',
+        message: 'User not found',
+        code: 404
+      });
+    }
+
+    const userTarget = rows[0];
+    return {
+      status: 'success',
+      data: {
+        id: userTarget.id,
+        name: userTarget.name,
+        lastNames: userTarget.last_names,
+        email: userTarget.email,
+        avatarUrl: userTarget.avatar_url,
+        coordinates: {
+          lat: userTarget.lat,
+          lng: userTarget.lng
+        }
+      }
+    };
   }
 };

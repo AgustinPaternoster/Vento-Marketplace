@@ -42,6 +42,30 @@ export const userResponseSchema = {
   }
 };
 
+export const meResponseSchema = {
+  type: 'object',
+  properties: {
+    status: { type: 'string', enum: ['success'] },
+    data: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', format: 'uuid' },
+        email: { type: 'string', format: 'email' },
+        name: { type: 'string' },
+        lastNames: { type: 'string' },
+        avatarUrl: { type: 'string', nullable: true },
+        coordinates: {
+          type: 'object',
+          properties: {
+            lat: { type: 'number' },
+            lng: { type: 'number' }
+          }
+        }
+      }
+    }
+  }
+};
+
 export const userIdParamSchema = {
   type: 'object',
   properties: {

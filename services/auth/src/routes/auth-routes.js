@@ -1,5 +1,5 @@
 import { authController } from '../controllers/auth-controller.js';
-import { signupSchema, signinSchema, userResponseSchema, updateUserSchema, deleteUserSchema } from '../schemas/auth-schemas.js';
+import { signupSchema, signinSchema, userResponseSchema, updateUserSchema, deleteUserSchema, meResponseSchema } from '../schemas/auth-schemas.js';
 
 async function authRoutes(fastify) {
   
@@ -21,6 +21,14 @@ fastify.post('/signup', {
   // Logout
   fastify.post('/logout', {
     handler: authController.logout
+  });
+
+  // Current session
+  fastify.get('/me', {
+    schema: {
+      response: { 200: meResponseSchema }
+    },
+    handler: authController.getMe
   });
 
   // Perfil (Protegido)
