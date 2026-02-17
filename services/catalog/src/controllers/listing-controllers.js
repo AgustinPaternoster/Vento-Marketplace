@@ -1,4 +1,5 @@
 import { AppError } from "../utils/app-errors.js";
+import { saveListingPhotos} from "../utils/listing-services.js";
 
 async function getListings(request, reply) {  
   try{
@@ -75,11 +76,12 @@ async function createListing(request, reply) {
   try{
     await request.jwtVerify();
     const { id } = request.user;
-    const { title , description, price, latitude, longitude, idCategory } = request.body;
+    const { title , description, price, latitude, longitude, idCategory , photos} = request.body;
     const { rows: createListing } = await pg.query(insertListing,[id, title, description, price, longitude, latitude]);
     const { rows: insertedCategory } = await pg.query(insertCategory,[createListing[0].id, idCategory]);
     const listing = createListing[0];
     listing.idCategory = insertedCategory[0].categorie_id;
+    listing.photos = await saveListingPhotos(pg, createListing[0].id, photos);
     return{"status": "success", "message": "Listing created successfully","data": createListing[0]}; 
   }catch(error){
     switch (error.code){
@@ -89,6 +91,22 @@ async function createListing(request, reply) {
           "status":"error",
           "message": "Unauthorized: Invalid or expired token",
           "code" : 401});
+      break;
+      case "23505":
+        if(error.constraint === 'unique_listing_photo_order')
+        {
+          reply.status(409).send({
+            "status": "error", 
+            "message":"The position specified for this photo is already taken.", 
+            "code": "DUPLICATE_PHOTO_POSITION"});
+        }
+        else
+        {
+          reply.status(409).send({
+            "status": "error", 
+            "message":"A record with this information already exists.", 
+            "code": "DUPLICATE_RECORD_ERROR"});
+        }        
       break;
       default:
         reply.code(500).send({
