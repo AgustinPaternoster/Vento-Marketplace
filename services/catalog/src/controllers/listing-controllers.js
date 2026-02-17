@@ -17,12 +17,20 @@ async function getListings(request, reply) {
 async function getOwnListings(request, reply) {
   const { pg } = request.server;
   const selectUserListings = `
-    SELECT l.id , title, description, price, state, created_at AS createdAt, 
-      ST_X(location) AS latitude, ST_Y(location) AS longitude,
-      lc.categorie_id AS categoryId , c.name AS categoryName 
+  WITH photo_CTE AS (
+
+    SELECT listing_id , JSON_AGG(JSON_BUILD_OBJECT('photoId', id, 'path' , path, 'position', position) ORDER BY id) AS photos
+    FROM photos
+    GROUP BY listing_id
+ )
+ 
+ SELECT l.id , title, description, price, state, created_at AS "createdAt", 
+      ST_X(location) AS latitude, ST_Y(location) AS longitude, 
+      lc.categorie_id AS "categoryId" , c.name AS "categoryName" , p.photos AS photos
     FROM listings AS l
     INNER JOIN listing_categories AS lc ON l.id = lc.listing_id
     INNER JOIN categories AS c ON lc.categorie_id = c.id
+    LEFT JOIN photo_CTE p ON l.id = p.listing_id
     WHERE l.user_id = $1 AND l.state != 'cancelled';
   `;
   try{
