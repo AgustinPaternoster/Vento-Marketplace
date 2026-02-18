@@ -1,5 +1,5 @@
 import { AppError } from "../utils/app-errors.js";
-import { saveListingPhotos} from "../utils/listing-services.js";
+import { saveListingPhotos, getListingPhotos} from "../utils/listing-services.js";
 
 async function getListings(request, reply) {  
   try{
@@ -14,6 +14,45 @@ async function getListings(request, reply) {
   }
 }
 
+async function getListingDetail(request, reply) {
+  const { pg } = request.server;
+  const { id: idListing} = request.params;
+  const selectListing =`
+    SELECT * 
+    FROM listings
+    WHERE listings.id = $1
+  `;
+  try{
+    const { rows: listing} = await pg.query(selectListing,[idListing]);
+    if(listing.length === 0)
+        throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND');
+    const test = await getListingPhotos(pg, idListing);
+    const currentListing = listing[0];
+    currentListing.photos = await getListingPhotos(pg, idListing);
+    return{
+    "status": "success",
+    "data": currentListing
+    };
+  }catch(error){
+    switch(error.code){
+      case 'NOT_FOUND':
+        reply.code(404).send({
+          "status": "error",
+          "message": "The requested listing does not exist.",
+          "code": 404
+          });
+        break;
+      default:
+        reply.code(500).send({
+          "status":"error", 
+          "message":"Internal server error", 
+          "code":"500"});         
+    }
+  }
+
+
+  
+}
 
 async function getOwnListings(request, reply) {
   const { pg } = request.server;
@@ -287,5 +326,5 @@ async function randomListing(request, reply) {
 
 export default {createListing, getListings, updateListing, 
                 getOwnListings, addListingPhoto, deleteListingPhoto ,
-                randomListing};
+                randomListing, getListingDetail};
  

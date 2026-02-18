@@ -14,3 +14,13 @@ export async function saveListingPhotos(pg, idListing, photos) {
     return result;
 }
 
+export async function getListingPhotos(pg, idListing) {
+    const selectPhotos = `
+        SELECT p.path , p.position
+        FROM photos p
+        WHERE p.listing_id = $1
+    `;
+    const { rows } = await pg.query(selectPhotos,[idListing]);
+    return rows;
+}
+
