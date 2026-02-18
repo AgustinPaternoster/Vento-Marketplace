@@ -95,6 +95,7 @@ services:
       DATABASE_URL: postgres://${AUTH_DB_USER}:${AUTH_DB_PASSWORD}@postgres:5432/${AUTH_DB_NAME}
       SERVICE_SECRET: ${SERVICE_SECRET}
       MEDIA_URL: http://media:${MEDIA_PORT}
+      DB_MAX_RETRIES: ${DB_MAX_RETRIES}
     depends_on:
       postgres:
         condition: service_healthy
@@ -115,6 +116,7 @@ services:
       DATABASE_URL: postgres://${CATALOG_DB_USER}:${CATALOG_DB_PASSWORD}@postgres:5432/${CATALOG_DB_NAME}
       JWT_SECRET: ${JWT_SECRET}
       SERVICE_SECRET: ${SERVICE_SECRET}
+      DB_MAX_RETRIES: ${DB_MAX_RETRIES}
     depends_on:
       postgres:
         condition: service_healthy
@@ -150,6 +152,7 @@ services:
       HOST: ${DOCKER_HOST_IP}
       SERVICE_NAME: "Chat Service"
       DATABASE_URL: postgres://${CHAT_DB_USER}:${CHAT_DB_PASSWORD}@postgres:5432/${CHAT_DB_NAME}
+      DB_MAX_RETRIES: ${DB_MAX_RETRIES}
     depends_on:
       postgres:
         condition: service_healthy

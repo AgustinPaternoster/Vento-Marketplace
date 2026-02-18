@@ -7,7 +7,7 @@ const sleep = (ms) =>new Promise ((resolve) => setTimeout(resolve, ms));
 export async function dbmigrations(fastify){
     const __dirname = fileURLToPath(new URL('.', import.meta.url));
     const dirpath = join(__dirname, '/migrations');
-    const maxRetries = 5;
+    const maxRetries = process.env.DB_MAX_RETRIES;
     let currentRetries = 0;
 
     while(currentRetries < maxRetries)
