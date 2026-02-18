@@ -1,43 +1,31 @@
+import { useLoaderData } from "react-router";
 import { CategoryCard } from "../components/CategoryCard";
+import type { Category } from "../types/categoryTypes";
+
+const imageMap: Record<string, string> = {
+  "bicicletas": "/bicycle.webp",
+  "cine, libros y música": "/cinema-books-music.webp",
+  "coches": "/coche.webp",
+  "coleccionismo": "/collecting.webp",
+  "construcción y reformas": "/construction-renovations.webp",
+  "motos": "/moto.webp",
+  "deporte y ocio": "/sports-leisure.webp",
+  "electrodomésticos": "/appliances.webp",
+  "empleo": "/employment.webp",
+  "industria y agricultura": "/industry-agriculture.webp",
+  "moda y accesorios": "/fashion-accessories.webp",
+  "motor y accesorios": "/engine-accessories.webp",
+  "hogar y jardín": "/home-garden.webp",
+  "niños y bebés": "/kids-babyes.webp",
+  "otros": "/others.webp",
+  "servicios": "/services.webp",
+  "tecnología y electrónica": "/electronics.webp",
+};
+
+const defaultImage = "/electronics.webp";
 
 export const Home = () => {
-  const categories = [
-    {
-      id: 1,
-      title: "Estufas",
-      altText: "Estufa de pellets moderna",
-      totalAds: 3544,
-      img: "/estufa.png"
-    },
-    {
-      id: 2,
-      title: "Coches",
-      altText: "Imagen de un coche",
-      totalAds: 12050,
-      img: "/coche.png"
-    },
-    {
-      id: 3,
-      title: "Motos",
-      altText: "Motocicleta estilo chopper azul clásica",
-      totalAds: 5200,
-      img: "/moto.png"
-    },
-    {
-      id: 4,
-      title: "Inmobiliaria",
-      altText: "Icono de una casa residencial pequeña",
-      totalAds: 1000,
-      img: "/houses.png"
-    },
-    {
-      id: 5,
-      title: "TV y Audio",
-      altText: "Sistema de entretenimiento con TV plana y altavoces",
-      totalAds: 2300,
-      img: "/electronics.png"
-    },
-  ];
+  const categories = useLoaderData() as Category[];
 
   return (
     <div className="min-h-screen bg-white w-full">
@@ -46,13 +34,13 @@ export const Home = () => {
           Categorías destacadas
         </h1>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {categories.map((cat) => (
-            <CategoryCard 
-              key={cat.id}
-              title={cat.title}
-              altText={cat.altText}
-              totalAds={cat.totalAds}
-              imageUrl={cat.img}
+          {categories.map((cat, index) => (
+            <CategoryCard
+              key={index}
+              title={cat.name}
+              altText={cat.name}
+              totalAds={cat.count}
+              imageUrl={imageMap[cat.name.toLowerCase()] || defaultImage}
             />
           ))}
         </div>
