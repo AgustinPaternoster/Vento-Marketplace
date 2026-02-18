@@ -6,11 +6,12 @@ export const signupSchema = {
       email: { type: 'string', format: 'email' },
       password: { type: 'string', minLength: 8 },
       name: { type: 'string', minLength: 2 },
-      lastNames: { type: 'string', minLength: 2 }, 
-      avatarUrl: { type: 'string', pattern: '^img_[a-f0-9-]+\\.webp$' },
+      lastNames: { type: 'string', minLength: 2 },
+      avatarUrl: { type: ['string', 'null'], pattern: '^img_[a-f0-9-]+\\.webp$' },
       lat: { type: 'number', minimum: -90, maximum: 90 },
       lng: { type: 'number', minimum: -180, maximum: 180 }
-    }
+    },
+    additionalProperties: false
   }
 };
 
@@ -21,7 +22,8 @@ export const signinSchema = {
     properties: {
       email: { type: 'string', format: 'email' },
       password: { type: 'string' }
-    }
+    },
+    additionalProperties: false
   }
 };
 
@@ -31,10 +33,10 @@ export const userResponseSchema = {
     id: { type: 'string', format: 'uuid' },
     email: { type: 'string', format: 'email' },
     name: { type: 'string' },
-    lastNames: { type: 'string' },     
-    avatarUrl: { type: 'string', nullable: true }, 
-    coordinates: { 
-      type: 'object', 
+    lastNames: { type: 'string' },
+    avatarUrl: { type: 'string', nullable: true },
+    coordinates: {
+      type: 'object',
       properties: {
         lat: { type: 'number' },
         lng: { type: 'number' }

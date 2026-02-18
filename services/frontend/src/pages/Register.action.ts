@@ -6,23 +6,28 @@ export const registerAction = async ({ request }: ActionFunctionArgs) => {
   const formData = await request.formData();
   const avatar = formData.get("avatar");
 
-  if (!(avatar instanceof File) || avatar.size === 0) {
-    return createAuthActionError("El avatar es obligatorio", 400);
+  let uploadedAvatar: string | null = null;
+
+  if (avatar instanceof File && avatar.size > 0) {
+    try {
+      const avatarFilename = `img_${crypto.randomUUID()}.webp`;
+      const mediaFormData = new FormData();
+      mediaFormData.append("names", avatarFilename);
+      mediaFormData.append("avatar", avatar);
+
+      const mediaResponse = await httpClient.post("/media/upload", mediaFormData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      uploadedAvatar = mediaResponse.data?.data?.files?.[0] ?? avatarFilename;
+    } catch (error) {
+      return mapAuthActionError("register", error);
+    }
   }
 
   try {
-    const avatarFilename = `img_${crypto.randomUUID()}.webp`;
-    const mediaFormData = new FormData();
-    mediaFormData.append("names", avatarFilename);
-    mediaFormData.append("avatar", avatar);
-
-    const mediaResponse = await httpClient.post("/media/upload", mediaFormData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
-
-    const uploadedAvatar = mediaResponse.data?.data?.files?.[0] ?? avatarFilename;
 
     await httpClient.post("/auth/signup", {
       name: String(formData.get("name") ?? ""),
@@ -30,8 +35,8 @@ export const registerAction = async ({ request }: ActionFunctionArgs) => {
       email: String(formData.get("email") ?? ""),
       password: String(formData.get("password") ?? ""),
       avatarUrl: uploadedAvatar,
-      lat: 20,
-      lng: 20,
+      lat: Number(formData.get("lat")),
+      lng: Number(formData.get("lng")),
     });
 
     return redirect("/");

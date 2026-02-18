@@ -45,12 +45,17 @@ const getRegisterErrorByStatus = (statusCode: number): AuthActionError | null =>
 export const mapAuthActionError = (flow: AuthFlow, error: unknown): AuthActionError => {
   if (isAxiosError(error)) {
     const statusCode = error.response?.status;
+    const backendMessage = error.response?.data?.message;
 
     if (statusCode) {
       const mappedError =
         flow === "login" ? getLoginErrorByStatus(statusCode) : getRegisterErrorByStatus(statusCode);
 
       if (mappedError) {
+        // Si el backend envía un mensaje específico, úsalo
+        if (backendMessage) {
+          return createAuthActionError(backendMessage, statusCode);
+        }
         return mappedError;
       }
     }

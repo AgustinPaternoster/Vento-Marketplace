@@ -13,6 +13,9 @@ export const Profile = () => {
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [coordinates, setCoordinates] = useState<{ lat: number; lng: number } | null>(null);
+  const [geoStatus, setGeoStatus] = useState<"loading" | "success" | "error">("loading");
+  const [geoError, setGeoError] = useState<string>("");
 
   const apiBaseUrl = useMemo(
     () => (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, ""),
@@ -27,6 +30,10 @@ export const Profile = () => {
     if (user) {
       setName(user.name ?? "");
       setLastNames(user.lastNames ?? "");
+      setCoordinates({
+        lat: user.coordinates.lat ?? 0,
+        lng: user.coordinates.lng ?? 0,
+      });
     }
   }, [user]);
 
@@ -36,11 +43,48 @@ export const Profile = () => {
     }
   }, [isLoading, isAuthenticated, navigate]);
 
+  useEffect(() => {
+    // Solicitar geolocalización automáticamente cuando se carga el perfil
+    if (!navigator.geolocation) {
+      setGeoStatus("error");
+      setGeoError("Tu navegador no soporta geolocalización");
+      return;
+    }
+
+    setGeoStatus("loading");
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const coords = {
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+        };
+        setCoordinates(coords);
+        setGeoStatus("success");
+        setGeoError("");
+      },
+      (error) => {
+        setGeoStatus("error");
+        if (error.code === error.PERMISSION_DENIED) {
+          setGeoError("Debes permitir la geolocalización para actualizar tu perfil");
+        } else if (error.code === error.POSITION_UNAVAILABLE) {
+          setGeoError("Tu ubicación no está disponible");
+        } else {
+          setGeoError("Error al obtener tu ubicación");
+        }
+      }
+    );
+  }, []);
+
   const currentAvatarUrl = user?.avatarUrl ? `${apiBaseUrl}/media/${user.avatarUrl}` : null;
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!user) {
+      return;
+    }
+
+    if (!coordinates) {
+      setStatusMessage("La geolocalización es obligatoria para actualizar el perfil");
       return;
     }
 
@@ -74,8 +118,8 @@ export const Profile = () => {
       } = {
         name,
         lastNames,
-        lat: user.coordinates.lat ?? 20,
-        lng: user.coordinates.lng ?? 20,
+        lat: coordinates.lat,
+        lng: coordinates.lng,
       };
 
       if (newAvatarUrl) {
@@ -101,6 +145,15 @@ export const Profile = () => {
   return (
     <div>
       <h1>Perfil</h1>
+      {geoStatus === "loading" && (
+        <p style={{ color: "blue", margin: "16px 0" }}>Obteniendo tu ubicación...</p>
+      )}
+      {geoStatus === "error" && (
+        <p style={{ color: "red", margin: "16px 0" }}>{geoError}</p>
+      )}
+      {geoStatus === "success" && (
+        <p style={{ color: "green", margin: "16px 0" }}>✓ Ubicación obtenida</p>
+      )}
       <form onSubmit={handleSubmit}>
         <div>
           <label htmlFor="name">Name:</label>
@@ -157,7 +210,13 @@ export const Profile = () => {
           />
         </div>
 
-        <button type="submit" disabled={isSaving}>
+        {geoStatus !== "success" && (
+          <p style={{ color: "orange", marginBottom: "16px", fontWeight: "bold" }}>
+            Debes permitir el acceso a tu ubicación para continuar
+          </p>
+        )}
+
+        <button type="submit" disabled={isSaving || !coordinates}>
           {isSaving ? "Guardando..." : "Actualizar perfil"}
         </button>
       </form>

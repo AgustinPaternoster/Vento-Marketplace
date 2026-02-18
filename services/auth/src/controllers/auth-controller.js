@@ -6,13 +6,13 @@ const MEDIA_URL = process.env.MEDIA_URL || 'http://media:3003';
 // Helper to delete avatar from Media service
 async function deleteAvatarFromMedia(avatarUrl) {
   if (!avatarUrl) return;
-  
+
   try {
     const response = await fetch(`${MEDIA_URL}/${avatarUrl}`, {
       method: 'DELETE',
       headers: { 'X-Service-Secret': SERVICE_SECRET }
     });
-    
+
     if (!response.ok && response.status !== 404) {
       console.error(`Failed to delete avatar: ${avatarUrl}`);
     }
@@ -22,20 +22,25 @@ async function deleteAvatarFromMedia(avatarUrl) {
 }
 
 export const authController = {
-  
+
   // --- REGISTRO ---
   signup: async (request, reply) => {
-    const { 
-      email, 
-      password, 
-      name, 
+    const {
+      email,
+      password,
+      name,
       lastNames,
       avatarUrl,
       lat, 
       lng 
     } = request.body;
-    
-    const { pg, jwt } = request.server; 
+
+    const { pg, jwt } = request.server;
+
+    // Validar que lat/lng estén presentes (geolocalización obligatoria)
+    if (lat === undefined || lat === null || lng === undefined || lng === null) {
+      return reply.code(400).send({ message: 'La geolocalización es obligatoria para registrarse' });
+    }
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -64,9 +69,9 @@ export const authController = {
         sameSite: 'lax'
       });
 
-      reply.code(201).send({ 
-        message: 'Bienvenido', 
-        user: userResponse 
+      reply.code(201).send({
+        message: 'Bienvenido',
+        user: userResponse
       });
 
     } catch (err) {
@@ -103,14 +108,14 @@ export const authController = {
       secure: true,
       sameSite: 'lax'
     });
-    return { 
-      message: 'Login exitoso', 
-      user: { 
-        id: user.id, 
-        email: user.email, 
+    return {
+      message: 'Login exitoso',
+      user: {
+        id: user.id,
+        email: user.email,
         name: user.name,
         lastNames: user.last_names
-      } 
+      }
     };
   },
   // --- CERRAR SESIÓN ---
@@ -123,6 +128,10 @@ export const authController = {
     const { id } = request.params;
     const { name, lastNames, lat, lng, avatarUrl } = request.body;
     const { pg } = request.server;
+
+    if (lat === undefined || lat === null || lng === undefined || lng === null) {
+      return reply.code(400).send({ message: 'La geolocalización es obligatoria para actualizar el perfil' });
+    }
 
     // 1. Verificar que el usuario autenticado sea el dueño del perfil
     await request.jwtVerify();
@@ -145,9 +154,9 @@ export const authController = {
 
       // 3. Update user profile
       const { rows } = await pg.query(
-        `UPDATE users 
-         SET name = COALESCE($1, name), 
-             last_names = COALESCE($2, last_names), 
+        `UPDATE users
+         SET name = COALESCE($1, name),
+             last_names = COALESCE($2, last_names),
              location = COALESCE(ST_SetSRID(ST_Point($3, $4), 4326), location),
              avatar_url = COALESCE($5, avatar_url)
          WHERE id = $6
@@ -164,8 +173,8 @@ export const authController = {
         await deleteAvatarFromMedia(oldAvatarUrl);
       }
 
-      return { 
-        message: 'Perfil actualizado', 
+      return {
+        message: 'Perfil actualizado',
         user: {
           id: rows[0].id,
           name: rows[0].name,
@@ -218,7 +227,7 @@ export const authController = {
     const { id } = request.params;
     const { pg } = request.server;
     let viewerId = null;
-    
+
     try {
       await request.jwtVerify();
       viewerId = request.user.id;
@@ -250,7 +259,7 @@ export const authController = {
             isPublicView: true
         };
     }
-    
+
     return {
         id: userTarget.id,
         name: userTarget.name,
