@@ -44,7 +44,7 @@ export const Profile = () => {
   }, [isLoading, isAuthenticated, navigate]);
 
   useEffect(() => {
-    // Solicitar geolocalización automáticamente cuando se carga el perfil
+    // Request geolocation automatically when loading the profile.
     if (!navigator.geolocation) {
       setGeoStatus("error");
       setGeoError("Tu navegador no soporta geolocalización");
@@ -139,89 +139,130 @@ export const Profile = () => {
   };
 
   if (isLoading || !user) {
-    return <p>Loading profile...</p>;
+    return <p className="text-sm text-slate-500">Loading profile...</p>;
   }
 
   return (
-    <div>
-      <h1>Perfil</h1>
-      {geoStatus === "loading" && (
-        <p style={{ color: "blue", margin: "16px 0" }}>Obteniendo tu ubicación...</p>
-      )}
-      {geoStatus === "error" && (
-        <p style={{ color: "red", margin: "16px 0" }}>{geoError}</p>
-      )}
-      {geoStatus === "success" && (
-        <p style={{ color: "green", margin: "16px 0" }}>✓ Ubicación obtenida</p>
-      )}
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="name">Name:</label>
-          <input
-            id="name"
-            name="name"
-            type="text"
-            minLength={2}
-            required
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-        </div>
-
-        <div>
-          <label htmlFor="lastNames">Last names:</label>
-          <input
-            id="lastNames"
-            name="lastNames"
-            type="text"
-            minLength={2}
-            required
-            value={lastNames}
-            onChange={(event) => setLastNames(event.target.value)}
-          />
-        </div>
-
-        <div>
-          <label htmlFor="email">Email:</label>
-          <input id="email" name="email" type="email" value={user.email} disabled />
-        </div>
-
-        <div>
-          <p>Avatar actual:</p>
-          {currentAvatarUrl ? (
-            <img
-              src={currentAvatarUrl}
-              alt="Current avatar"
-              style={{ width: "72px", height: "72px", borderRadius: "50%", objectFit: "cover" }}
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Cuenta</p>
+        <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">Perfil</h1>
+        <p className="text-sm text-slate-500">Actualiza tus datos y ubicacion</p>
+      </div>
+      {geoStatus === "loading" ? (
+        <p className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
+          Obteniendo tu ubicación...
+        </p>
+      ) : null}
+      {geoStatus === "error" ? (
+        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {geoError}
+        </p>
+      ) : null}
+      {geoStatus === "success" ? (
+        <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+          ✓ Ubicación obtenida
+        </p>
+      ) : null}
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <label htmlFor="name" className="text-sm font-medium text-slate-700">
+              Name
+            </label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              minLength={2}
+              required
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
             />
-          ) : (
-            <p>Sin avatar</p>
-          )}
+          </div>
+
+          <div className="space-y-2">
+            <label htmlFor="lastNames" className="text-sm font-medium text-slate-700">
+              Last names
+            </label>
+            <input
+              id="lastNames"
+              name="lastNames"
+              type="text"
+              minLength={2}
+              required
+              value={lastNames}
+              onChange={(event) => setLastNames(event.target.value)}
+              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+            />
+          </div>
         </div>
 
-        <div>
-          <label htmlFor="avatar">Nuevo avatar:</label>
+        <div className="space-y-2">
+          <label htmlFor="email" className="text-sm font-medium text-slate-700">
+            Email
+          </label>
           <input
-            id="avatar"
-            name="avatar"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={(event) => setAvatarFile(event.target.files?.[0] ?? null)}
+            id="email"
+            name="email"
+            type="email"
+            value={user.email}
+            disabled
+            className="w-full rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-sm text-slate-500"
           />
         </div>
 
-        {geoStatus !== "success" && (
-          <p style={{ color: "orange", marginBottom: "16px", fontWeight: "bold" }}>
+        <div className="rounded-xl border border-slate-200 p-4">
+          <p className="text-sm font-medium text-slate-700">Avatar actual</p>
+          <div className="mt-3 flex items-center gap-3">
+            {currentAvatarUrl ? (
+              <img
+                src={currentAvatarUrl}
+                alt="Current avatar"
+                className="h-16 w-16 rounded-full object-cover"
+              />
+            ) : (
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-xs text-slate-500">
+                Sin avatar
+              </div>
+            )}
+            <div className="space-y-2">
+              <label htmlFor="avatar" className="text-sm font-medium text-slate-700">
+                Nuevo avatar
+              </label>
+              <input
+                id="avatar"
+                name="avatar"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(event) => setAvatarFile(event.target.files?.[0] ?? null)}
+                className="w-full rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600"
+              />
+            </div>
+          </div>
+        </div>
+
+        {geoStatus !== "success" ? (
+          <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-700">
             Debes permitir el acceso a tu ubicación para continuar
           </p>
-        )}
+        ) : null}
 
-        <button type="submit" disabled={isSaving || !coordinates}>
+        <button
+          type="submit"
+          disabled={isSaving || !coordinates}
+          className="w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+        >
           {isSaving ? "Guardando..." : "Actualizar perfil"}
         </button>
       </form>
 
-      {statusMessage ? <p>{statusMessage}</p> : null}
+      {statusMessage ? (
+        <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">
+          {statusMessage}
+        </p>
+      ) : null}
     </div>
   );
 };

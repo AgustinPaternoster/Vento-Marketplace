@@ -4,9 +4,9 @@ import { Link } from "react-router";
 
 export const Logo = () => {
   return (
-    <Link to="/" aria-label="Go to home" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-      <img src={ventoLogo} alt="Vento" style={{ height: "52px", display: "block" }} />
-      <img src={ventoNameSmall} alt="Vento name" style={{ height: "24px", display: "block" }} />
+    <Link to="/" aria-label="Go to home" className="flex items-center gap-2">
+      <img src={ventoLogo} alt="Vento" className="block h-12" />
+      <img src={ventoNameSmall} alt="Vento name" className="block h-6" />
     </Link>
   );
 };

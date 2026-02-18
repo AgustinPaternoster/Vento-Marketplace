@@ -4,7 +4,7 @@ export const SearchBar = () => {
       type="search"
       placeholder="Search products"
       aria-label="Search products"
-      style={{ width: "100%", maxWidth: "420px", padding: "8px 12px" }}
+      className="w-full max-w-xl rounded-full border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 shadow-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
     />
   );
 };

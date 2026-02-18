@@ -22,18 +22,6 @@ export const User = () => {
     navigate("/register");
   };
 
-  const handleMyProducts = () => {
-    navigate("/my-products");
-  };
-
-  const handleFavorites = () => {
-    navigate("/favorites");
-  };
-
-  const handleProfile = () => {
-    navigate("/profile");
-  };
-
   const handleLogout = async () => {
     setIsLoggingOut(true);
     try {
@@ -46,16 +34,32 @@ export const User = () => {
   };
 
   if (isLoading) {
-    return <button type="button" disabled>Loading...</button>;
+    return (
+      <button
+        type="button"
+        disabled
+        className="rounded-md border border-slate-200 px-3 py-1.5 text-sm text-slate-500"
+      >
+        Loading...
+      </button>
+    );
   }
 
   if (!isAuthenticated) {
     return (
-      <div style={{ display: "flex", gap: "8px" }}>
-        <button type="button" onClick={handleLogin}>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={handleLogin}
+          className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-slate-400"
+        >
           Login
         </button>
-        <button type="button" onClick={handleRegister}>
+        <button
+          type="button"
+          onClick={handleRegister}
+          className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+        >
           Register
         </button>
       </div>
@@ -63,54 +67,23 @@ export const User = () => {
   }
 
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+    <div className="flex items-center gap-3">
       {avatarUrl ? (
         <img
           src={avatarUrl}
           alt={`${user?.name ?? "User"} avatar`}
-          style={{ width: "36px", height: "36px", borderRadius: "50%", objectFit: "cover" }}
+          className="h-9 w-9 rounded-full object-cover"
         />
       ) : null}
-      <details style={{ position: "relative" }}>
-        <summary style={{ cursor: "pointer", userSelect: "none" }}>{user?.name ?? "User"}</summary>
-        <div
-          style={{
-            position: "absolute",
-            right: 0,
-            marginTop: "6px",
-            minWidth: "150px",
-            border: "1px solid currentColor",
-            borderRadius: "6px",
-            padding: "6px",
-            background: "white",
-            color: "black",
-            zIndex: 20,
-          }}
-        >
-          <button
-            type="button"
-            onClick={handleMyProducts}
-            style={{ display: "block", width: "100%", textAlign: "left" }}
-          >
-            Mis productos
-          </button>
-          <button
-            type="button"
-            onClick={handleFavorites}
-            style={{ display: "block", width: "100%", textAlign: "left" }}
-          >
-            Mis favoritos
-          </button>
-          <button
-            type="button"
-            onClick={handleProfile}
-            style={{ display: "block", width: "100%", textAlign: "left" }}
-          >
-            Perfil
-          </button>
-        </div>
-      </details>
-      <button type="button" onClick={handleLogout} disabled={isLoggingOut}>
+      <span className="hidden text-sm font-medium text-slate-700 sm:inline">
+        {user?.name ?? "User"}
+      </span>
+      <button
+        type="button"
+        onClick={handleLogout}
+        disabled={isLoggingOut}
+        className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-60"
+      >
         {isLoggingOut ? "Logging out..." : "Logout"}
       </button>
     </div>
