@@ -1,7 +1,10 @@
-import { Form } from "react-router"
+import { Form, useActionData } from "react-router";
+import type { AuthActionError } from "../utils/authActionErrors";
 import { ButtonPrimary as Button } from "../components/ButtonPrimary"
 
 export const Login = () => {
+  const actionData = useActionData() as AuthActionError | undefined;
+
   return (
     <div>
       <h1>Te damos la bienvenida</h1>
@@ -22,6 +25,7 @@ export const Login = () => {
         Iniciar sesión
         </Button>
       </Form>
+      {actionData?.status === "error" ? <p>{actionData.message}</p> : null}
     </div>
-  )
-}
+  );
+};

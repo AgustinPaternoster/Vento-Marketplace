@@ -30,6 +30,7 @@ export const authController = {
       password, 
       name, 
       lastNames,
+      avatarUrl,
       lat, 
       lng 
     } = request.body;
@@ -40,17 +41,18 @@ export const authController = {
 
     try {
       const { rows } = await pg.query(
-        `INSERT INTO users (name, last_names, email, password, location)
-         VALUES ($1, $2, $3, $4, ST_SetSRID(ST_Point($5, $6), 4326))
-         RETURNING id, email, name, last_names`,
-        [name, lastNames, email, hashedPassword, lng, lat]
+        `INSERT INTO users (name, last_names, email, password, avatar_url, location)
+         VALUES ($1, $2, $3, $4, $5, ST_SetSRID(ST_Point($6, $7), 4326))
+         RETURNING id, email, name, last_names, avatar_url`,
+        [name, lastNames, email, hashedPassword, avatarUrl ?? null, lng, lat]
       );
       const newUser = rows[0];
       const userResponse = {
         id: newUser.id,
         email: newUser.email,
         name: newUser.name,
-        lastNames: newUser.last_names
+        lastNames: newUser.last_names,
+        avatarUrl: newUser.avatar_url
       };
 
       const token = jwt.sign({ id: userResponse.id, email: userResponse.email });

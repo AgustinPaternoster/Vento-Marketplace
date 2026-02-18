@@ -7,6 +7,7 @@ export const signupSchema = {
       password: { type: 'string', minLength: 8 },
       name: { type: 'string', minLength: 2 },
       lastNames: { type: 'string', minLength: 2 }, 
+      avatarUrl: { type: 'string', pattern: '^img_[a-f0-9-]+\\.webp$' },
       lat: { type: 'number', minimum: -90, maximum: 90 },
       lng: { type: 'number', minimum: -180, maximum: 180 }
     }

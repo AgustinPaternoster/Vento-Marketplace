@@ -10,6 +10,10 @@ import { chatLoader } from "./pages/Chat.loader";
 import { Login } from "./pages/Login";
 import { loginAction } from "./pages/Login.action";
 import { Register } from "./pages/Register";
+import { registerAction } from "./pages/Register.action";
+import { MyProducts } from "./pages/MyProducts";
+import { Favorites } from "./pages/Favorites";
+import { Profile } from "./pages/Profile";
 
 export const router = createBrowserRouter([
   {
@@ -31,6 +35,18 @@ export const router = createBrowserRouter([
         element: <Chat />,
         loader: chatLoader,
       },
+      {
+        path: "my-products",
+        element: <MyProducts />,
+      },
+      {
+        path: "favorites",
+        element: <Favorites />,
+      },
+      {
+        path: "profile",
+        element: <Profile />,
+      },
     ],
   },
   {
@@ -44,6 +60,7 @@ export const router = createBrowserRouter([
       {
         path: "register",
         element: <Register />,
+        action: registerAction,
       },
     ],
   },
