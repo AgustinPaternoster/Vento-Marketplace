@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import AvatarInitials from "../AvtarCss";
 import { useAuth } from "../../contexts/AuthContext";
 import httpClient from "../../utils/httpClient";
 
@@ -9,6 +10,7 @@ export const User = () => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const apiBaseUrl = (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, "");
   const avatarUrl = user?.avatarUrl ? `${apiBaseUrl}/media/${user.avatarUrl}` : null;
+  const fullName = `${user?.name ?? ""} ${user?.lastNames ?? ""}`.trim() || "User";
 
   useEffect(() => {
     void refreshSession();
@@ -74,7 +76,9 @@ export const User = () => {
           alt={`${user?.name ?? "User"} avatar`}
           className="h-9 w-9 rounded-full object-cover"
         />
-      ) : null}
+      ) : (
+        <AvatarInitials name={fullName} size={36} />
+      )}
       <span className="hidden text-sm font-medium text-slate-700 sm:inline">
         {user?.name ?? "User"}
       </span>
