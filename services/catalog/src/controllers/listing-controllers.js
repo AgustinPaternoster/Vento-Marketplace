@@ -1,18 +1,6 @@
 import { AppError } from "../utils/app-errors.js";
-import { saveListingPhotos, getListingPhotos} from "../utils/listing-services.js";
+import { saveListingPhotos, getListingPhotos, deleteListingPhotos, updateListingPhotos} from "../utils/listing-services.js";
 
-async function getListings(request, reply) {  
-  try{
-    const { pg } = request.server;
-    return{
-    "status": "success",
-    "data": "no implemtado"
-    };
-  }catch(error){
-    console.log(error.message);
-    reply.status(500).send({"status": "error", "message": "Internal Server Error", "code": 500});
-  }
-}
 
 async function getListingDetail(request, reply) {
   const { pg } = request.server;
@@ -158,7 +146,7 @@ async function createListing(request, reply) {
 
 async function updateListing(request, reply) {
   const { pg } = request.server;
-  const { title , description, price, state, latitude, longitude, idCategory } = request.body;
+  const { title , description, price, state, latitude, longitude, idCategory, photos } = request.body;
   const { id: idListing } = request.params;
   const findListing = 'SELECT id , user_id AS user FROM listings WHERE id = $1';
   const updateListing = `
@@ -176,13 +164,14 @@ async function updateListing(request, reply) {
     await request.jwtVerify();
     const { id } = request.user; 
     const { rows: currentListing } = await pg.query(findListing, [idListing]);
-    if(!currentListing[0])
+    if(currentListing.length === 0)
       throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND');
     if(currentListing[0].user !== id)
       throw new AppError(`${id} not allow`, 'FORBIDDEN' );
     const { rows: updatedListing } = await pg.query(updateListing,[title, description, price, state, latitude, longitude, idListing]);
     const { rows: updateCatefories } = await pg.query(updateCategories,[idCategory, idListing]);
     const listing = updatedListing[0];
+    listing.photos = await updateListingPhotos(pg, idListing, photos);
     listing.idCategory = updateCatefories[0].categorie;
     return {"status": "success", "message": "Listing updated successfully", "data": updatedListing[0]};
   }catch(error){
@@ -324,7 +313,7 @@ async function randomListing(request, reply) {
     }
 }
 
-export default {createListing, getListings, updateListing, 
+export default {createListing, updateListing, 
                 getOwnListings, addListingPhoto, deleteListingPhoto ,
                 randomListing, getListingDetail};
  
