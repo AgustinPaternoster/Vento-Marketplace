@@ -14,6 +14,9 @@ import { registerAction } from "./pages/Register.action";
 import { MyProducts } from "./pages/MyProducts";
 import { Favorites } from "./pages/Favorites";
 import { Profile } from "./pages/Profile";
+import { CreateProduct } from "./pages/CreateProduct";
+import { createProductAction } from "./pages/CreateProduct.action";
+import { ProtectedLayout } from "./layouts/ProtectedLayout";
 
 export const router = createBrowserRouter([
   {
@@ -46,6 +49,16 @@ export const router = createBrowserRouter([
       {
         path: "profile",
         element: <Profile />,
+      },
+      {
+        element: <ProtectedLayout />,
+        children: [
+          {
+            path: "my-products/new",
+            element: <CreateProduct />,
+            action: createProductAction,
+          },
+        ],
       },
     ],
   },
