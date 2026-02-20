@@ -14,7 +14,7 @@ async function getListingDetail(request, reply) {
     const { rows: listing} = await pg.query(selectListing,[idListing]);
     if(listing.length === 0)
         throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND');
-    const test = await getListingPhotos(pg, idListing);
+    // const test = await getListingPhotos(pg, idListing);
     const currentListing = listing[0];
     currentListing.photos = await getListingPhotos(pg, idListing);
     return{
@@ -304,7 +304,9 @@ async function randomListing(request, reply) {
       const { count } = listngNumbers[0];
       const randomNumber = Math.floor(Math.random() * (count - 1));
       const { rows: randomListing } = await pg.query(selectRandomListing, [randomNumber]);
-      return({"status": "success","data": randomListing[0]});      
+      const listing =  randomListing[0];
+      listing.photos = await getListingPhotos(pg, randomListing[0].id);      
+      return({"status": "success","data": listing});      
     }catch(error){
        reply.status(500).send({
           "status": "error", 
