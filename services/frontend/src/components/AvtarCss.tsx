@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import '../../assets/css/Avatar.css';
+import '../../assets/css/avatar.css';
 
 type AvatarInitialsProps = {
   name?: string;
