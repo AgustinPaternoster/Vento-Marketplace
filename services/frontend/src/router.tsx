@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 import { MainLayout } from "./layouts/MainLayout";
 import { AuthLayout } from "./layouts/AuthLayout";
+import { UserLayout } from "./layouts/UserLayout";
 import { Home } from "./pages/Home";
 import { homeLoader } from "./pages/Home.loader";
 import { Product } from "./pages/Product";
@@ -38,28 +39,33 @@ export const router = createBrowserRouter([
         element: <Chat />,
         loader: chatLoader,
       },
+    ],
+  },
+  {
+    element: <ProtectedLayout />,
+    children: [
       {
-        path: "my-products",
-        element: <MyProducts />,
-      },
-      {
-        path: "favorites",
-        element: <Favorites />,
-      },
-      {
-        path: "profile",
-        element: <Profile />,
-      },
-      {
-        element: <ProtectedLayout />,
+        element: <UserLayout />,
         children: [
+          {
+            path: "my-products",
+            element: <MyProducts />,
+          },
+          {
+            path: "favorites",
+            element: <Favorites />,
+          },
+          {
+            path: "profile",
+            element: <Profile />,
+          },
           {
             path: "my-products/new",
             element: <CreateProduct />,
             action: createProductAction,
           },
         ],
-      },
+      }
     ],
   },
   {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
 import AvatarInitials from "../AvtarCss";
+import { useNavigate, Link } from "react-router";
 import { useAuth } from "../../contexts/AuthContext";
 import httpClient from "../../utils/httpClient";
 
@@ -70,25 +70,27 @@ export const User = () => {
 
   return (
     <div className="flex items-center gap-3">
-      {avatarUrl ? (
-        <img
-          src={avatarUrl}
-          alt={`${user?.name ?? "User"} avatar`}
-          className="h-9 w-9 rounded-full object-cover"
-        />
-      ) : (
-        <AvatarInitials name={fullName} size={36} />
-      )}
-      <span className="hidden text-sm font-medium text-slate-700 sm:inline">
-        {user?.name ?? "User"}
-      </span>
+      <Link to="/profile" className="flex items-center gap-2 transition hover:opacity-80">
+        {avatarUrl ? (
+          <img
+            src={avatarUrl}
+            alt={`${user?.name ?? "User"} avatar`}
+            className="h-9 w-9 rounded-full object-cover"
+          />
+        ) : (
+          <AvatarInitials name={fullName} size={36} />
+        )}
+        <span className="hidden text-sm font-medium text-slate-700 sm:inline">
+          {user?.name ?? "User"}
+        </span>
+      </Link>
       <button
         type="button"
         onClick={handleLogout}
         disabled={isLoggingOut}
         className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {isLoggingOut ? "Logging out..." : "Logout"}
+        {isLoggingOut ? "Cerrando..." : "Logout"}
       </button>
     </div>
   );
