@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import httpClient from "../utils/httpClient";
 import type { AuthUser } from "../types/userTypes";
 import type { AuthSuccessResponse, AuthErrorResponse, AuthContextValue } from "../types/authTypes";
+import { AUTH_STATE_CHANGED_EVENT } from "../utils/authEvents";
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
@@ -9,9 +10,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  //Tambien disponible junto con los datos del usuario, y el booleano isLoading, necesario para despues de actualizar en backend.
-  const refreshSession = useCallback(async () => {
-    setIsLoading(true);
+  const syncSession = useCallback(async (showLoading: boolean) => {
+    if (showLoading) {
+      setIsLoading(true);
+    }
+
     try {
       const response = await httpClient.get<AuthSuccessResponse | AuthErrorResponse>("/auth/me");
       if (response.data.status === "success") {
@@ -19,16 +22,39 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       } else {
         setUser(null);
       }
-    } catch (error) {
+    } catch {
       setUser(null);
     } finally {
-      setIsLoading(false);
+      if (showLoading) {
+        setIsLoading(false);
+      }
     }
   }, []);
 
+  const refreshSession = useCallback(async () => {
+    await syncSession(true);
+  }, [syncSession]);
+
+  const logout = useCallback(async () => {
+    await httpClient.post("/auth/logout");
+    setUser(null);
+  }, []);
+
   useEffect(() => {
-    void refreshSession();
-  }, [refreshSession]);
+    void syncSession(true);
+  }, [syncSession]);
+
+  useEffect(() => {
+    const handleAuthStateChanged = () => {
+      void syncSession(false);
+    };
+
+    window.addEventListener(AUTH_STATE_CHANGED_EVENT, handleAuthStateChanged);
+
+    return () => {
+      window.removeEventListener(AUTH_STATE_CHANGED_EVENT, handleAuthStateChanged);
+    };
+  }, [syncSession]);
 
   const value = useMemo(
     () => ({
@@ -36,8 +62,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       isLoading,
       isAuthenticated: Boolean(user),
       refreshSession,
+      logout,
     }),
-    [user, isLoading, refreshSession]
+    [user, isLoading, refreshSession, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

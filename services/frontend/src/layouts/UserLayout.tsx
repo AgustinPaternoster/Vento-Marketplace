@@ -1,9 +1,12 @@
 import { Outlet } from "react-router";
 import { UserSidebar } from "../components/UserSidebar";
 import { SidebarProvider } from "../contexts/SidebarContext";
+import { Header } from "../components/header/Header";
 
 export const UserLayout = () => {
   return (
+    <>
+    <Header />
     <SidebarProvider>
       <main className="flex min-h-[calc(100vh-64px)] w-full flex-col md:flex-row">
         <UserSidebar />
@@ -12,5 +15,6 @@ export const UserLayout = () => {
         </section>
       </main>
     </SidebarProvider>
+    </>
   );
 };

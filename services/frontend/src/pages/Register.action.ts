@@ -1,6 +1,7 @@
 import httpClient from "../utils/httpClient";
 import { redirect, type ActionFunctionArgs } from "react-router";
 import { mapAuthActionError } from "../utils/authActionErrors";
+import { notifyAuthStateChanged } from "../utils/authEvents";
 
 export const registerAction = async ({ request }: ActionFunctionArgs) => {
   const formData = await request.formData();
@@ -38,6 +39,8 @@ export const registerAction = async ({ request }: ActionFunctionArgs) => {
       lat: Number(formData.get("lat")),
       lng: Number(formData.get("lng")),
     });
+
+    notifyAuthStateChanged();
 
     return redirect("/");
   } catch (error) {

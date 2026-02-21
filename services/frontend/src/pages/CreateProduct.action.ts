@@ -1,4 +1,5 @@
 import type { ActionFunctionArgs } from "react-router";
+import axios from "axios";
 import httpClient from "../utils/httpClient";
 
 type ProductActionError = {
@@ -49,9 +50,13 @@ export const createProductAction = async ({ request }: ActionFunctionArgs) => {
       uploadedFiles.forEach((path, index) => {
         photos.push({ path, position: index + 1 });
       });
-    } catch (error: any) {
-      const backendMessage = error?.response?.data?.message;
-      const statusCode = error?.response?.status ?? 500;
+    } catch (error: unknown) {
+      const backendMessage = axios.isAxiosError<{ message?: string }>(error)
+        ? error.response?.data?.message
+        : undefined;
+      const statusCode = axios.isAxiosError(error)
+        ? (error.response?.status ?? 500)
+        : 500;
       return createProductActionError(
         backendMessage ?? "No se pudieron subir las imágenes",
         statusCode
@@ -71,9 +76,13 @@ export const createProductAction = async ({ request }: ActionFunctionArgs) => {
     });
 
     return { status: "success" as const };
-  } catch (error: any) {
-    const backendMessage = error?.response?.data?.message;
-    const statusCode = error?.response?.status ?? 500;
+  } catch (error: unknown) {
+    const backendMessage = axios.isAxiosError<{ message?: string }>(error)
+      ? error.response?.data?.message
+      : undefined;
+    const statusCode = axios.isAxiosError(error)
+      ? (error.response?.status ?? 500)
+      : 500;
 
     return createProductActionError(
       backendMessage ?? "No se pudo crear el producto",

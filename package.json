@@ -1,6 +1,9 @@
 {
   "scripts": {
-    "lint": "eslint ."
+    "lint:root": "eslint .",
+    "lint:frontend": "npm --prefix services/frontend run lint",
+    "typecheck:frontend": "npm --prefix services/frontend run typecheck",
+    "lint": "npm run lint:root && npm run lint:frontend"
   },
   "dependencies": {
     "@fastify/cors": "^11.2.0",

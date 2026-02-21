@@ -42,7 +42,7 @@ export const CreateProduct = () => {
         const response = await httpClient.get("/catalog/categories/tree");
         const payload = response.data;
         setCategories(Array.isArray(payload.data) ? payload.data : []);
-      } catch (error) {
+      } catch {
         setCategoriesError("No se pudieron cargar las categorías");
       } finally {
         setIsLoadingCategories(false);

@@ -1,6 +1,7 @@
 import httpClient from "../utils/httpClient";
 import { redirect, type ActionFunctionArgs } from "react-router";
 import { mapAuthActionError } from "../utils/authActionErrors";
+import { notifyAuthStateChanged } from "../utils/authEvents";
 
 export const loginAction = async ({ request }: ActionFunctionArgs) => {
   const formData = await request.formData();
@@ -10,6 +11,8 @@ export const loginAction = async ({ request }: ActionFunctionArgs) => {
       email: String(formData.get("email") ?? ""),
       password: String(formData.get("password") ?? ""),
     });
+
+    notifyAuthStateChanged();
 
     return redirect("/");
   } catch (error) {

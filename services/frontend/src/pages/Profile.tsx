@@ -119,7 +119,7 @@ export const Profile = () => {
       await refreshSession();
       setAvatarFile(null);
       setStatusMessage("Perfil actualizado correctamente");
-    } catch (error) {
+    } catch {
       setStatusMessage("No se pudo actualizar el perfil");
     } finally {
       setIsSaving(false);

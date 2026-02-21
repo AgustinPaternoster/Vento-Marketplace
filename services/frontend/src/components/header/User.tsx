@@ -1,20 +1,15 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import AvatarInitials from "../AvtarCss";
 import { useNavigate, Link } from "react-router";
 import { useAuth } from "../../contexts/AuthContext";
-import httpClient from "../../utils/httpClient";
 
 export const User = () => {
   const navigate = useNavigate();
-  const { user, isAuthenticated, isLoading, refreshSession } = useAuth();
+  const { user, isAuthenticated, isLoading, logout } = useAuth();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const apiBaseUrl = (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, "");
   const avatarUrl = user?.avatarUrl ? `${apiBaseUrl}/media/${user.avatarUrl}` : null;
   const fullName = `${user?.name ?? ""} ${user?.lastNames ?? ""}`.trim() || "User";
-
-  useEffect(() => {
-    void refreshSession();
-  }, [refreshSession]);
 
   const handleLogin = () => {
     navigate("/login");
@@ -27,8 +22,7 @@ export const User = () => {
   const handleLogout = async () => {
     setIsLoggingOut(true);
     try {
-      await httpClient.post("/auth/logout");
-      await refreshSession();
+      await logout();
       navigate("/");
     } finally {
       setIsLoggingOut(false);
