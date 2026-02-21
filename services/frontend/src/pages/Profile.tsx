@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { useNavigate } from "react-router";
 import { useAuth } from "../contexts/AuthContext";
 import httpClient from "../utils/httpClient";
 
 export const Profile = () => {
-  const navigate = useNavigate();
-  const { user, isLoading, isAuthenticated, refreshSession } = useAuth();
+  const { user, isLoading, refreshSession } = useAuth();
 
   const [name, setName] = useState("");
   const [lastNames, setLastNames] = useState("");
@@ -23,10 +21,6 @@ export const Profile = () => {
   );
 
   useEffect(() => {
-    void refreshSession();
-  }, [refreshSession]);
-
-  useEffect(() => {
     if (user) {
       setName(user.name ?? "");
       setLastNames(user.lastNames ?? "");
@@ -36,12 +30,6 @@ export const Profile = () => {
       });
     }
   }, [user]);
-
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      navigate("/login");
-    }
-  }, [isLoading, isAuthenticated, navigate]);
 
   useEffect(() => {
     // Request geolocation automatically when loading the profile.
