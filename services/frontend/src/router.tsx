@@ -6,6 +6,7 @@ import { Home } from "./pages/Home";
 import { homeLoader } from "./pages/Home.loader";
 import { Product } from "./pages/Product";
 import { productLoader } from "./pages/Product.loader";
+//import { ChatPage } from "./pages/ChatPage";
 import { Chat } from "./pages/Chat";
 import { chatLoader } from "./pages/Chat.loader";
 import { Login } from "./pages/Login";

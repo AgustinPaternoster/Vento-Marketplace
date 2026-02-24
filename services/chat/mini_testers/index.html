@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vento Chat - QA Tester</title>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; gap: 20px; padding: 20px; height: 90vh; }
+        
+        /* Sidebar */
+        .sidebar { flex: 1; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; flex-direction: column; gap: 15px; }
+        input { padding: 10px; border: 1px solid #ccc; border-radius: 5px; width: 90%; }
+        button { padding: 10px; cursor: pointer; border-radius: 5px; border: none; font-weight: bold; }
+        .btn-connect { background: #128c7e; color: white; }
+
+        /* Chat Area */
+        .chat-area { flex: 2; background: #e5ddd5; border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        
+        /* Header nuevo */
+        .chat-header { background: #075e54; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .status-indicator { font-size: 14px; display: flex; align-items: center; gap: 5px; }
+        .dot { height: 10px; width: 10px; background-color: #bbb; border-radius: 50%; display: inline-block; }
+        .dot.online { background-color: #00ff00; box-shadow: 0 0 5px #00ff00; }
+
+        .messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        
+        .message { padding: 8px 15px; border-radius: 8px; max-width: 70%; font-size: 14px; position: relative; display: flex; flex-direction: column; }
+        .sent { background: #dcf8c6; align-self: flex-end; }
+        .received { background: white; align-self: flex-start; }
+        .system { background: #fff3cd; align-self: center; font-size: 12px; color: #856404; text-align: center; width: auto; }
+
+        .meta { display: flex; justify-content: flex-end; align-items: center; gap: 5px; margin-top: 2px; }
+        .time { font-size: 10px; color: #999; }
+        .tick { font-size: 10px; color: #999; }
+        .tick.read { color: #34b7f1; } /* Azul WhatsApp */
+
+        .input-bar { padding: 10px; background: #f0f0f0; display: flex; gap: 10px; }
+        #normalInput { flex: 1; border-radius: 20px; padding: 10px 15px; border: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h3>Configuración</h3>
+        <input type="text" id="token" placeholder="Token JWT...">
+        <input type="text" id="convId" value="22d32b4c-4083-4bbc-9fc9-719ea81457ee">
+        <button class="btn-connect" onclick="connect()">🔌 Conectar</button>
+        
+        <hr>
+        <button style="background:#e53935; color:white;" onclick="testEmptyMessage()">🚫 Test Error</button>
+    </div>
+
+    <div class="chat-area">
+        <div class="chat-header">
+            <span>Chat con Usuario</span>
+            <div class="status-indicator">
+                <span id="statusText">Desconectado</span>
+                <span class="dot" id="statusDot"></span>
+            </div>
+        </div>
+        <div class="messages" id="messagesContainer"></div>
+        <div class="input-bar">
+            <input type="text" id="normalInput" placeholder="Escribe un mensaje...">
+            <button onclick="sendNormal()">➤</button>
+        </div>
+    </div>
+
+<script>
+    let socket;
+    let myUserId = null;
+    const SERVER_URL = "http://localhost:3004";
+
+    function parseJwt (token) {
+        try {
+            return JSON.parse(decodeURIComponent(window.atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+        } catch (e) { return null; }
+    }
+
+    function connect() {
+        const token = document.getElementById('token').value.trim();
+        const convId = document.getElementById('convId').value.trim();
+        
+        const decoded = parseJwt(token);
+        if(decoded) myUserId = decoded.id;
+
+        socket = io(SERVER_URL, { auth: { token: token } });
+
+        socket.on('connect', () => {
+            console.log("Conectado al socket");
+            socket.emit('join_conversation', { conversationId: convId });
+        });
+
+        // 1. CARGA DE HISTORIAL
+        socket.on('chat_history', (history) => {
+            const container = document.getElementById('messagesContainer');
+            container.innerHTML = ''; 
+            history.forEach(msg => addMsg(msg));
+            scrollToBottom();
+            
+            // Nada más cargar, avisamos de que lo hemos leído
+            socket.emit('mark_as_read', { conversationId: convId });
+        });
+
+        // 2. NUEVO MENSAJE
+        socket.on('new_message', (msg) => {
+            addMsg(msg);
+            scrollToBottom();
+            
+            // Si el mensaje NO es mío, lo marco como leído automáticamente (simulando que tengo el chat abierto)
+            if (msg.senderId !== myUserId) {
+                socket.emit('mark_as_read', { conversationId: convId });
+            }
+        });
+
+        // 3. ACTUALIZACIÓN DE ESTADO (Online/Offline)
+        socket.on('user_status', (data) => {
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+            
+            if (data.status === 'online') {
+                dot.classList.add('online');
+                text.innerText = "En línea";
+            } else {
+                dot.classList.remove('online');
+                text.innerText = "Desconectado";
+            }
+        });
+
+        // 4. CONFIRMACIÓN DE LECTURA (Ticks Azules)
+        socket.on('message_read', (data) => {
+            // Buscamos todos los ticks que no estén leídos y los ponemos azules
+            // (En una app real filtraríamos solo los míos)
+            const ticks = document.querySelectorAll('.tick');
+            ticks.forEach(tick => {
+                tick.innerText = '✓✓';
+                tick.classList.add('read');
+            });
+        });
+
+        socket.on('error_message', (err) => alert(err.message));
+    }
+
+    function sendNormal() {
+        const content = document.getElementById('normalInput').value;
+        const convId = document.getElementById('convId').value;
+        socket.emit('send_message', { conversationId: convId, content: content, type: "TEXT" });
+        document.getElementById('normalInput').value = '';
+    }
+
+    function addMsg(msg) {
+        const div = document.createElement('div');
+        const isMine = msg.senderId === myUserId;
+        div.className = `message ${isMine ? 'sent' : 'received'}`;
+        
+        const time = new Date(msg.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        
+        // Lógica del Tick: Si es mío, mostramos tick. Si ya venía leído de la DB, ponemos doble tick azul.
+        let tickHtml = '';
+        if (isMine) {
+            const tickClass = msg.read ? 'tick read' : 'tick';
+            const tickIcon = msg.read ? '✓✓' : '✓';
+            tickHtml = `<span class="${tickClass}">${tickIcon}</span>`;
+        }
+
+        div.innerHTML = `
+            <span>${msg.content}</span>
+            <div class="meta">
+                <span class="time">${time}</span>
+                ${tickHtml}
+            </div>
+        `;
+        document.getElementById('messagesContainer').appendChild(div);
+    }
+    
+    function testEmptyMessage() {
+         const convId = document.getElementById('convId').value;
+         socket.emit('send_message', { conversationId: convId, content: "", type: "TEXT" });
+    }
+
+    function scrollToBottom() {
+        const d = document.getElementById('messagesContainer');
+        d.scrollTop = d.scrollHeight;
+    }
+</script>
+
+</body>
+</html>

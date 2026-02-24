@@ -1,6 +1,0 @@
-CREATE TABLE IF NOT EXISTS chats (
-    id UUID PRIMARY KEY,
-    seller_id UUID NOT NULL,
-    listing_id UUID NOT NULL,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
-);

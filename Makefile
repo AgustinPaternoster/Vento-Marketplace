@@ -10,7 +10,7 @@ MAGENTA = \033[35m
 CYAN    = \033[36m
 RESET   = \033[0m
 
-# Iconos para hacerlo visual
+# Visual Icons
 ICON_OK     = ✅
 ICON_BUILD  = 🏗️
 ICON_ROCKET = 🚀
@@ -18,6 +18,7 @@ ICON_TRASH  = 🗑️
 ICON_STOP   = 🛑
 ICON_LOGS   = 📋
 ICON_DB     = 💾
+ICON_RELOAD = 🔄
 
 # ------------------------------------------------------------------------------
 #  ⚙️ VARIABLES
@@ -30,73 +31,86 @@ DOCKER  = docker compose
 #  🚀 MAIN RULES
 # ------------------------------------------------------------------------------
 
-# Por defecto, construye y levanta
+# Default rule: build and bring up
 all: build up
 
-# Ayuda visual
+# Visual Help Menu
 help:
 	@echo "$(BOLD)$(CYAN)--- $(NAME) Makefile Help ---$(RESET)"
-	@echo "$(GREEN)make build$(RESET)   : Construye las imágenes sin iniciar"
-	@echo "$(GREEN)make up$(RESET)      : Levanta el proyecto en segundo plano"
-	@echo "$(YELLOW)make down$(RESET)    : Detiene los contenedores"
-	@echo "$(BLUE)make logs$(RESET)    : Muestra los logs en tiempo real"
-	@echo "$(RED)make clean$(RESET)   : Borra contenedores y redes"
-	@echo "$(RED)make fclean$(RESET)  : Borra TODO (Imágenes, Volúmenes, Cache)"
-	@echo "$(MAGENTA)make re$(RESET)      : Reinicio total (Fclean + All)"
+	@echo "$(GREEN)make build$(RESET)   : Build images without starting"
+	@echo "$(GREEN)make up$(RESET)      : Start the project in the background"
+	@echo "$(YELLOW)make down$(RESET)    : Stop and remove containers"
+	@echo "$(BLUE)make logs$(RESET)    : Display real-time logs"
+	@echo "$(MAGENTA)make restart$(RESET) : Restart containers"
+	@echo "$(RED)make clean$(RESET)   : Remove containers and networks"
+	@echo "$(RED)make fclean$(RESET)  : Remove EVERYTHING (Images, Volumes, Cache)"
+	@echo "$(MAGENTA)make re$(RESET)      : Total restart (Fclean + All)"
+	@echo ""
+	@echo "$(BOLD)$(YELLOW)🎯 PRO TIP FOR INDIVIDUAL SERVICES:$(RESET)"
+	@echo "Add $(CYAN)c=service_name$(RESET) at the end of any command."
+	@echo "Examples:"
+	@echo "  $(CYAN)make build c=tr_chat$(RESET)    -> Build only the chat"
+	@echo "  $(CYAN)make up c=tr_frontend$(RESET)   -> Start only the frontend"
+	@echo "  $(CYAN)make restart c=tr_chat$(RESET)  -> Restart only the chat"
+	@echo "  $(CYAN)make logs c=tr_postgres$(RESET) -> View logs for DB only"
 
 # ------------------------------------------------------------------------------
 #  🛠️ BUILD & RUN
 # ------------------------------------------------------------------------------
 
 build:
-	@echo "\n$(BOLD)$(BLUE)$(ICON_BUILD)  Construyendo imágenes Docker...$(RESET)"
-	@$(DOCKER) build
-	@echo "$(GREEN)$(ICON_OK)  Construcción finalizada.$(RESET)"
+	@echo "\n$(BOLD)$(BLUE)$(ICON_BUILD)  Building Docker images...$(RESET)"
+	@$(DOCKER) build $(c)
+	@echo "$(GREEN)$(ICON_OK)  Build finished.$(RESET)"
 
 up:
-	@echo "\n$(BOLD)$(MAGENTA)$(ICON_ROCKET)  Levantando servicios en segundo plano...$(RESET)"
-	@$(DOCKER) up -d --remove-orphans
-	@echo "$(BOLD)$(GREEN)$(ICON_OK)  ¡Proyecto online! Accede en: https://localhost$(RESET)"
+	@echo "\n$(BOLD)$(MAGENTA)$(ICON_ROCKET)  Starting services in the background...$(RESET)"
+	@$(DOCKER) up -d --remove-orphans $(c)
+	@echo "$(BOLD)$(GREEN)$(ICON_OK)  Project online! Access at: https://localhost:8443$(RESET)"
 
 start:
-	@echo "\n$(BOLD)$(GREEN)Iniciando contenedores existentes...$(RESET)"
-	@$(DOCKER) start
+	@echo "\n$(BOLD)$(GREEN)Starting existing containers...$(RESET)"
+	@$(DOCKER) start $(c)
 
 stop:
-	@echo "\n$(BOLD)$(YELLOW)$(ICON_STOP)  Deteniendo servicios...$(RESET)"
-	@$(DOCKER) stop
+	@echo "\n$(BOLD)$(YELLOW)$(ICON_STOP)  Stopping services...$(RESET)"
+	@$(DOCKER) stop $(c)
+
+restart:
+	@echo "\n$(BOLD)$(CYAN)$(ICON_RELOAD)  Restarting services...$(RESET)"
+	@$(DOCKER) restart $(c)
 
 down:
-	@echo "\n$(BOLD)$(YELLOW)$(ICON_STOP)  Bajando contenedores y redes...$(RESET)"
-	@$(DOCKER) down
+	@echo "\n$(BOLD)$(YELLOW)$(ICON_STOP)  Taking down containers and networks...$(RESET)"
+	@$(DOCKER) down $(c)
 
 # ------------------------------------------------------------------------------
 #  👀 MONITORING & UTILS
 # ------------------------------------------------------------------------------
 
 logs:
-	@echo "\n$(BOLD)$(BLUE)$(ICON_LOGS)  Mostrando logs (Ctrl+C para salir)...$(RESET)"
-	@$(DOCKER) logs -f
+	@echo "\n$(BOLD)$(BLUE)$(ICON_LOGS)  Showing logs (Ctrl+C to exit)...$(RESET)"
+	@$(DOCKER) logs -f $(c)
 
 ps:
-	@echo "\n$(BOLD)$(CYAN)Estado de los contenedores:$(RESET)"
+	@echo "\n$(BOLD)$(CYAN)Container status:$(RESET)"
 	@$(DOCKER) ps
 
 # ------------------------------------------------------------------------------
-#  🧹 CLEANING (VITAL PARA 42)
+#  🧹 CLEANING (VITAL FOR 42)
 # ------------------------------------------------------------------------------
 
 clean: down
-	@echo "\n$(BOLD)$(RED)$(ICON_TRASH)  Limpiando sistema (prune)...$(RESET)"
+	@echo "\n$(BOLD)$(RED)$(ICON_TRASH)  Cleaning system (prune)...$(RESET)"
 	@$(DOCKER) system prune -f
-	@echo "$(GREEN)Limpieza básica completada.$(RESET)"
+	@echo "$(GREEN)Basic cleanup completed.$(RESET)"
 
 fclean: down
-	@echo "\n$(BOLD)$(RED)$(ICON_TRASH)  EJECUTANDO LIMPIEZA PROFUNDA (FCLEAN)...$(RESET)"
-	@echo "$(YELLOW)Eliminando contenedores, redes, imágenes y volúmenes de datos...$(RESET)"
+	@echo "\n$(BOLD)$(RED)$(ICON_TRASH)  EXECUTING DEEP CLEAN (FCLEAN)...$(RESET)"
+	@echo "$(YELLOW)Removing containers, networks, images, and data volumes...$(RESET)"
 	@$(DOCKER) down -v --rmi all --remove-orphans
-	@echo "$(BOLD)$(GREEN)$(ICON_OK)  Entorno totalmente limpio (Como nuevo).$(RESET)"
+	@echo "$(BOLD)$(GREEN)$(ICON_OK)  Environment totally clean (Like new).$(RESET)"
 
 re: fclean build up
 
-.PHONY: all help build up start stop down logs ps clean fclean re
+.PHONY: all help build up start stop restart down logs ps clean fclean re

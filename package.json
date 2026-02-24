@@ -1,4 +1,8 @@
 {
+  "name": "chat-service",
+  "version": "1.0.0",
+  "description": "Vento Chat Service",
+  "type": "module",
   "scripts": {
     "lint:root": "eslint .",
     "lint:frontend": "npm --prefix services/frontend run lint",
