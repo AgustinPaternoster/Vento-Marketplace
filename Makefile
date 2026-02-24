@@ -96,21 +96,4 @@ ps:
 	@echo "\n$(BOLD)$(CYAN)Container status:$(RESET)"
 	@$(DOCKER) ps
 
-# ------------------------------------------------------------------------------
-#  🧹 CLEANING (VITAL FOR 42)
-# ------------------------------------------------------------------------------
-
-clean: down
-	@echo "\n$(BOLD)$(RED)$(ICON_TRASH)  Cleaning system (prune)...$(RESET)"
-	@$(DOCKER) system prune -f
-	@echo "$(GREEN)Basic cleanup completed.$(RESET)"
-
-fclean: down
-	@echo "\n$(BOLD)$(RED)$(ICON_TRASH)  EXECUTING DEEP CLEAN (FCLEAN)...$(RESET)"
-	@echo "$(YELLOW)Removing containers, networks, images, and data volumes...$(RESET)"
-	@$(DOCKER) down -v --rmi all --remove-orphans
-	@echo "$(BOLD)$(GREEN)$(ICON_OK)  Environment totally clean (Like new).$(RESET)"
-
-re: fclean build up
-
-.PHONY: all help build up start stop restart down logs ps clean fclean re
+.PHONY: all help build up start stop restart down logs ps
