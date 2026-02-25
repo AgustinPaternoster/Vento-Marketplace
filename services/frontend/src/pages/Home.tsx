@@ -1,31 +1,9 @@
 import { useLoaderData } from "react-router";
 import { CategoryCard } from "../components/CategoryCard";
-import type { Category } from "../types/categoryTypes";
-
-const imageMap: Record<string, string> = {
-  "bicicletas": "/bicycle.webp",
-  "cine, libros y música": "/cinema-books-music.webp",
-  "coches": "/coche.webp",
-  "coleccionismo": "/collecting.webp",
-  "construcción y reformas": "/construction-renovations.webp",
-  "motos": "/moto.webp",
-  "deporte y ocio": "/sports-leisure.webp",
-  "electrodomésticos": "/appliances.webp",
-  "empleo": "/employment.webp",
-  "industria y agricultura": "/industry-agriculture.webp",
-  "moda y accesorios": "/fashion-accessories.webp",
-  "motor y accesorios": "/engine-accessories.webp",
-  "hogar y jardín": "/home-garden.webp",
-  "niños y bebés": "/kids-babyes.webp",
-  "otros": "/others.webp",
-  "servicios": "/services.webp",
-  "tecnología y electrónica": "/electronics.webp",
-};
-
-const defaultImage = "/electronics.webp";
+import type { CategoryUI } from "../types/categoryTypes";
 
 export const Home = () => {
-  const categories = useLoaderData() as Category[];
+  const categories = useLoaderData() as CategoryUI[];
 
   return (
     <div className="min-h-screen bg-white w-full">
@@ -38,9 +16,9 @@ export const Home = () => {
             <CategoryCard
               key={index}
               title={cat.name}
-              altText={cat.name}
+              altText={cat.altText}
               totalAds={cat.count}
-              imageUrl={imageMap[cat.name.toLowerCase()] || defaultImage}
+              imageUrl={cat.url}
             />
           ))}
         </div>

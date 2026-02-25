@@ -6,4 +6,6 @@ export type Category = {
   imageUrl: string;
 };
 
-export type Categories = Category[];
+export type CategoryUI = Category & {
+  url: string;
+};
