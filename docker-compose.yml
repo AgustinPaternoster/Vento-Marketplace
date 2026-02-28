@@ -60,7 +60,7 @@ services:
       - trans_net
     volumes:
       - ./services/frontend:/app
-      - ./secrets/googleapi.txt:/run/secrets/googleapi.txt:ro
+      - ./secrets:/run/secrets:ro
       - /app/node_modules
 
   # BFF (Backend For Frontend) - The logic orchestrator
