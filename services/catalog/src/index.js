@@ -6,6 +6,7 @@ import { dbmigrations } from './db-migrations.js';
 import {fastifyPostgres} from '@fastify/postgres';
 import fastifyJwt from '@fastify/jwt';
 import fastifyCookie from '@fastify/cookie';
+import healthRoutes from './routes/health.js';
 
 
 const fastify = Fastify({logger:true});
@@ -33,6 +34,7 @@ await fastify.register(fastifyJwt , {
 
 const start = async () => {
   try {
+    await fastify.register(healthRoutes);
     await dbmigrations(fastify);
     await fastify.listen({ port: parseInt(PORT), host: HOST });
     console.log(`Servidor ${SERVICE_NAME} corriendo en http://${HOST}:${PORT}`);

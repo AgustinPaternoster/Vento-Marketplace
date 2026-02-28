@@ -4,6 +4,7 @@ import fastifyStatic from '@fastify/static';
 import { mkdir } from 'fs/promises';
 
 import mediaRoutes from './routes/media-routes.js';
+import healthRoutes from './routes/health.js';
 
 const SERVICE_NAME = process.env.SERVICE_NAME || 'Media Service';
 const PORT = parseInt(process.env.PORT) || 3003;
@@ -40,6 +41,7 @@ fastify.setErrorHandler((error, request, reply) => {
 
 const start = async () => {
   try {
+    await fastify.register(healthRoutes);
     await mkdir(UPLOAD_DIR, { recursive: true });
     await fastify.listen({ port: PORT, host: HOST });
     console.log(`🚀 ${SERVICE_NAME} running on http://${HOST}:${PORT}`);

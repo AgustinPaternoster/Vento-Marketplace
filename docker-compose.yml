@@ -8,9 +8,12 @@ services:
       - ./infra/nginx/conf.d:/etc/nginx/conf.d
       - ./infra/nginx/certs:/etc/nginx/certs
     depends_on:
-      - frontend
-      - bff
-      - chat
+      frontend:
+        condition: service_healthy
+      bff:
+        condition: service_healthy
+      chat:
+        condition: service_healthy
     networks:
       - trans_net
 
@@ -43,13 +46,30 @@ services:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER}"]
       interval: 5s
       retries: 5
-
+  
+  #State chats and management
+  valkey:
+    image: valkey/valkey:8.0-alpine
+    container_name: tr_valkey
+    networks:
+      - trans_net
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      retries: 5
   # --- Services ---
 
   # Frontend (React)
   frontend:
     build: ./services/frontend
     container_name: tr_frontend
+    command: npm run dev -- --host 0.0.0.0
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:5173/"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+      start_period: 15s
     environment:
       VITE_API_URL: https://localhost:8443/api
       VITE_WS_URL: wss://localhost:8443
@@ -58,6 +78,11 @@ services:
       MEDIA_URL: http://media:${MEDIA_PORT}
     networks:
       - trans_net
+    depends_on:
+      bff:
+        condition: service_healthy
+      chat:
+        condition: service_healthy
     volumes:
       - ./services/frontend:/app
       - ./secrets:/run/secrets:ro
@@ -74,10 +99,18 @@ services:
       AUTH_URL: http://auth:${AUTH_PORT}
       CATALOG_URL: http://catalog:${CATALOG_PORT}
       MEDIA_URL: http://media:${MEDIA_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:3000/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
     depends_on:
-      - auth
-      - catalog
-      - media
+      auth:
+        condition: service_healthy
+      catalog:
+        condition: service_healthy
+      media:
+        condition: service_healthy
     networks:
       - trans_net
     volumes:
@@ -100,6 +133,11 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:3001/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
     ports:
       - "3001:3001"
     volumes:
@@ -123,6 +161,11 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:3002/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
     volumes:
       - ./services/catalog/src:/app
       - /app/node_modules
@@ -139,6 +182,11 @@ services:
       SERVICE_NAME: "Media Service"
       UPLOAD_DIR: /uploads
       SERVICE_SECRET: ${SERVICE_SECRET}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:3003/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
     volumes:
       - media_hdd:/uploads # File persistence (Your "HDD")
       - ./services/media/src:/app
@@ -159,8 +207,15 @@ services:
       DATABASE_URL: postgres://${CHAT_DB_USER}:${CHAT_DB_PASSWORD}@postgres:5432/${CHAT_DB_NAME}
       DB_MAX_RETRIES: ${DB_MAX_RETRIES}
       JWT_SECRET: ${JWT_SECRET}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:3004/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
     depends_on:
       postgres:
+        condition: service_healthy
+      valkey:
         condition: service_healthy
     volumes:
       - ./services/chat:/app

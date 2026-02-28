@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { MessageStatus, StatusType } from "./MessageStatus";
+import { MessageStatus, type StatusType } from "./MessageStatus";
 
 export interface Message {
   id: string;

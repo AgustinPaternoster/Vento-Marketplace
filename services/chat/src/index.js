@@ -3,15 +3,17 @@ import fastifySocketIO from 'fastify-socket.io';
 import jwt from '@fastify/jwt'
 import { PrismaClient } from '@prisma/client';   // New database
 import dotenv from 'dotenv';
-import chatRoutes from './chat.routes.js';
+import chatRoutes from './routes/chatRoutes.js';
 import cors from '@fastify/cors'
 import cookie from 'cookie'
 import { z } from 'zod'
+import healthRoutes from './routes/health.js';
+
 
 dotenv.config();
 
 const fastify = Fastify({ logger: true });
-const prisma = new PrismaClient(); //declarate primsa
+const prisma = new PrismaClient(); //declarate prisma
 
 // Validating (Valking)
 const MessageSchema = z.object({
@@ -47,6 +49,9 @@ fastify.register(chatRoutes, { prefix: 'api/'});
 
 const start = async () => {
   try {
+    
+    await fastify.register(healthRoutes);
+
     const PORT = process.env.PORT || 3004;
     const HOST = '0.0.0.0';
 

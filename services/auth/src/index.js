@@ -4,6 +4,7 @@ import fastifyPostgres from '@fastify/postgres';
 import fastifyCookie from '@fastify/cookie';
 
 import routes from './routes/auth-routes.js';
+import healthRoutes from './routes/health.js';
 import dbmigrations  from './db-migrations.js';
 
 const fastify = Fastify({ logger: true });
@@ -41,6 +42,7 @@ fastify.get('/', async () => {
 
 const start = async () => {
   try {
+    await fastify.register(healthRoutes);
     await fastify.listen({ port: parseInt(PORT), host: HOST });
     console.log(`Servidor ${SERVICE_NAME} corriendo en http://${HOST}:${PORT}`);
   } catch (err) {

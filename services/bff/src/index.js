@@ -6,6 +6,7 @@ import fastifyHelmet from '@fastify/helmet';
 import authRoutes from './routes/auth-routes.js';
 import catalogRoutes from './routes/catalog-routes.js';
 import mediaRoutes from './routes/media-routes.js';
+import healthRoutes from './routes/health.js';
 
 const fastify = Fastify({ 
   logger: true,
@@ -44,6 +45,7 @@ fastify.get('/', async () => {
 
 const start = async () => {
   try {
+    await fastify.register(healthRoutes);
     await fastify.listen({ port: PORT, host: HOST });
     console.log(`🚀 BFF Service corriendo en http://${HOST}:${PORT}`);
     console.log(`🔗 Conectado a Auth: ${process.env.AUTH_URL}`);

@@ -6,8 +6,8 @@ import { Home } from "./pages/Home";
 import { homeLoader } from "./pages/Home.loader";
 import { Product } from "./pages/Product";
 import { productLoader } from "./pages/Product.loader";
-//import { ChatPage } from "./pages/ChatPage";
-import { Chat } from "./pages/Chat";
+import { ChatPage } from "./pages/ChatPage";
+//import { Chat } from "./pages/Chat";
 import { chatLoader } from "./pages/Chat.loader";
 import { Login } from "./pages/Login";
 import { loginAction } from "./pages/Login.action";
@@ -35,11 +35,6 @@ export const router = createBrowserRouter([
         element: <Product />,
         loader: productLoader,
       },
-      {
-        path: "chat",
-        element: <Chat />,
-        loader: chatLoader,
-      },
     ],
   },
   {
@@ -64,6 +59,11 @@ export const router = createBrowserRouter([
             path: "my-products/new",
             element: <CreateProduct />,
             action: createProductAction,
+          },
+          {
+            path: "chat",
+            element: <ChatPage />,
+            loader: chatLoader,
           },
         ],
       }
