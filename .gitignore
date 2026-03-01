@@ -70,3 +70,6 @@ test.http
 # specific dump files, but usually WIP is handled via git branches.
 .github/copilot-instructions.md
 secrets/
+GEMINI.md
+.gitignore
+CONTRIBUTING.MD

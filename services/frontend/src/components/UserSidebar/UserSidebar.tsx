@@ -1,26 +1,15 @@
 import { NavLink } from "react-router";
-import { useAuth } from "../contexts/AuthContext";
-import { useSidebar } from "../contexts/SidebarContext";
-import { useMemo } from "react";
+import { useUserSidebar } from "./hooks/useUserSidebar";
 
 export const UserSidebar = () => {
-  const { user, logout } = useAuth();
-  const { isExpanded, toggleSidebar } = useSidebar();
-  const apiBaseUrl = useMemo(
-    () => (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, ""),
-    []
-  );
-
-  const currentAvatarUrl = user?.avatarUrl ? `${apiBaseUrl}/media/${user.avatarUrl}` : null;
-
-  const links = [
-    { name: "Mis productos", path: "/my-products", icon: "📦" },
-    { name: "Favoritos", path: "/favorites", icon: "❤️" },
-    { name: "Compras", path: "/my-purchases", icon: "🛍️", disabled: true },
-    { name: "Ventas", path: "/my-sales", icon: "💰", disabled: true },
-    { name: "Valoraciones", path: "/reviews", icon: "⭐️", disabled: true },
-    { name: "Perfil", path: "/profile", icon: "👤" },
-  ];
+  const {
+    isExpanded,
+    toggleSidebar,
+    currentAvatarUrl,
+    links,
+    logout,
+    user,
+  } = useUserSidebar();
 
   return (
     <aside
@@ -50,7 +39,7 @@ export const UserSidebar = () => {
               <img src={currentAvatarUrl} alt={user?.name} className="h-full w-full object-cover" />
             ) : (
               <div
-                className={`flex h-full w-full items-center justify-center bg-[#00abe4]/10 font-bold text-[#00abe4] transition-all duration-300 ${
+                className={`flex h-full w-full items-center justify-center bg-primary/10 font-bold text-primary transition-all duration-300 ${
                   isExpanded ? "text-3xl" : "md:text-lg"
                 }`}
               >
@@ -68,17 +57,17 @@ export const UserSidebar = () => {
         </div>
 
         {/* Navigation Links */}
-        <nav className="flex flex-col gap-1 px-3">
+        <nav className="flex flex-col gap-1">
           {links.map((link) => (
             <NavLink
               key={link.path}
               to={link.disabled ? "#" : link.path}
               onClick={(e) => link.disabled && e.preventDefault()}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-medium transition-all ${
+                `flex bg- items-center gap-3 px-3 py-3 text-[15px] font-medium transition-all ${
                   isActive && !link.disabled
-                    ? "bg-[#00abe4] text-white shadow-md shadow-[#00abe4]/20"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-[#00abe4]"
+                    ? "bg-accent-light shadow-md shadow-primary/20"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-primary"
                 } ${link.disabled ? "opacity-50 cursor-not-allowed" : ""}`
               }
             >
@@ -87,7 +76,7 @@ export const UserSidebar = () => {
               </span>
               <span
                 className={`whitespace-nowrap transition-all duration-300 ${
-                  !isExpanded ? "md:w-0 md:opacity-0 overflow-hidden" : "w-auto opacity-100"
+                  !isExpanded ? "hidden" : "w-auto opacity-100"
                 }`}
               >
                 {link.name}
@@ -108,7 +97,7 @@ export const UserSidebar = () => {
               </span>
               <span
                 className={`whitespace-nowrap transition-all duration-300 ${
-                  !isExpanded ? "md:w-0 md:opacity-0 overflow-hidden" : "w-auto opacity-100"
+                  !isExpanded ? "hidden" : "w-auto opacity-100"
                 }`}
               >
                 Cerrar sesión

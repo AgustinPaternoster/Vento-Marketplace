@@ -1,5 +1,6 @@
-import { Navigate, Outlet } from "react-router";
-import { useAuth } from "../contexts/AuthContext";
+import { Navigate, Outlet } from 'react-router';
+import { useAuth } from '../contexts/AuthContext';
+import { Header } from '../components/header/Header';
 
 export const ProtectedLayout = () => {
   const { isLoading, isAuthenticated } = useAuth();
@@ -16,5 +17,10 @@ export const ProtectedLayout = () => {
     return <Navigate to="/login" replace />;
   }
 
-  return <Outlet />;
+  return (
+    <>
+      <Header />
+      <Outlet />
+    </>
+  );
 };

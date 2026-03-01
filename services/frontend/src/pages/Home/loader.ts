@@ -1,6 +1,6 @@
-import httpClient from "../utils/httpClient";
-import type { Category, CategoryUI } from "../types/categoryTypes";
-import { CATEGORY_UI_CONFIG, DEFAULT_CATEGORY_CONFIG } from "./Home.utils";
+import httpClient from "../../utils/httpClient";
+import type { Category, CategoryUI } from "../../types/categoryTypes";
+import { CATEGORY_UI_CONFIG, DEFAULT_CATEGORY_CONFIG } from "./utils";
 
 export const homeLoader = async (): Promise<CategoryUI[]> => {
   try {

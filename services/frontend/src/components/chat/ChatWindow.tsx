@@ -23,7 +23,7 @@ export const ChatWindow = ({ messages, currentUserId, contactName }: Props) => {
   }, [messages]);
 
   return (
-    <div className="flex flex-1 flex-col bg-[#F8F9FA]">
+    <div className="flex flex-1 flex-col bg-background-soft">
       <div className="flex items-center gap-3 border-b border-slate-200 bg-white p-4 shadow-sm z-10">
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-200 font-bold text-slate-600">
           {contactName.charAt(0)}

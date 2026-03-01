@@ -1,6 +1,6 @@
 import { useLoaderData } from "react-router";
-import { CategoryCard } from "../components/CategoryCard";
-import type { CategoryUI } from "../types/categoryTypes";
+import { CategoryCard } from "../../components/CategoryCard";
+import type { CategoryUI } from "../../types/categoryTypes";
 
 export const Home = () => {
   const categories = useLoaderData() as CategoryUI[];
