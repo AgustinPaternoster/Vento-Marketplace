@@ -6,9 +6,6 @@ import { Home } from './pages/Home';
 import { homeLoader } from './pages/Home/loader';
 import { Product } from './pages/Product';
 import { productLoader } from './pages/productLoader';
-//import { ChatPage } from "./pages/ChatPage";
-import { Chat } from './pages/Chat';
-import { chatLoader } from './pages/Chat.loader';
 import { Login } from './pages/Login';
 import { loginAction } from './pages/Login.action';
 import { Register } from './pages/Register';
@@ -20,6 +17,7 @@ import { CreateProduct } from './pages/CreateProduct';
 import { createProductAction } from './pages/CreateProduct.action';
 import { ProtectedLayout } from './layouts/ProtectedLayout';
 import { Dashboard } from './pages/Dashboard';
+import { ChatPage } from './pages/ChatPage';
 
 export const router = createBrowserRouter([
   {
@@ -35,11 +33,6 @@ export const router = createBrowserRouter([
         path: 'product/:id',
         element: <Product />,
         loader: productLoader,
-      },
-      {
-        path: 'chat',
-        element: <Chat />,
-        loader: chatLoader,
       },
     ],
   },
@@ -71,11 +64,10 @@ export const router = createBrowserRouter([
             element: <CreateProduct />,
             action: createProductAction,
           },
-          // {
-          //   path: "chat",
-          //   element: <ChatPage />,
-          //   loader: chatLoader,
-          // },
+          {
+            path: "chat",
+            element: <ChatPage />,
+          },
         ],
       },
     ],
