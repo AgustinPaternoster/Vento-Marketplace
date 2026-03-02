@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, use } from "react";
+import { useState, useEffect, useRef } from "react";
 import { io, Socket } from "socket.io-client";
 import { ChatWindow, type Message } from "../components/chat/ChatWindow";
 import { ChatInput } from "../components/chat/ChatInput";
@@ -14,8 +14,8 @@ interface InboxChat {
 
 export const ChatPage = () => {
   const { user, isLoading, isAuthenticated } = useAuth();
-  const currentUserId = user?.id; 
-  
+  const currentUserId = user?.id;
+
   const [inbox, setInbox] = useState<InboxChat[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [activeChatId, setActiveChatId] = useState<string | null >(null);
@@ -44,7 +44,7 @@ export const ChatPage = () => {
           }
         } else {
            console.error("Estructura de inbox no reconocida:", data);
-           setInbox([]); 
+           setInbox([]);
         }
       } catch (err) {
         console.error("Error charging inbox: ", err);
@@ -57,7 +57,7 @@ export const ChatPage = () => {
   useEffect(() => {
     if (!currentUserId || !activeChatId)
       return ;
-    
+
     //Get history from http request
     const loadHistory = async () => {
       try {
@@ -93,7 +93,7 @@ export const ChatPage = () => {
     // 3. Update "Double Check"
     socket.on("messages_read_by_other", ({ chatId }) => {
       if (chatId === activeChatId) {
-        setMessages((prev) => 
+        setMessages((prev) =>
           prev.map(msg => msg.senderId === currentUserId ? { ...msg, status: "read" } : msg)
         );
       }
@@ -117,7 +117,7 @@ export const ChatPage = () => {
     };
 
     setMessages((prev) => [...prev, newMessage]); //Update UI
-    
+
     if (socketRef.current) {
       socketRef.current.emit("send_message", {
         chatId: activeChatId,
@@ -133,7 +133,7 @@ export const ChatPage = () => {
 
   return (
     <div className="flex h-[calc(100vh-64px)] w-full overflow-hidden bg-white text-slate-800">
-      
+
       {/* Inbox */}
       <div className="hidden w-1/3 max-w-sm flex-col border-r border-slate-200 md:flex">
         <div className="p-4 border-b border-slate-200"><h2 className="font-semibold">Inbox</h2></div>
@@ -144,7 +144,7 @@ export const ChatPage = () => {
             <div
               key={chat.id}
               onClick={() => setActiveChatId(chat.id)}
-              className={`p-4 border-l-4 cursor-pointer transition 
+              className={`p-4 border-l-4 cursor-pointer transition
                 ${activeChatId === chat.id ? "border-teal-500 bg-stale-50": "border-transparent hover:bg-slate-50"}`}
             >
               <div className="flex justify-between items-center mb-1">
@@ -152,7 +152,7 @@ export const ChatPage = () => {
               </div>
               <p className="text-xs text-slate-500 truncate">{chat.productName}</p>
               {chat.lastMessage && <p className="text-xs text.slate-500 truncate mt-1">{chat.lastMessage}</p>}
-          </div> 
+          </div>
           ))
         )}
         </div>

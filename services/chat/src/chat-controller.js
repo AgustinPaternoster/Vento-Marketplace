@@ -1,6 +1,6 @@
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient } from '@prisma/client';
 
-const prisma = new PrismaClient()
+const prisma = new PrismaClient();
 
 //check last conversation
 export const getUserConversation = async (req, reply) => {
@@ -30,7 +30,8 @@ export const getUserConversation = async (req, reply) => {
 	}
 	catch (error) {
 		req.log.error(error);
-		return reply.code(500).send({ error: 'Error: Not found chats' })	}		
+		return reply.code(500).send({ error: 'Error: Not found chats' });
+	}
 };
 
 export const getChatHistory = async (req, reply) => {
@@ -47,14 +48,14 @@ export const getChatHistory = async (req, reply) => {
 		req.log.error(error);
 		return reply.code(500).send({ error: 'Error reading history'});
 	}
-}
+};
 
 //Get history from chats-db
 export const createConversation = async (req, reply) => {
-	const {productId, productOwner, buyerId} = req.body
+	const {productId, productOwner, buyerId} = req.body;
 
 	if (!productId || !productOwner || !buyerId)
-		return reply.code(400).send( {error: 'Error: Not enough data'} )
+		return reply.code(400).send( {error: 'Error: Not enough data'} );
 
 	try{
 		let conversation = await prisma.conversation.findFirst({
@@ -80,4 +81,4 @@ export const createConversation = async (req, reply) => {
 		req.log.error(error);
 		reply.code(500).send({ error: 'Cant find chat'});
 	}
-}
+};

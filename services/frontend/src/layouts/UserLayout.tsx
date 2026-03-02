@@ -1,6 +1,6 @@
 import { Outlet } from 'react-router';
 import { UserSidebar } from '../components/UserSidebar/UserSidebar';
-import { useIsMobile } from '../hooks/useIsMobile';
+import { useIsMobile } from '../hooks/use-is-mobile';
 import { BackButton } from '../components/BackButton/BackButton';
 
 export const UserLayout = () => {

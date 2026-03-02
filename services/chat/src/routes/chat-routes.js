@@ -1,4 +1,4 @@
-import { getUserConversation, createConversation, getChatHistory } from "../chatController.js";
+import { getUserConversation, createConversation, getChatHistory } from '../chat-controller.js';
 
 async function chatRoutes(fastify, options) {
 	//Get API/chats, my chats
@@ -9,4 +9,4 @@ async function chatRoutes(fastify, options) {
 	fastify.post('/chats', createConversation);
 }
 
-export default chatRoutes
+export default chatRoutes;

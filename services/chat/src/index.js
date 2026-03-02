@@ -1,12 +1,12 @@
 import Fastify from 'fastify';
-import fastifySocketIO from 'fastify-socket.io'; 
-import jwt from '@fastify/jwt'
+import fastifySocketIO from 'fastify-socket.io';
+import jwt from '@fastify/jwt';
 import { PrismaClient } from '@prisma/client';   // New database
 import dotenv from 'dotenv';
-import chatRoutes from './routes/chatRoutes.js';
-import cors from '@fastify/cors'
-import cookie from 'cookie'
-import { z } from 'zod'
+import chatRoutes from './routes/chat-routes.js';
+import cors from '@fastify/cors';
+import cookie from 'cookie';
+import { z } from 'zod';
 import healthRoutes from './routes/health.js';
 
 
@@ -28,7 +28,7 @@ await fastify.register(cors, {
   origin: true, //we can change to url
   credentials: true, //get cookies
   methods: ["GET", "POST"]
-})
+});
 
 //Configurating JWT
 await fastify.register(jwt, {
@@ -49,7 +49,7 @@ fastify.register(chatRoutes, { prefix: 'api/'});
 
 const start = async () => {
   try {
-    
+
     await fastify.register(healthRoutes);
 
     const PORT = process.env.PORT || 3004;
@@ -71,7 +71,7 @@ const start = async () => {
         if (!token){
           token = socket.handshake.auth?.token;
         }
-        
+
         if (!token) {
           fastify.log.error("Access denied: Cookie 'token' not found");
           return next(new Error("Access denied: Token not found"));
@@ -107,16 +107,16 @@ const start = async () => {
           if (conversation.buyerId !== socket.userId && conversation.productOwner !== socket.userId) {
             fastify.log.warn(`Unauthorized access attempt by ${socket.userId} to ${conversationId}`);
             return socket.emit('error_message', { message: "You do not have permission to view this chat"});
-          } 
-          
-          socket.join(conversationId)
+          }
+
+          socket.join(conversationId);
           socket.activeRoom = conversationId;
           socket.to(conversationId).emit('user_status', { userId: socket.userId, status: 'online'});
-          
+
           //Checking in real-time status connnected-disconected
           const roomSize = fastify.io.sockets.adapter.rooms.get(conversationId)?.size || 0;
           if (roomSize > 1){
-            const otherUserId = (socket.userId === conversation.buyerId) 
+            const otherUserId = (socket.userId === conversation.buyerId)
             ? conversation.productOwner : conversation.buyerId;
 
             socket.emit('user_status', {userId: otherUserId, status: 'online'});
@@ -126,14 +126,14 @@ const start = async () => {
             where: { conversationId },
             orderBy: { createdAt: 'asc'},
             take: 50
-          })
+          });
 
           socket.emit('chat_history', history);
           fastify.log.info(`User ${socket.userId} loaded the chat: ${conversationId}`);
         }
         catch (e) {
           fastify.log.error(e);
-        } 
+        }
       });
 
       socket.on('send_message', async (data) => {
@@ -164,9 +164,9 @@ const start = async () => {
           errors: error.errors
          });
         }
-        fastify.log.error("Error saving messages", error);  
+        fastify.log.error("Error saving messages", error);
         }
-      })
+      });
 
       socket.on('mark_as_read', async ({ conversationId }) => {
         try {
@@ -195,7 +195,7 @@ const start = async () => {
     // Run server
     await fastify.listen({ port: parseInt(PORT), host: HOST });
     console.log(`🚀 Chat Service running on http://${HOST}:${PORT}`);
-    
+
   } catch (err) {
     fastify.log.error(err);
     await prisma.$disconnect();
