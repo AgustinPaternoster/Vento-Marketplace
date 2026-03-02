@@ -23,7 +23,6 @@ export const User = () => {
     setIsLoggingOut(true);
     try {
       await logout();
-      navigate("/");
     } finally {
       setIsLoggingOut(false);
     }
