@@ -33,22 +33,23 @@ async function getCategoryTree(response, reply) {
     const { pg } = response.server;
     const sqlStatement = `
     WITH RECURSIVE hierarchy AS (
-    SELECT id, name, parent_id
+    SELECT id, name, parent_id , CAST(name AS VARCHAR(355)) AS path
     FROM categories
     WHERE parent_id IS NULL
 
     UNION ALL
-    SELECT c.id , c.name , c.parent_id
+    SELECT c.id , c.name , c.parent_id , CAST(CONCAT(h.path ,'>', c.name) AS VARCHAR(355)) AS path
     FROM categories c
     JOIN hierarchy h ON c.parent_id = h.id
     )
-    SELECT h.id , h.name , h.parent_id AS parent , COUNT(l.id) AS count
+    SELECT h.id , h.name , h.parent_id AS parent , h.path , COUNT(l.id) AS count
     FROM hierarchy h
     LEFT JOIN listing_categories l ON l.categorie_id = h.id
-    GROUP BY h.id, h.name, parent
+    GROUP BY h.id, h.name, parent, h.path
     ORDER BY h.id`;
     try{
         const { rows } = await pg.query(sqlStatement);
+        console.log(rows);
         const categoryTree = buildCategoryHierarchy(rows);
         return({"status": "success", "data": categoryTree});
     }

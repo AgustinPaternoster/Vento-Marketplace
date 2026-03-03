@@ -35,11 +35,12 @@ const getCategoriesSchema = {
 const categoryNodeSchema = {
     $id: 'categoryNode',
     type: 'object',
-    required: ['id', 'name', 'subcategories', 'count'],
+    required: ['id', 'name', 'subcategories', 'count', 'path'],
     properties: {
         id: {type: 'integer'},
         name: {type: 'string'},
         count: {type: 'integer'},
+        path: {type: 'string'},
         subcategories:{
             type: 'array',
             items: {$ref: 'categoryNode#'}

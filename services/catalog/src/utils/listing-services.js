@@ -48,3 +48,5 @@ export async function updateListingPhotos(pg, idListing, photos) {
     }
     return result;
 }
+
+export default{saveListingPhotos, getListingPhotos, deleteListingPhotos,updateListingPhotos}

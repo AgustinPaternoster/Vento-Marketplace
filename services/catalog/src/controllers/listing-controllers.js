@@ -1,6 +1,6 @@
 import { AppError } from "../utils/app-errors.js";
-import { saveListingPhotos, getListingPhotos, deleteListingPhotos, updateListingPhotos} from "../utils/listing-services.js";
-
+import utils from "../utils/listing-services.js";
+import { buildSearchQuery } from "../utils/listing-query-builder.js";
 
 async function getListingDetail(request, reply) {
   const { pg } = request.server;
@@ -14,9 +14,8 @@ async function getListingDetail(request, reply) {
     const { rows: listing} = await pg.query(selectListing,[idListing]);
     if(listing.length === 0)
         throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND');
-    // const test = await getListingPhotos(pg, idListing);
     const currentListing = listing[0];
-    currentListing.photos = await getListingPhotos(pg, idListing);
+    currentListing.photos = await utils.getListingPhotos(pg, idListing);
     return{
     "status": "success",
     "data": currentListing
@@ -108,7 +107,7 @@ async function createListing(request, reply) {
     const { rows: insertedCategory } = await pg.query(insertCategory,[createListing[0].id, idCategory]);
     const listing = createListing[0];
     listing.idCategory = insertedCategory[0].categorie_id;
-    listing.photos = await saveListingPhotos(pg, createListing[0].id, photos);
+    listing.photos = await utils.saveListingPhotos(pg, createListing[0].id, photos);
     return{"status": "success", "message": "Listing created successfully","data": createListing[0]}; 
   }catch(error){
     switch (error.code){
@@ -171,7 +170,7 @@ async function updateListing(request, reply) {
     const { rows: updatedListing } = await pg.query(updateListing,[title, description, price, state, latitude, longitude, idListing]);
     const { rows: updateCatefories } = await pg.query(updateCategories,[idCategory, idListing]);
     const listing = updatedListing[0];
-    listing.photos = await updateListingPhotos(pg, idListing, photos);
+    listing.photos = await utils.updateListingPhotos(pg, idListing, photos);
     listing.idCategory = updateCatefories[0].categorie;
     return {"status": "success", "message": "Listing updated successfully", "data": updatedListing[0]};
   }catch(error){
@@ -305,7 +304,7 @@ async function randomListing(request, reply) {
       const randomNumber = Math.floor(Math.random() * (count - 1));
       const { rows: randomListing } = await pg.query(selectRandomListing, [randomNumber]);
       const listing =  randomListing[0];
-      listing.photos = await getListingPhotos(pg, randomListing[0].id);      
+      listing.photos = await utils.getListingPhotos(pg, randomListing[0].id);      
       return({"status": "success","data": listing});      
     }catch(error){
        reply.status(500).send({
@@ -315,7 +314,28 @@ async function randomListing(request, reply) {
     }
 }
 
+async function searchListing(request, reply) {
+
+  const { pg } = request.server;
+  const query = request.query
+  const { sqlbase, photos, select , count, joins, photosJoins, where, orderBy, offset, userData } = buildSearchQuery(query);
+  const slqCount = sqlbase + " " + count + " " + joins + " " + where;
+  const sqlSelect = sqlbase + ", " + photos + " " + select + " " +  joins + " " + photosJoins + " " + where + " " + orderBy + " " + offset
+  try{
+    const { rows: counts } = await pg.query(slqCount,userData.slice(0,userData.length - 1));
+    const { rows : listings } = await pg.query(sqlSelect, userData);
+    return({"status": "success", "data": {"listings": listings, "total_items": counts}});      
+  }catch(error)
+  {
+    reply.status(500).send({
+          "status": "error", 
+          "message":"Internal Server Error", 
+          "code": "500"});
+  }
+}
+
+
 export default {createListing, updateListing, 
                 getOwnListings, addListingPhoto, deleteListingPhoto ,
-                randomListing, getListingDetail};
+                randomListing, getListingDetail, searchListing};
  
