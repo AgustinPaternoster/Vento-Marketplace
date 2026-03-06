@@ -20,6 +20,7 @@ services:
 # Unified Database (Contains 3 logical databases)
   postgres:
     image: postgis/postgis:15-3.5-alpine
+    platform: linux/amd64
     container_name: tr_postgres
     environment:
       POSTGRES_USER: ${DB_USER}
