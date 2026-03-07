@@ -6,6 +6,8 @@ import { Home } from './pages/Home';
 import { homeLoader } from './pages/Home/loader';
 import { Product } from './pages/Product';
 import { productLoader } from './pages/productLoader';
+import { Search } from './pages/Search';
+import { searchLoader } from './pages/searchLoader';
 import { Login } from './pages/Login';
 import { loginAction } from './pages/Login.action';
 import { Register } from './pages/Register';
@@ -33,6 +35,11 @@ export const router = createBrowserRouter([
         path: 'product/:id',
         element: <Product />,
         loader: productLoader,
+      },
+      {
+        path: 'search',
+        element: <Search />,
+        loader: searchLoader,
       },
     ],
   },

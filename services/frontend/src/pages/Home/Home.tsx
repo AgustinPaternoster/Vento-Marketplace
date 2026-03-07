@@ -1,9 +1,19 @@
-import { useLoaderData } from "react-router";
+import { useLoaderData, useNavigate } from "react-router";
 import { CategoryCard } from "../../components/CategoryCard";
 import type { CategoryUI } from "../../types/categoryTypes";
 
 export const Home = () => {
   const categories = useLoaderData() as CategoryUI[];
+  const navigate = useNavigate();
+
+  const handleCategoryClick = (categoryId: number) => {
+    const searchParams = new URLSearchParams({
+      categoryId: categoryId.toString(),
+      page: "0",
+    });
+
+    navigate(`/search?${searchParams.toString()}`);
+  };
 
   return (
     <div className="min-h-screen bg-white w-full">
@@ -19,6 +29,7 @@ export const Home = () => {
               altText={cat.altText}
               totalAds={cat.count}
               imageUrl={cat.url}
+              onClick={() => handleCategoryClick(cat.id)}
             />
           ))}
         </div>

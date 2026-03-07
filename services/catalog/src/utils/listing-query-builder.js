@@ -24,7 +24,7 @@ export function buildSearchQuery(query)
         `JOIN listing_categories AS lc ON lc.categorie_id = f.id
         JOIN listings AS l ON l.id = lc.listing_id\n`;
     sqlBlocks.photosJoins = `LEFT JOIN CTE_photos AS p ON p.listing_id = l.id`;
-    sqlBlocks.where = buildWhereClause(query,state,sqlData)
+    sqlBlocks.where = buildWhereClause(query,state,sqlData);
     sqlBlocks.orderBy = buildOrderByClause(query);
     sqlBlocks.offset = buildOffsetClause(query,state,sqlData);
     sqlBlocks.userData = sqlData;
@@ -62,17 +62,17 @@ function buildWhereClause(query, state, sqlData){
     let filter = " WHERE l.state = 'pending' ";
     const filterArr= [];
     const filterMap = { 
-        get minPrice() {return  `price >= ${parameters}`},
-        get maxPrice() {return `price <= ${parameters}`},
-        get timeFilter() { return `created_at >= CURRENT_DATE - (INTERVAL '1 DAYS' * ${parameters} )`}
+        get minPrice() {return  `price >= ${parameters}`;},
+        get maxPrice() {return `price <= ${parameters}`;},
+        get timeFilter() { return `created_at >= CURRENT_DATE - (INTERVAL '1 DAYS' * ${parameters} )`;}
     };
     const timeFilterMap = {
         "today" : 0,
         "lastWeek": 7,
         "lastMonth": 30
-    }
+    };
 
-    for (let value in filterMap)
+    for (const value in filterMap)
     {
         if(Object.hasOwn(query,value))
         {
@@ -88,7 +88,7 @@ function buildWhereClause(query, state, sqlData){
     filterArr.forEach((value, index)=>
         {
             filter += " AND " + value;
-        })
+        });
     return filter;
 }
 
@@ -96,19 +96,16 @@ function buildOrderByClause(query)
 {
     let orderBy = "ORDER BY ";
     const orderMap = {
-        "price_low_to_high": "price ASC",
-        "price_high_to_low": "price DESC",
-        "newest":  "l.created_at DESC",
-        "default": "l.created_at DESC"
-    }
+        "price_low_to_high": "l.price ASC, l.created_at DESC, l.id DESC",
+        "price_high_to_low": "l.price DESC, l.created_at DESC, l.id DESC",
+        "newest":  "l.created_at DESC, l.id DESC",
+        "default": "l.created_at DESC, l.id DESC"
+    };
     
-     if(Object.hasOwn(query, "orderBy"))
-    {
-        orderBy += orderMap[query.orderBy]
-    }
-    else
-    {
-        orderBy += orderMap["default"];
+    if (Object.hasOwn(query, "orderBy") && Object.hasOwn(orderMap, query.orderBy)) {
+        orderBy += orderMap[query.orderBy];
+    } else {
+        orderBy += orderMap.default;
     }
 
     return orderBy;
@@ -117,20 +114,15 @@ function buildOrderByClause(query)
 function buildOffsetClause(query, state, sqlData)
 {
     let offset = "";
-    const pages = 5;
+    const pages = 9;
+    const parsedPage = Number.parseInt(query.page, 10);
+    const page = Number.isInteger(parsedPage) && parsedPage >= 0 ? parsedPage : 0;
 
-    if(Object.hasOwn(query,"page") && query.page >= 0)
-    {
-        offset = "$" + state.counter++;
-        sqlData.push((query.page) * pages);
-    }
-    else
-    {
-        offset = "$" + state.counter++;
-        sqlData.push(0);        
-    }
+    offset = "$" + state.counter++;
+    sqlData.push(page * pages);
+
     const sqlStatement =
-        `LIMIT 5
+        `LIMIT 9
         OFFSET ${offset}`;
     return sqlStatement;
 }

@@ -14,10 +14,12 @@ async function getAllCategories(request, reply)
     FROM categories c
     JOIN cat_CTE t ON c.parent_id = t.id
     )
-    SELECT (SELECT name FROM categories WHERE c.base_category_id = ID) AS name , COUNT(l.id) as count
+    SELECT c.base_category_id AS id,
+        (SELECT name FROM categories WHERE c.base_category_id = ID) AS name,
+        COUNT(l.id) as count
     FROM cat_CTE c
     LEFT JOIN listing_categories l ON l.categorie_id = c.id
-    GROUP BY (c.base_category_id)
+    GROUP BY c.base_category_id
     ORDER BY name;
     `;
     try{

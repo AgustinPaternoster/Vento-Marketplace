@@ -3,11 +3,14 @@ interface CategoryCardProps {
   altText: string;
   totalAds: number;
   imageUrl: string;
+  onClick?: () => void;
 }
 
-export const CategoryCard = ({ title, altText, totalAds, imageUrl }: CategoryCardProps) => {
+export const CategoryCard = ({ title, altText, totalAds, imageUrl, onClick }: CategoryCardProps) => {
   return (
-    <div 
+    <button
+      type="button"
+      onClick={onClick}
       className="
         group relative flex flex-col 
         w-full 
@@ -36,6 +39,6 @@ export const CategoryCard = ({ title, altText, totalAds, imageUrl }: CategoryCar
           {new Intl.NumberFormat('es-ES').format(totalAds)} anuncios
         </span>
       </div>
-    </div>
+    </button>
   );
 };

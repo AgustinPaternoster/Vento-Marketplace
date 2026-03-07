@@ -15,6 +15,7 @@ const HOST = process.env.HOST || '0.0.0.0';
 const JWT_SECRET = process.env.JWT_SECRET;
 const DATABASE_URL = process.env.DATABASE_URL;
 
+
 fastify.register(fastifyCookie);
 fastify.register(fastifyJwt, {
   secret: JWT_SECRET,
@@ -22,7 +23,7 @@ fastify.register(fastifyJwt, {
     cookieName: 'token',
     httpOnly: true,
     secure: true,
-    signed: false, //Fastify ya maneja la firma internamente
+    signed: false,
     sameSite: 'lax'
   }
 });

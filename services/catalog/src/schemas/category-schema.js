@@ -10,8 +10,9 @@ const getCategoriesSchema = {
                         type: 'array', 
                         items:{
                             type : 'object', 
-                            required: ['name', 'count'],
+                            required: ['id', 'name', 'count'],
                             properties: {
+                                id: { type: 'integer'},
                                 name: { type: 'string'},        
                                 count:{ type: 'integer'}
                             }
