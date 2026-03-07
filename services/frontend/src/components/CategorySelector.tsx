@@ -29,6 +29,54 @@ export const CategorySelector = ({ selectedCategoryId, onCategoryChange }: Categ
     loadCategories();
   }, []);
 
+  useEffect(() => {
+    if (!selectedCategoryId || categoryTree.length === 0) {
+      setSelectedMainCategory(null);
+      setSelectedSubCategory(null);
+      return;
+    }
+
+    const selectedId = Number.parseInt(selectedCategoryId, 10);
+    if (Number.isNaN(selectedId)) {
+      setSelectedMainCategory(null);
+      setSelectedSubCategory(null);
+      return;
+    }
+
+    let matchedMainCategory: CategoryTree | null = null;
+    let matchedSubCategory: CategoryTree | null = null;
+
+    for (const mainCategory of categoryTree) {
+      if (mainCategory.id === selectedId) {
+        matchedMainCategory = mainCategory;
+        break;
+      }
+
+      const directSubCategory = mainCategory.subcategories.find((sub) => sub.id === selectedId);
+      if (directSubCategory) {
+        matchedMainCategory = mainCategory;
+        matchedSubCategory = directSubCategory;
+        break;
+      }
+
+      for (const subCategory of mainCategory.subcategories) {
+        const nestedSubCategory = subCategory.subcategories.find((nested) => nested.id === selectedId);
+        if (nestedSubCategory) {
+          matchedMainCategory = mainCategory;
+          matchedSubCategory = subCategory;
+          break;
+        }
+      }
+
+      if (matchedMainCategory) {
+        break;
+      }
+    }
+
+    setSelectedMainCategory(matchedMainCategory);
+    setSelectedSubCategory(matchedSubCategory);
+  }, [selectedCategoryId, categoryTree]);
+
   const handleMainCategoryChange = (categoryId: string) => {
     if (!categoryId) {
       setSelectedMainCategory(null);

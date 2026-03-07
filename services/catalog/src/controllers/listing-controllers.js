@@ -317,10 +317,10 @@ async function randomListing(request, reply) {
 async function searchListing(request, reply) {
 
   const { pg } = request.server;
-  const query = request.query
+  const query = request.query;
   const { sqlbase, photos, select , count, joins, photosJoins, where, orderBy, offset, userData } = buildSearchQuery(query);
   const slqCount = sqlbase + " " + count + " " + joins + " " + where;
-  const sqlSelect = sqlbase + ", " + photos + " " + select + " " +  joins + " " + photosJoins + " " + where + " " + orderBy + " " + offset
+  const sqlSelect = sqlbase + ", " + photos + " " + select + " " +  joins + " " + photosJoins + " " + where + " " + orderBy + " " + offset;
   try{
     const { rows: counts } = await pg.query(slqCount,userData.slice(0,userData.length - 1));
     const { rows : listings } = await pg.query(sqlSelect, userData);

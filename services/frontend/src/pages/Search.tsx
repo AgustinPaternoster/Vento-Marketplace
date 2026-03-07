@@ -26,6 +26,27 @@ export const Search = () => {
     timeFilter: initialData.filters.timeFilter || '',
     orderBy: initialData.filters.orderBy || 'newest',
   });
+  const [priceError, setPriceError] = useState('');
+
+  const validatePriceFilters = (filters: { minPrice: string; maxPrice: string }) => {
+    if (!filters.maxPrice) {
+      return '';
+    }
+
+    const maxPrice = Number(filters.maxPrice);
+    if (Number.isNaN(maxPrice) || maxPrice <= 0) {
+      return 'El precio maximo debe ser un numero positivo.';
+    }
+
+    if (filters.minPrice) {
+      const minPrice = Number(filters.minPrice);
+      if (!Number.isNaN(minPrice) && maxPrice <= minPrice) {
+        return 'El precio maximo debe ser mayor al precio minimo.';
+      }
+    }
+
+    return '';
+  };
 
   useEffect(() => {
     setAllListings(initialData.listings);
@@ -41,6 +62,10 @@ export const Search = () => {
       timeFilter: initialData.filters.timeFilter || '',
       orderBy: initialData.filters.orderBy || 'newest',
     });
+    setPriceError(validatePriceFilters({
+      minPrice: initialData.filters.minPrice || '',
+      maxPrice: initialData.filters.maxPrice || '',
+    }));
   }, [initialData]);
 
   useEffect(() => {
@@ -94,13 +119,15 @@ export const Search = () => {
       { threshold: 0.1 }
     );
 
-    if (observerTarget.current) {
-      observer.observe(observerTarget.current);
+    const target = observerTarget.current;
+
+    if (target) {
+      observer.observe(target);
     }
 
     return () => {
-      if (observerTarget.current) {
-        observer.unobserve(observerTarget.current);
+      if (target) {
+        observer.unobserve(target);
       }
     };
   }, [hasMore, isLoading, loadMoreListings]);
@@ -108,6 +135,15 @@ export const Search = () => {
   const handleFilterChange = (key: string, value: string) => {
     const updatedFilters = { ...localFilters, [key]: value };
     setLocalFilters(updatedFilters);
+
+    const priceValidationError = validatePriceFilters({
+      minPrice: updatedFilters.minPrice,
+      maxPrice: updatedFilters.maxPrice,
+    });
+    setPriceError(priceValidationError);
+    if (priceValidationError) {
+      return;
+    }
     
     // Apply filters immediately
     const params = new URLSearchParams();
@@ -136,6 +172,7 @@ export const Search = () => {
       timeFilter: '',
       orderBy: 'newest',
     });
+    setPriceError('');
     
     setAllListings([]);
     setCurrentPage(0);
@@ -193,9 +230,13 @@ export const Search = () => {
                   type="number"
                   value={localFilters.maxPrice}
                   onChange={(e) => handleFilterChange('maxPrice', e.target.value)}
+                  min="0.01"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   placeholder="999999"
                 />
+                {priceError && (
+                  <p className="mt-2 text-sm text-red-600">{priceError}</p>
+                )}
               </div>
 
               {/* Time Filter */}
