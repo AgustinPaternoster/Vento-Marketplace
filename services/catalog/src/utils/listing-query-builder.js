@@ -58,55 +58,57 @@ function buildSqlBaseClause(query , state , sqlData)
 }
 
 function buildWhereClause(query, state, sqlData){
+    console.log(query.keywords);
     let parameters ="";
-    let filter = " WHERE l.state = 'pending' ";
     const filterArr= [];
     const filterMap = { 
         get minPrice() {return  `price >= ${parameters}`;},
         get maxPrice() {return `price <= ${parameters}`;},
-        get timeFilter() { return `created_at >= CURRENT_DATE - (INTERVAL '1 DAYS' * ${parameters} )`;}
+        get timeFilter() { return `created_at >= CURRENT_DATE - (INTERVAL '1 DAYS' * ${parameters} )`;},
+        get keywords() {return `to_tsvector('spanish', coalesce(l.title, '') || ' ' || coalesce(l.description, '')) @@ plainto_tsquery('spanish', ${parameters})`;}
     };
     const timeFilterMap = {
         "today" : 0,
         "lastWeek": 7,
         "lastMonth": 30
     };
-
+    filterArr.push("l.state = 'pending'");
     for (const value in filterMap)
-    {
-        if(Object.hasOwn(query,value))
         {
-            parameters = "$"+ state.counter++;
-            filterArr.push(filterMap[value]);
-            if(value === "timeFilter")
-                sqlData.push(timeFilterMap[query[value]]);
-            else
-                sqlData.push(query[value]);
-        }
-    }
-
-    filterArr.forEach((value, index)=>
-        {
-            filter += " AND " + value;
-        });
-    return filter;
+            if(Object.hasOwn(query,value))
+                {
+                    parameters = "$"+ state.counter++;
+                    filterArr.push(filterMap[value]);
+                    if(value === "timeFilter")
+                        sqlData.push(timeFilterMap[query[value]]);
+                    else
+                        sqlData.push(query[value]);
+                }
+            }
+    if(Object.hasOwn(query, 'lng') && Object.hasOwn(query, 'lat') && Object.hasOwn(query, 'radius')) 
+        filterArr.push(buildGeoFilter(query,state,sqlData));
+    return `WHERE ${filterArr.join(" AND ")}`;
 }
 
 function buildOrderByClause(query)
-{
+{   
+    //40.41680711317895, -3.703429994493817
+    // CHECK UTILIZAR LA FUNCION ENUM PARA SECURIZAR LOS VALORES QUE ME PASARAN POR ORDERBY Y EL VALOR POR DEFOULT
+    // se pueden hacer todos los cheques desde schema 
+    // chequear en schema que incluya ambas (lat y lng)
+    const lng = Object.hasOwn(query,"lng") ? query.lng: 40.41680711317895;
+    const lat = Object.hasOwn(query,"lat") ? query.lat: -3.703429994493817;
     let orderBy = "ORDER BY ";
     const orderMap = {
-        "price_low_to_high": "l.price ASC, l.created_at DESC, l.id DESC",
-        "price_high_to_low": "l.price DESC, l.created_at DESC, l.id DESC",
-        "newest":  "l.created_at DESC, l.id DESC",
-        "default": "l.created_at DESC, l.id DESC"
-    };
-    
-    if (Object.hasOwn(query, "orderBy") && Object.hasOwn(orderMap, query.orderBy)) {
+        "price_low_to_high": "price ASC",
+        "price_high_to_low": "price DESC",
+        "newest":  "l.created_at DESC",
+        "closest": `l.location::geography <-> ST_SetSRID(ST_Point(${lng}, ${lat}), 4326)`,
+    };    
+    if(Object.hasOwn(query, "orderBy") && query.orderBy !== "closest" )
         orderBy += orderMap[query.orderBy];
-    } else {
-        orderBy += orderMap.default;
-    }
+    else
+        orderBy += orderMap["closest"];
 
     return orderBy;
 }
@@ -125,4 +127,26 @@ function buildOffsetClause(query, state, sqlData)
         `LIMIT 9
         OFFSET ${offset}`;
     return sqlStatement;
+}
+
+function buildGeoFilter(query , state ,sqlData)
+{
+    // CHECK econtrolar a traves de fastify si recive long y lat usando 'dependentRequired'
+    const parameters = [];
+    const geodata= 
+    {
+        "lng" : "",
+        "lat": "",
+        "radius": "",
+    };
+    geodata.lng = query.lng;
+    geodata.lat = query.lat;    
+    geodata.radius = query.radius * 1000;
+    for(const value in geodata)
+    {
+        parameters.push("$" + state.counter++);
+        sqlData.push(geodata[value]);
+    }
+    const sql = `ST_DWithin(l.location::geography, ST_SetSRID(ST_Point(${parameters[0]}, ${parameters[1]}),4326)::geography, ${parameters[2]})`;
+    return sql;
 }

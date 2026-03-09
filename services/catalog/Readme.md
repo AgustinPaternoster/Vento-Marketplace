@@ -368,11 +368,15 @@
 * `minPrice`: Precio mínimo.
 * `maxPrice`: Precio máximo.
 * `timeFilter`: `today` (hoy), `lastWeek` (última semana), `lastMonth` (último mes).
-* `orderBy`: `price_low_to_high`, `price_high_to_low`, `newest`.
+* `lng`: longitud de la ubicacion.
+* `lat`: latitud de la ubicacion.
+* `radius`: radio en Km desde el pulto de origen lat & lng.
+* `keywords`: palabras clave para busqueda
+* `orderBy`: `price_low_to_high`, `price_high_to_low`, `newest`, `closest`(el valor por default es closest. Si el usuario no brinda lat & lng se toma Madrid como ubicacion)
 * **Paginación:** `page` (número de página) – trae 5 anuncios por página.
 
 
-* **Request de ejemplo:** `GET https://localhost:8443/api/catalog/listings/search?categoryId=4&minPrice=10&maxPrice=200&orderBy=price_low_to_high&page=0`
+* **Request de ejemplo 1:** `GET https://localhost:8443/api/catalog/listings/search?categoryId=4&minPrice=10&maxPrice=200&orderBy=price_low_to_high&page=0`
 * **Response:**
 
 ```json
@@ -455,5 +459,104 @@
     ]
   }
 }
+```
 
+* **Request de ejemplo Geo:** `GET https://localhost:8443/api/catalog/listings/search?orderBy=closest&lng=41.40585011883422&lat=2.176816980184876&radius=5`
+* **Response:**
+
+```json
+{
+  "status": "success",
+  "data": {
+    "listings": [
+      {
+        "id": "1bb90b48-e80b-4205-a6f6-25088bec0fe8",
+        "userId": "5e89669e-5e04-4860-8451-b3b0d2d2a45d",
+        "title": "Chaqueta Vaquera Vintage",
+        "description": "Chaqueta azul clásica, talla M. Muy buen estado.",
+        "price": "45.00",
+        "state": "pending",
+        "createdAt": "2026-03-09T09:31:25.446Z",
+        "latitude": 41.401588306438065,
+        "logitude": 2.1766729433545158,
+        "categoryname": "Ropa",
+        "photos": null
+      },
+      {
+        "id": "aaf36a1b-8711-460d-8949-8b4750c7e4a2",
+        "userId": "5e89669e-5e04-4860-8451-b3b0d2d2a45d",
+        "title": "iPad Air 4ª Gen",
+        "description": "Color verde, 64GB. Incluye cargador original.",
+        "price": "350.00",
+        "state": "pending",
+        "createdAt": "2026-03-09T09:31:25.446Z",
+        "latitude": 41.43626531931571,
+        "logitude": 2.187738392619786,
+        "categoryname": "Tablets",
+        "photos": null
+      },
+      {
+        "id": "fc82d7cb-c5a7-4959-b34d-76b672816d3c",
+        "userId": "2d931510-3970-47ff-8c3b-2c1f62e666a2",
+        "title": "Cámara Digital 24MP",
+        "description": "Cámara compacta con zoom óptico 3x.",
+        "price": "120.00",
+        "state": "pending",
+        "createdAt": "2026-03-09T09:31:25.446Z",
+        "latitude": 41.386837644805055,
+        "logitude": 2.149568094810268,
+        "categoryname": "Cámaras",
+        "photos": null
+      },
+      {
+        "id": "d59d62eb-c3fe-4f62-88e7-ed3a38d87f2c",
+        "userId": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+        "title": "Zapatillas Nike Air Max",
+        "description": "Edición limitada, talla 44. Puestas dos veces.",
+        "price": "95.00",
+        "state": "pending",
+        "createdAt": "2026-03-09T09:31:25.446Z",
+        "latitude": 41.43518010325037,
+        "logitude": 2.1599023925879486,
+        "categoryname": "Calzado",
+        "photos": null
+      }
+    ],
+    "total_items": [
+      {
+        "count": "4"
+      }
+    ]
+  }
+}
+```
+
+* **Request de ejemplo Keywords:** `GET https://localhost:8443/api/catalog/listings/search?keywords=chaqueta+azul&orderBy=newest`
+* **Response:**
+```json
+{
+  "status": "success",
+  "data": {
+    "listings": [
+      {
+        "id": "1bb90b48-e80b-4205-a6f6-25088bec0fe8",
+        "userId": "5e89669e-5e04-4860-8451-b3b0d2d2a45d",
+        "title": "Chaqueta Vaquera Vintage",
+        "description": "Chaqueta azul clásica, talla M. Muy buen estado.",
+        "price": "45.00",
+        "state": "pending",
+        "createdAt": "2026-03-09T09:31:25.446Z",
+        "latitude": 41.401588306438065,
+        "logitude": 2.1766729433545158,
+        "categoryname": "Ropa",
+        "photos": null
+      }
+    ],
+    "total_items": [
+      {
+        "count": "1"
+      }
+    ]
+  }
+}
 ```

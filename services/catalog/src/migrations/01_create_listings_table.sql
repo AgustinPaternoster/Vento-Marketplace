@@ -11,3 +11,7 @@ CREATE TABLE IF NOT EXISTS listings (
     CONSTRAINT check_listing_state
     CHECK (state IN ('pending','sold','cancelled'))
 );
+
+CREATE INDEX IF NOT EXISTS idx_listings_search_spanish
+ON listings
+USING GIN(to_tsvector('spanish', coalesce(title,'') || ' ' || coalesce(description,'')))

@@ -327,13 +327,13 @@ async function searchListing(request, reply) {
     return({"status": "success", "data": {"listings": listings, "total_items": counts}});      
   }catch(error)
   {
+    console.log(error.message);
     reply.status(500).send({
           "status": "error", 
           "message":"Internal Server Error", 
           "code": "500"});
   }
 }
-
 
 export default {createListing, updateListing, 
                 getOwnListings, addListingPhoto, deleteListingPhoto ,
