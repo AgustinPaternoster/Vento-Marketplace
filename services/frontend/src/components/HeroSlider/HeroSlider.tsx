@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback} from 'react';
+import  { useState, useEffect, useCallback} from 'react';
 
 const SLIDES = [
   {
@@ -43,7 +43,7 @@ export const HeroSlider = () => {
     return () => clearInterval(timer);
   }, [current, nextSlide]); 
 
-  const goToSlide = (index) => {
+  const goToSlide = (index: number) => {
     setCurrent(index); 
   };
 
