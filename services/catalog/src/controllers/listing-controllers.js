@@ -6,9 +6,13 @@ async function getListingDetail(request, reply) {
   const { pg } = request.server;
   const { id: idListing} = request.params;
   const selectListing =`
-    SELECT * 
-    FROM listings
-    WHERE listings.id = $1
+    SELECT l.id , l.user_id AS "userId",  l.title, l.description, l.price, l.state, l.created_at AS "createdAt", 
+      ST_X(l.location) AS longitude, ST_Y(l.location) AS latitude,
+      lc.categorie_id AS "categoryId" , c.name AS "categoryName" 
+    FROM listings AS l
+    INNER JOIN listing_categories AS lc ON l.id = lc.listing_id
+    INNER JOIN categories AS c ON lc.categorie_id = c.id
+    WHERE l.id = $1 AND l.state != 'cancelled'
   `;
   try{
     const { rows: listing} = await pg.query(selectListing,[idListing]);
@@ -35,10 +39,7 @@ async function getListingDetail(request, reply) {
           "message":"Internal server error", 
           "code":"500"});         
     }
-  }
-
-
-  
+  }  
 }
 
 async function getOwnListings(request, reply) {

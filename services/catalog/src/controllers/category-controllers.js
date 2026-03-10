@@ -26,7 +26,6 @@ async function getAllCategories(request, reply)
         const { rows } = await pg.query(sqlStatement);
         return ({"status": "success", "data": rows});
     }catch(error){
-        console.error(error.message);
         reply.status(500).send({"status": "error", "message": "Internal Server Error", "code": "500"});
     }   
 }
@@ -51,7 +50,6 @@ async function getCategoryTree(response, reply) {
     ORDER BY h.id`;
     try{
         const { rows } = await pg.query(sqlStatement);
-        console.log(rows);
         const categoryTree = buildCategoryHierarchy(rows);
         return({"status": "success", "data": categoryTree});
     }

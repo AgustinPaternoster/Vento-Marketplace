@@ -210,15 +210,27 @@
 {
   "status": "success",
   "data": {
-    "id": "9659c3be-e1f9-4b63-bc62-888a970add19",
-    "user_id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
-    "title": "Mancuernas Ajustables 20kg",
-    "description": "Par de mancuernas con discos intercambiables.",
-    "price": "45.00",
+    "id": "3e00862b-19a3-437a-9ad2-b482b79f9b43",
+    "userId": "2d931510-3970-47ff-8c3b-2c1f62e666a2",
+    "title": "Set de 4 Sillas Nórdicas",
+    "description": "Madera de haya y polipropileno blanco. Muy cómodas.",
+    "price": "120.00",
     "state": "pending",
-    "created_at": "2026-03-03T16:53:21.671Z",
-    "location": "0101000020E610000069E388B5F814D8BF1C08C90226BC4340",
-    "photos": []
+    "createdAt": "2026-03-09T09:31:25.446Z",
+    "longitude": 40.41041086770117,
+    "latitude": -3.703892818630257,
+    "categoryId": 237,
+    "categoryName": "Sillas y taburetes",
+    "photos": [
+      {
+        "path": "/ruta/3361",
+        "position": 1
+      },
+      {
+        "path": "/ruta/3362",
+        "position": 2
+      }
+    ]
   }
 }
 
