@@ -60,7 +60,7 @@ async function getOwnListings(request, reply) {
     LEFT JOIN photo_CTE p ON l.id = p.listing_id
     WHERE l.user_id = $1 AND l.state != 'cancelled';
   `;
-  try{
+try{
     await request.jwtVerify();
     const { id } = request.user;
     const { rows: ownListings } = await pg.query(selectUserListings,[id]);
@@ -205,6 +205,72 @@ async function updateListing(request, reply) {
   }
 }
 
+async function deleteListing(request, reply) {
+  const { pg } = request.server;
+  const { id: idListing } = request.params;
+  const findListing = "SELECT id AS listing , user_id AS user FROM listings WHERE id = $1 AND state != 'cancelled'";
+  const findTransactions = `
+    SELECT * 
+    FROM transactions
+    WHERE listing_id =  $1 AND state != 'cancelled'`;
+  const slqupdate = `
+    UPDATE listings
+    SET state = 'cancelled'
+    WHERE id = $1
+    RETURNING *`;
+  try{
+    await request.jwtVerify();
+    const { id } = request.user; 
+    const { rows: currentListing } = await pg.query(findListing, [idListing]);
+    if(currentListing.length === 0)
+      throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND');
+    console.log(currentListing);
+    if(currentListing[0].user !== id)
+      throw new AppError(`${id} not allow`, 'FORBIDDEN' );
+    const { rows: transactions } = await pg.query(findTransactions,[idListing]);
+    if(transactions.length > 0)
+      throw new AppError(`${idListing} has pending transactions`, "TRANSACTIONS" );
+    const { rows: deleteListing} = await pg.query(slqupdate,[idListing]);
+    return {"status": "success", "message": "Listing deleted successfully", "data": deleteListing[0]};
+  }catch(error)
+  {
+    switch (error.code){
+    case "22P02":
+    case "NOT_FOUND":
+      reply.code(404).send({
+        "status": "error",
+        "message": "The requested listing does not exist.",
+        "code": 404
+        });
+      break;
+    case "FST_JWT_NO_AUTHORIZATION_IN_COOKIE":
+    case "FST_JWT_AUTHORIZATION_TOKEN_INVALID":
+      reply.code(401).send({
+        "status":"error",
+        "message": "Unauthorized: Invalid or expired token",
+        "code" : 401});
+      break;
+    case "FORBIDDEN":
+      reply.code(403).send({
+        "status":"error",
+        "message": "You do not have permission to modify this listing",
+        "code" : 403});
+      break;
+    case "TRANSACTIONS":
+      reply.code(401).send({
+        "status":"error",
+        "message": "Unauthorized: listing has pending transactions",
+        "code" : 401});
+      break;
+    default:
+      reply.status(500).send({
+        "status": "error", 
+        "message":"Internal Server Error", 
+        "code": "500"});
+      }
+  }
+}
+
 async function addListingPhoto(request, reply) {
   const { pg } = request.server;
   const { idListing, path, position } = request.body;
@@ -337,5 +403,5 @@ async function searchListing(request, reply) {
 
 export default {createListing, updateListing, 
                 getOwnListings, addListingPhoto, deleteListingPhoto ,
-                randomListing, getListingDetail, searchListing};
+                randomListing, getListingDetail, searchListing, deleteListing};
  

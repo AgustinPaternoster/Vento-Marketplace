@@ -332,6 +332,32 @@
 
 ```
 
+### **borra un anuncio**
+
+* **Ruta:** `DELETE /listings/:id`
+* **Descripción:** Borra el anuncio. Verifica el usuario por JWT. Verifica que el anuncio no tiene transacciones pendientes
+* **Request:**
+* **URL:** `https://localhost:8443/api/catalog/listings/6aede4d9-ba5e-43ab-97ce-0256826a75c8`
+
+* **Response:**
+
+```json
+{
+  "status": "success",
+  "message": "Listing deleted successfully",
+  "data": {
+    "id": "6aede4d9-ba5e-43ab-97ce-0256826a75c8",
+    "user_id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+    "title": "Cortacésped Eléctrico",
+    "description": "Potencia 1200W, ideal para jardines pequeños.",
+    "price": "75.00",
+    "state": "cancelled",
+    "created_at": "2026-03-09T09:31:25.446Z",
+    "location": "0101000020E6100000423D1654F6514440914771E92B4609C0"
+  }
+}
+```
+
 ### **Obtener anuncio aleatorio**
 
 * **Ruta:** `GET /listings/random`
