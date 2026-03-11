@@ -3,25 +3,25 @@ import  { useState, useEffect, useCallback} from 'react';
 const SLIDES = [
   {
     id: 1,
-    title: "Find everything you need",
-    subtitle: "The best second-hand marketplace in your pocket.",
-    cta: "Start Buying",
+    title: "Encuentra lo que necesitas",
+    subtitle: "El mejor mercado de segunda mano en tu bolsillo.",
+    cta: "Comprar",
     bgColor: "bg-teal-500",
     image: "https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=1200&q=80"
   },
   {
     id: 2,
-    title: "Give your items a second life",
-    subtitle: "Sell what you don't use in less than a minute.",
-    cta: "Start Selling",
+    title: "Dale otra oportunidad a tus cosas",
+    subtitle: "Vende lo que no usas en menos de un minuto.",
+    cta: "Vender",
     bgColor: "bg-indigo-600",
     image: "https://images.unsplash.com/photo-1510672277783-ea03bdd8b602?q=80&w=2080&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
   },
   {
     id: 3,
-    title: "Exhibit what is valuable for you",
-    subtitle: "Just to be sure it arrives in good hands",
-    cta: "Start Selling",
+    title: "Compra y vende de forma consciente",
+    subtitle: "Se parte del consumo responsable.",
+    cta: "Vender",
     bgColor: "bg-indigo-600",
     image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
   }
