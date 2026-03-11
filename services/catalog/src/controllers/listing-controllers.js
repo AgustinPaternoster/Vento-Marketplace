@@ -53,7 +53,7 @@ async function getOwnListings(request, reply) {
  )
  
  SELECT l.id , title, description, price, state, created_at AS "createdAt", 
-      ST_X(location) AS latitude, ST_Y(location) AS longitude, 
+      ST_X(location) AS longitude, ST_Y(location) AS  latitude, 
       lc.categorie_id AS "categoryId" , c.name AS "categoryName" , p.photos AS photos
     FROM listings AS l
     INNER JOIN listing_categories AS lc ON l.id = lc.listing_id
@@ -92,7 +92,7 @@ async function createListing(request, reply) {
     INSERT INTO listings (user_id,title,description, price,location)
     VALUES
     ($1,$2,$3,$4,ST_SetSRID(ST_Point($5, $6), 4326))
-    RETURNING *;
+    RETURNING * , ST_X(location) AS longitude, ST_Y(location) AS latitude;
     `;
   const insertCategory  = `
     INSERT INTO listing_categories(listing_id, categorie_id)
@@ -153,7 +153,7 @@ async function updateListing(request, reply) {
     UPDATE listings
     SET title = $1, description = $2, price = $3, state = $4, location = ST_SetSRID(ST_Point($5, $6), 4326)
     WHERE id = $7
-    RETURNING *;`;
+    RETURNING *, ST_X(location) AS longitude, ST_Y(location) AS latitude;`;
   const updateCategories = `
     UPDATE listing_categories
     SET categorie_id = $1
@@ -168,7 +168,7 @@ async function updateListing(request, reply) {
       throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND');
     if(currentListing[0].user !== id)
       throw new AppError(`${id} not allow`, 'FORBIDDEN' );
-    const { rows: updatedListing } = await pg.query(updateListing,[title, description, price, state, latitude, longitude, idListing]);
+    const { rows: updatedListing } = await pg.query(updateListing,[title, description, price, state,longitude ,latitude,idListing]);
     const { rows: updateCatefories } = await pg.query(updateCategories,[idCategory, idListing]);
     const listing = updatedListing[0];
     listing.photos = await utils.updateListingPhotos(pg, idListing, photos);
@@ -225,7 +225,6 @@ async function deleteListing(request, reply) {
     const { rows: currentListing } = await pg.query(findListing, [idListing]);
     if(currentListing.length === 0)
       throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND');
-    console.log(currentListing);
     if(currentListing[0].user !== id)
       throw new AppError(`${id} not allow`, 'FORBIDDEN' );
     const { rows: transactions } = await pg.query(findTransactions,[idListing]);
@@ -357,7 +356,7 @@ async function randomListing(request, reply) {
    `;
    const selectRandomListing =`
    SELECT l.id , l.user_id AS "userId",  title, description, price, state, created_at AS "createdAt", 
-      ST_X(location) AS latitude, ST_Y(location) AS longitude,
+      ST_X(location) AS longitude, ST_Y(location) AS latitude,
       lc.categorie_id AS "categoryId" , c.name AS "categoryName" 
     FROM listings AS l
     INNER JOIN listing_categories AS lc ON l.id = lc.listing_id
@@ -371,7 +370,7 @@ async function randomListing(request, reply) {
       const randomNumber = Math.floor(Math.random() * (count - 1));
       const { rows: randomListing } = await pg.query(selectRandomListing, [randomNumber]);
       const listing =  randomListing[0];
-      listing.photos = await utils.getListingPhotos(pg, randomListing[0].id);      
+      listing.photos = await utils.getListingPhotos(pg, randomListing[0].id);
       return({"status": "success","data": listing});      
     }catch(error){
        reply.status(500).send({
@@ -394,7 +393,6 @@ async function searchListing(request, reply) {
     return({"status": "success", "data": {"listings": listings, "total_items": counts}});      
   }catch(error)
   {
-    console.log(error.message);
     reply.status(500).send({
           "status": "error", 
           "message":"Internal Server Error", 
