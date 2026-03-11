@@ -8,6 +8,8 @@ export const Home = () => {
   const navigate = useNavigate();
 
   const handleCategoryClick = (categoryId: number) => {
+    if (categoryId === undefined)
+      return ;
     const searchParams = new URLSearchParams({
       categoryId: categoryId.toString(),
       page: "0",
