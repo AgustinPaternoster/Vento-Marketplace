@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS listings (
     location GEOMETRY(POINT) NOT NULL,
     
     CONSTRAINT check_listing_state
-    CHECK (state IN ('pending','sold','cancelled'))
+    CHECK (state IN ('pending','reserved', 'sold','cancelled'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_listings_search_spanish

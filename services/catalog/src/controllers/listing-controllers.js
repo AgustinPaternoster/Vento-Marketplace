@@ -218,16 +218,16 @@ async function updateListing(request, reply) {
 async function deleteListing(request, reply) {
   const { pg } = request.server;
   const { id: idListing } = request.params;
-  const findListing = "SELECT id AS listing , user_id AS user FROM listings WHERE id = $1 AND state != 'cancelled'";
+  const findListing = "SELECT id AS listing , user_id AS user FROM listings WHERE id = $1 AND state != 'cancelled' AND state != 'sold' ";
   const findTransactions = `
     SELECT * 
     FROM transactions
-    WHERE listing_id =  $1 AND state != 'cancelled'`;
+    WHERE listing_id =  $1`;
   const slqupdate = `
-    UPDATE listings
-    SET state = 'cancelled'
-    WHERE id = $1
-    RETURNING *`;
+  UPDATE listings
+  SET state = 'cancelled'
+  WHERE id = $1
+  RETURNING *`;
   try{
     await request.jwtVerify();
     const { id } = request.user; 
@@ -243,6 +243,7 @@ async function deleteListing(request, reply) {
     return {"status": "success", "message": "Listing deleted successfully", "data": deleteListing[0]};
   }catch(error)
   {
+    console.log(error.message);
     switch (error.code){
     case "22P02":
     case "NOT_FOUND":
@@ -396,6 +397,7 @@ async function searchListing(request, reply) {
   const { sqlbase, photos, select , count, joins, photosJoins, where, orderBy, offset, userData } = buildSearchQuery(query);
   const slqCount = sqlbase + " " + count + " " + joins + " " + where;
   const sqlSelect = sqlbase + ", " + photos + " " + select + " " +  joins + " " + photosJoins + " " + where + " " + orderBy + " " + offset;
+  // console.log(slqCount);
   try{
     const { rows: counts } = await pg.query(slqCount,userData.slice(0,userData.length - 1));
     const { rows : listings } = await pg.query(sqlSelect, userData);

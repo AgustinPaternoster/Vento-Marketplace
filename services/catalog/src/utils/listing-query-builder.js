@@ -22,7 +22,7 @@ export function buildSearchQuery(query)
         FROM hierachy f \n`;
     sqlBlocks.joins = 
         `JOIN listing_categories AS lc ON lc.categorie_id = f.id
-        JOIN listings AS l ON l.id = lc.listing_id\n`;
+        JOIN listings AS l ON l.id = lc.listing_id`;
     sqlBlocks.photosJoins = `LEFT JOIN CTE_photos AS p ON p.listing_id = l.id`;
     sqlBlocks.where = buildWhereClause(query,state,sqlData);
     sqlBlocks.orderBy = buildOrderByClause(query);
@@ -58,7 +58,6 @@ function buildSqlBaseClause(query , state , sqlData)
 }
 
 function buildWhereClause(query, state, sqlData){
-    console.log(query.keywords);
     let parameters ="";
     const filterArr= [];
     const filterMap = { 
@@ -72,7 +71,7 @@ function buildWhereClause(query, state, sqlData){
         "lastWeek": 7,
         "lastMonth": 30
     };
-    filterArr.push("l.state = 'pending'");
+    filterArr.push("l.state != 'cancelled' AND l.state !='sold'");
     for (const value in filterMap)
         {
             if(Object.hasOwn(query,value))

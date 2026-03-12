@@ -16,9 +16,10 @@ async function getAllCategories(request, reply)
     )
     SELECT c.base_category_id AS id,
         (SELECT name FROM categories WHERE c.base_category_id = ID) AS name,
-        COUNT(l.id) as count
+        COUNT(p.id) as count
     FROM cat_CTE c
     LEFT JOIN listing_categories l ON l.categorie_id = c.id
+    LEFT JOIN listings AS p ON l.listing_id = p.id AND p.state != 'cancelled' AND p.state != 'sold'
     GROUP BY c.base_category_id
     ORDER BY name;
     `;
@@ -43,9 +44,10 @@ async function getCategoryTree(response, reply) {
     FROM categories c
     JOIN hierarchy h ON c.parent_id = h.id
     )
-    SELECT h.id , h.name , h.parent_id AS parent , h.path , COUNT(l.id) AS count
+    SELECT h.id , h.name , h.parent_id AS parent , h.path , COUNT(p.id) AS count
     FROM hierarchy h
     LEFT JOIN listing_categories l ON l.categorie_id = h.id
+    LEFT JOIN listings AS p ON l.listing_id = p.id AND p.state != 'cancelled' AND p.state != 'sold'
     GROUP BY h.id, h.name, parent, h.path
     ORDER BY h.id`;
     try{
