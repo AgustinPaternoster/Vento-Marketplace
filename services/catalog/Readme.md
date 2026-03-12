@@ -143,43 +143,21 @@
   "status": "success",
   "data": [
     {
-      "id": "6aede4d9-ba5e-43ab-97ce-0256826a75c8",
-      "title": "Cortacésped Eléctrico",
-      "description": "Potencia 1200W, ideal para jardines pequeños.",
-      "price": "75.00",
-      "state": "pending",
-      "createdAt": "2026-03-03T16:53:21.671Z",
-      "latitude": -5.98446,
-      "longitude": 37.38909,
-      "categoryId": 273,
-      "categoryName": "Maquinaria de jardín",
-      "photos": null
-    },
-    {
       "id": "7c3489e9-7d7c-4845-b777-65ac52202969",
       "title": "Auriculares Sony Cancelación Ruido",
       "description": "Modelo WH-1000XM4. Calidad de sonido excelente.",
       "price": "180.00",
       "state": "pending",
-      "createdAt": "2026-03-03T16:53:21.671Z",
-      "latitude": -3.68834,
-      "longitude": 40.43355,
+      "createdAt": "2026-03-11T16:09:29.512Z",
+      "latitude": 2.0135336789640146,
+      "longitude": 41.574132465197714,
       "categoryId": 177,
       "categoryName": "Auriculares",
-      "photos": null
-    },
-    {
-      "id": "9659c3be-e1f9-4b63-bc62-888a970add19",
-      "title": "Mancuernas Ajustables 20kg",
-      "description": "Par de mancuernas con discos intercambiables.",
-      "price": "45.00",
-      "state": "pending",
-      "createdAt": "2026-03-03T16:53:21.671Z",
-      "latitude": -0.37628,
-      "longitude": 39.46991,
-      "categoryId": 59,
-      "categoryName": "Otros deportes",
-      "photos": null
+      "photos": [
+        { "photoId": 13, "path": "e42f9b8a-1122-4a33-8b44-c55d66e77f88.webp", "position": 1 },
+        { "photoId": 14, "path": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d.webp", "position": 2 },
+        { "photoId": 15, "path": "f9e8d7c6-b5a4-4321-9087-654321fedcba.webp", "position": 3 }
+      ]
     },
     {
       "id": "d59d62eb-c3fe-4f62-88e7-ed3a38d87f2c",
@@ -187,23 +165,26 @@
       "description": "Edición limitada, talla 44. Puestas dos veces.",
       "price": "95.00",
       "state": "pending",
-      "createdAt": "2026-03-03T16:53:21.671Z",
-      "latitude": -3.68834,
-      "longitude": 40.43355,
+      "createdAt": "2026-03-11T16:09:29.512Z",
+      "latitude": 2.1599023925879486,
+      "longitude": 41.43518010325037,
       "categoryId": 140,
       "categoryName": "Calzado",
-      "photos": null
+      "photos": [
+        { "photoId": 28, "path": "7d8c9b0a-1e2f-3a4b-5c6d-7e8f9a0b1c2d.webp", "position": 1 },
+        { "photoId": 29, "path": "2b3c4d5e-6f7a-8b9c-0d1e-2f3a4b5c6d7e.webp", "position": 2 },
+        { "photoId": 30, "path": "a1f2e3d4-c5b6-7890-1a2b-3c4d5e6f7a8b.webp", "position": 3 }
+      ]
     }
   ]
 }
-
 ```
 
 ### **Obtener anuncio por ID**
 
 * **Ruta:** `GET /listings/:id`
 * **Descripción:** Retorna el producto (anuncio) solicitado.
-* **Request de ejemplo:** `https://localhost:8443/api/catalog/listings/9659c3be-e1f9-4b63-bc62-888a970add19`
+* **Request de ejemplo:** `https://localhost:8443/api/catalog/listings/3e00862b-19a3-437a-9ad2-b482b79f9b43`
 * **Response:**
 
 ```json
@@ -211,29 +192,22 @@
   "status": "success",
   "data": {
     "id": "3e00862b-19a3-437a-9ad2-b482b79f9b43",
-    "userId": "2d931510-3970-47ff-8c3b-2c1f62e666a2",
     "title": "Set de 4 Sillas Nórdicas",
     "description": "Madera de haya y polipropileno blanco. Muy cómodas.",
-    "price": "120.00",
     "state": "pending",
-    "createdAt": "2026-03-09T09:31:25.446Z",
-    "longitude": 40.41041086770117,
+    "price": 120,
+    "createdAt": "2026-03-11T16:09:29.512Z",
     "latitude": -3.703892818630257,
+    "longitude": 40.41041086770117,
     "categoryId": 237,
     "categoryName": "Sillas y taburetes",
     "photos": [
-      {
-        "path": "/ruta/3361",
-        "position": 1
-      },
-      {
-        "path": "/ruta/3362",
-        "position": 2
-      }
+      { "photoId": 40, "path": "1c1188ed-0d1e-2f2a-7n4o-5d6e7f8a9b0c.webp", "position": 1 },
+      { "photoId": 41, "path": "2d2299fe-1e2f-3a3b-8o5p-6e7f8a9b0c1d.webp", "position": 2 },
+      { "photoId": 42, "path": "3e3300af-2f3a-4b4c-9p6q-7f8a9b0c1d2e.webp", "position": 3 }
     ]
   }
 }
-
 ```
 
 ### **Crear un anuncio**
@@ -248,20 +222,19 @@
 
 
 ```json
-{
-  "title": "XXXX TEST 16 XXXX",
-  "description": "ESTO ES UNA PRUEBA",
-  "price": 73,
-  "longitude": 40.43355,
-  "latitude": -3.68834,
-  "idCategory": 140,
-  "photos":[
-    {"path": "/vento/1234", "position": 1},
-    {"path": "/vento/1235", "position": 2},
-    {"path": "/vento/1236", "position": 3}
-  ]
+{   
+    "title": "Testing new article",
+    "description": "this is a test for new article creation",
+    "price": 73,
+    "longitude": 41.43355,
+    "latitude": -3.68834,
+    "idCategory": 140,
+    "photos":[
+      {"path": "47e1f2b3-a5c6-4b7d-8e9f-0a1b2c3d4e5f.webp", "position": 1},
+      {"path": "bc8a7d6e-5f4b-4a3d-9c2b-1a0e9d8c7b6a.webp", "position": 2},
+      {"path": "f5e4d3c2-b1a0-4987-8675-43210fedcba9.webp", "position": 3}
+      ]
 }
-
 ```
 
 * **Response:**
@@ -271,23 +244,22 @@
   "status": "success",
   "message": "Listing created successfully",
   "data": {
-    "id": "a3ab57a9-b4dd-4460-b13e-af6081a1b9d7",
+    "id": "fe302a7e-79b6-433f-872a-f51f605537a4",
     "user_id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
-    "title": "XXXX TEST 16 XXXX",
-    "description": "ESTO ES UNA PRUEBA",
-    "price": "73.00",
+    "title": "Testing new article",
+    "price": 73,
     "state": "pending",
-    "created_at": "2026-03-03T18:01:13.721Z",
-    "location": "0101000020E61000002497FF907E374440A83AE466B8810DC0",
+    "created_at": "2026-03-12T08:00:27.169Z",
+    "latitude": -3.68834,
+    "longitude": 41.43355,
     "idCategory": 140,
     "photos": [
-      { "path": "/vento/1234", "position": 1 },
-      { "path": "/vento/1235", "position": 2 },
-      { "path": "/vento/1236", "position": 3 }
+      {"path": "47e1f2b3-a5c6-4b7d-8e9f-0a1b2c3d4e5f.webp", "position": 1},
+      {"path": "bc8a7d6e-5f4b-4a3d-9c2b-1a0e9d8c7b6a.webp","position": 2},
+      {"path": "f5e4d3c2-b1a0-4987-8675-43210fedcba9.webp","position": 3}
     ]
   }
 }
-
 ```
 
 ### **Actualizar un anuncio**
@@ -295,27 +267,23 @@
 * **Ruta:** `PUT /listings/:id`
 * **Descripción:** Actualiza el anuncio. Verifica el usuario por JWT.
 * **Request:**
-* **URL:** `https://localhost:8443/api/catalog/listings/a3ab57a9-b4dd-4460-b13e-af6081a1b9d7`
+* **URL:** `https://localhost:8443/api/catalog/listings/fe302a7e-79b6-433f-872a-f51f605537a4`
 * **Body:**
 
 
 
 ```json
-{
-  "title": "XXX TEST -- MODIFICADO XXX",
-  "description": "MODIFICADO",
-  "price": 103,
-  "state": "pending",
-  "longitude": 40.43355,
-  "latitude": -3.68834,
-  "idCategory": 141,
-  "photos":[
-    {"path": "/vento/4444", "position": 1},
-    {"path": "/vento/5555", "position": 2},
-    {"path": "/vento/6666", "position": 3}
-  ]
+{   
+    "title": "Updating new article",
+    "description": "this is a test for update article",
+    "price": 100,
+    "longitude": 41.43355,
+    "latitude": -3.68834,
+    "idCategory": 140,
+    "photos":[{"path": "47e1f2b3-a5c6-4b7d-8e9f-0a1b2c3d4e5f.webp", "position": 1},
+            {"path": "bc8a7d6e-5f4b-4a3d-9c2b-1a0e9d8c7b6a.webp", "position": 2},
+                {"path": "f5e4d3c2-b1a0-4987-8675-43210fedcba9.webp", "position": 3}]
 }
-
 ```
 
 * **Response:**
@@ -325,23 +293,22 @@
   "status": "success",
   "message": "Listing updated successfully",
   "data": {
-    "id": "a3ab57a9-b4dd-4460-b13e-af6081a1b9d7",
+    "id": "fe302a7e-79b6-433f-872a-f51f605537a4",
     "user_id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
-    "title": "XXX TEST -- MODIFICADO XXX",
-    "description": "MODIFICADO",
-    "price": "103.00",
+    "title": "Updating new article",
+    "price": 100,
     "state": "pending",
-    "created_at": "2026-03-03T18:01:13.721Z",
-    "location": "0101000020E6100000A83AE466B8810DC02497FF907E374440",
+    "created_at": "2026-03-12T08:00:27.169Z",
+    "latitude": -3.68834,
+    "longitude": 41.43355,
+    "idCategory": 140,
     "photos": [
-      { "path": "/vento/4444", "position": 1 },
-      { "path": "/vento/5555", "position": 2 },
-      { "path": "/vento/6666", "position": 3 }
-    ],
-    "idCategory": 141
+      {"path": "47e1f2b3-a5c6-4b7d-8e9f-0a1b2c3d4e5f.webp","position": 1},
+      { "path": "bc8a7d6e-5f4b-4a3d-9c2b-1a0e9d8c7b6a.webp","position": 2},
+      {"path": "f5e4d3c2-b1a0-4987-8675-43210fedcba9.webp","position": 3}
+    ]
   }
 }
-
 ```
 
 ### **borra un anuncio**
@@ -349,7 +316,7 @@
 * **Ruta:** `DELETE /listings/:id`
 * **Descripción:** Borra el anuncio. Verifica el usuario por JWT. Verifica que el anuncio no tiene transacciones pendientes
 * **Request:**
-* **URL:** `https://localhost:8443/api/catalog/listings/6aede4d9-ba5e-43ab-97ce-0256826a75c8`
+* **URL:** `https://localhost:8443/api/catalog/listings/fe302a7e-79b6-433f-872a-f51f605537a4`
 
 * **Response:**
 
@@ -358,14 +325,12 @@
   "status": "success",
   "message": "Listing deleted successfully",
   "data": {
-    "id": "6aede4d9-ba5e-43ab-97ce-0256826a75c8",
+    "id": "fe302a7e-79b6-433f-872a-f51f605537a4",
     "user_id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
-    "title": "Cortacésped Eléctrico",
-    "description": "Potencia 1200W, ideal para jardines pequeños.",
-    "price": "75.00",
+    "title": "Updating new article",
+    "price": 100,
     "state": "cancelled",
-    "created_at": "2026-03-09T09:31:25.446Z",
-    "location": "0101000020E6100000423D1654F6514440914771E92B4609C0"
+    "created_at": "2026-03-12T08:00:27.169Z"
   }
 }
 ```
@@ -380,21 +345,23 @@
 {
   "status": "success",
   "data": {
-    "id": "b7ad4191-41f4-4092-aadc-6b12aa0c000d",
-    "userId": "7b11d33c-1d0c-4c6e-8e8e-c90a2334f55a",
-    "title": "Lámpara de Pie Minimalista",
-    "description": "Color negro mate, regulable en intensidad. Como nueva.",
-    "price": "35.00",
+    "id": "fc82d7cb-c5a7-4959-b34d-76b672816d3c",
+    "title": "Cámara Digital 24MP",
+    "description": "Cámara compacta con zoom óptico 3x.",
     "state": "pending",
-    "createdAt": "2026-03-03T16:53:21.671Z",
-    "latitude": 2.1734,
-    "longitude": 41.38506,
-    "categoryId": 263,
-    "categoryName": "Apliques, lámparas, pantallas y bases",
-    "photos": []
+    "price": 120,
+    "createdAt": "2026-03-11T16:09:29.512Z",
+    "latitude": 41.386837644805055,
+    "longitude": 2.149568094810268,
+    "categoryId": 183,
+    "categoryName": "Cámaras",
+    "photos": [
+      { "photoId": 25, "path": "b9c8d7e6-f5a4-3210-b1c2-d3e4f5a6b7c8.webp", "position": 1 },
+      { "photoId": 26, "path": "0a1b2c3d-4e5f-6789-abcd-ef0123456789.webp", "position": 2 },
+      { "photoId": 27, "path": "5f4e3d2c-1b0a-9876-5432-10fedcba9876.webp", "position": 3 }
+    ]
   }
 }
-
 ```
 
 ### **Buscar anuncios**
@@ -411,7 +378,7 @@
 * `radius`: radio en Km desde el pulto de origen lat & lng.
 * `keywords`: palabras clave para busqueda
 * `orderBy`: `price_low_to_high`, `price_high_to_low`, `newest`, `closest`(el valor por default es closest. Si el usuario no brinda lat & lng se toma Madrid como ubicacion)
-* **Paginación:** `page` (número de página) – trae 5 anuncios por página.
+* **Paginación:** `page` (número de página) – trae 9 anuncios por página.
 
 
 * **Request de ejemplo 1:** `GET https://localhost:8443/api/catalog/listings/search?categoryId=4&minPrice=10&maxPrice=200&orderBy=price_low_to_high&page=0`
@@ -424,77 +391,158 @@
     "listings": [
       {
         "id": "8693190f-2aaf-41a4-a6ff-1b05aa92ab7a",
-        "userId": "7b11d33c-1d0c-4c6e-8e8e-c90a2334f55a",
         "title": "Vestido de Verano Floral",
         "description": "Vestido ligero, talla S. Ideal para vacaciones.",
-        "price": "25.00",
         "state": "pending",
-        "createdAt": "2026-03-03T16:53:21.671Z",
-        "latitude": -3.7052,
-        "logitude": 40.4203,
-        "categoryname": "Ropa",
-        "photos": null
+        "price": 25,
+        "createdAt": "2026-03-11T16:09:29.512Z",
+        "latitude": 1.1873925445942384,
+        "longitude": 41.10865808229092,
+        "categoryId": 139,
+        "categoryName": "Ropa",
+        "photos": [
+          { "photoId": 19, "path": "c0ffee11-bb22-3344-5566-778899aabbcc.webp", "position": 1 },
+          { "photoId": 20, "path": "f0f0f0f0-e1e1-d2d2-c3c3-b4b4a5a59696.webp", "position": 2 },
+          { "photoId": 21, "path": "8a7b6c5d-4e3f-2g1h-0i9j-8k7l6m5n4o3p.webp", "position": 3 }
+        ]
       },
       {
         "id": "1bb90b48-e80b-4205-a6f6-25088bec0fe8",
-        "userId": "5e89669e-5e04-4860-8451-b3b0d2d2a45d",
         "title": "Chaqueta Vaquera Vintage",
         "description": "Chaqueta azul clásica, talla M. Muy buen estado.",
-        "price": "45.00",
         "state": "pending",
-        "createdAt": "2026-03-03T16:53:21.671Z",
-        "latitude": -3.70379,
-        "logitude": 40.41678,
-        "categoryname": "Ropa",
-        "photos": null
+        "price": 45,
+        "createdAt": "2026-03-11T16:09:29.512Z",
+        "latitude": 2.1766729433545158,
+        "longitude": 41.401588306438065,
+        "categoryId": 139,
+        "categoryName": "Ropa",
+        "photos": [
+          { "photoId": 1, "path": "a2d4e1b2-3c4d-4e5f-8a9b-0c1d2e3f4g5h.webp", "position": 1 },
+          { "photoId": 2, "path": "f8e7d6c5-b4a3-4210-9182-73645a5b4c3d.webp", "position": 2 },
+          { "photoId": 3, "path": "bc9a8b7c-6d5e-4f3a-bc2d-1e0f9a8b7c6d.webp", "position": 3 }
+        ]
+      },
+      {
+        "id": "75200a86-c09e-45b0-89e5-c6282160fab6",
+        "title": "Testing new article 3",
+        "description": "this is a test for new article creation",
+        "state": "pending",
+        "price": 73,
+        "createdAt": "2026-03-11T18:05:58.938Z",
+        "latitude": -3.68834,
+        "longitude": 41.43355,
+        "categoryId": 140,
+        "categoryName": "Calzado",
+        "photos": [
+          { "photoId": 4435, "path": "47e1f2b3-a5c6-4b7d-8e9f-0a1b2c3d4e5f.webp", "position": 1 },
+          { "photoId": 4436, "path": "bc8a7d6e-5f4b-4a3d-9c2b-1a0e9d8c7b6a.webp", "position": 2 },
+          { "photoId": 4437, "path": "f5e4d3c2-b1a0-4987-8675-43210fedcba9.webp", "position": 3 }
+        ]
+      },
+      {
+        "id": "405fdd01-4494-4942-884c-ed4ca1e3cb16",
+        "title": "Testing new article 2",
+        "description": "this is a test for new article creation",
+        "state": "pending",
+        "price": 73,
+        "createdAt": "2026-03-11T17:28:13.205Z",
+        "latitude": -3.68834,
+        "longitude": 41.43355,
+        "categoryId": 140,
+        "categoryName": "Calzado",
+        "photos": [
+          { "photoId": 2053, "path": "47e1f2b3-a5c6-4b7d-8e9f-0a1b2c3d4e5f.webp", "position": 1 },
+          { "photoId": 2054, "path": "bc8a7d6e-5f4b-4a3d-9c2b-1a0e9d8c7b6a.webp", "position": 2 },
+          { "photoId": 2055, "path": "f5e4d3c2-b1a0-4987-8675-43210fedcba9.webp", "position": 3 }
+        ]
+      },
+      {
+        "id": "d2bf714a-424c-4161-a8e4-2c9d4572d65f",
+        "title": "Updating new article 3",
+        "description": "this is a test for new article creation",
+        "state": "pending",
+        "price": 73,
+        "createdAt": "2026-03-11T17:37:13.683Z",
+        "latitude": -3.68834,
+        "longitude": 41.43355,
+        "categoryId": 140,
+        "categoryName": "Calzado",
+        "photos": [
+          { "photoId": 4498, "path": "47e1f2b3-a5c6-4b7d-8e9f-0a1b2c3d4e5f.webp", "position": 1 },
+          { "photoId": 4499, "path": "bc8a7d6e-5f4b-4a3d-9c2b-1a0e9d8c7b6a.webp", "position": 2 },
+          { "photoId": 4500, "path": "f5e4d3c2-b1a0-4987-8675-43210fedcba9.webp", "position": 3 }
+        ]
+      },
+      {
+        "id": "ca0fa678-e4ab-430f-9070-bae0ae038c35",
+        "title": "Updating new article",
+        "description": "this is a test for new article creation",
+        "state": "pending",
+        "price": 73,
+        "createdAt": "2026-03-11T16:40:12.240Z",
+        "latitude": -3.68834,
+        "longitude": 41.43355,
+        "categoryId": 140,
+        "categoryName": "Calzado",
+        "photos": [
+          { "photoId": 1690, "path": "47e1f2b3-a5c6-4b7d-8e9f-0a1b2c3d4e5f.webp", "position": 1 },
+          { "photoId": 1691, "path": "bc8a7d6e-5f4b-4a3d-9c2b-1a0e9d8c7b6a.webp", "position": 2 },
+          { "photoId": 1692, "path": "f5e4d3c2-b1a0-4987-8675-43210fedcba9.webp", "position": 3 }
+        ]
+      },
+      {
+        "id": "06dc2f7c-5740-438c-9dc6-0fff2adb6751",
+        "title": "Testing new article",
+        "description": "this is a test for new article creation",
+        "state": "pending",
+        "price": 73,
+        "createdAt": "2026-03-12T07:49:49.505Z",
+        "latitude": -3.68834,
+        "longitude": 41.43355,
+        "categoryId": 140,
+        "categoryName": "Calzado",
+        "photos": [
+          { "photoId": 4624, "path": "47e1f2b3-a5c6-4b7d-8e9f-0a1b2c3d4e5f.webp", "position": 1 },
+          { "photoId": 4625, "path": "bc8a7d6e-5f4b-4a3d-9c2b-1a0e9d8c7b6a.webp", "position": 2 },
+          { "photoId": 4626, "path": "f5e4d3c2-b1a0-4987-8675-43210fedcba9.webp", "position": 3 }
+        ]
+      },
+      {
+        "id": "bbbfe63d-db55-49ce-aa26-2d995e6c6425",
+        "title": "Testing new article 3",
+        "description": "this is a test for new article creation",
+        "state": "pending",
+        "price": 73,
+        "createdAt": "2026-03-12T07:48:42.316Z",
+        "latitude": -3.68834,
+        "longitude": 41.43355,
+        "categoryId": 140,
+        "categoryName": "Calzado",
+        "photos": [
+          { "photoId": 4621, "path": "47e1f2b3-a5c6-4b7d-8e9f-0a1b2c3d4e5f.webp", "position": 1 },
+          { "photoId": 4622, "path": "bc8a7d6e-5f4b-4a3d-9c2b-1a0e9d8c7b6a.webp", "position": 2 },
+          { "photoId": 4623, "path": "f5e4d3c2-b1a0-4987-8675-43210fedcba9.webp", "position": 3 }
+        ]
       },
       {
         "id": "aa870fef-c8fa-4bf3-8d10-5c76bb6405ce",
-        "userId": "2d931510-3970-47ff-8c3b-2c1f62e666a2",
         "title": "Botas de Cuero Talla 42",
-        "description": "Botas de cuero marrón hechas a mano. Muy resistentes.",
-        "price": "85.00",
-        "state": "pending",
-        "createdAt": "2026-03-03T16:53:21.671Z",
-        "latitude": 2.1734,
-        "logitude": 41.38506,
-        "categoryname": "Calzado",
-        "photos": null
-      },
-      {
-        "id": "d59d62eb-c3fe-4f62-88e7-ed3a38d87f2c",
-        "userId": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
-        "title": "Zapatillas Nike Air Max",
-        "description": "Edición limitada, talla 44. Puestas dos veces.",
-        "price": "95.00",
-        "state": "pending",
-        "createdAt": "2026-03-03T16:53:21.671Z",
-        "latitude": -3.68834,
-        "logitude": 40.43355,
-        "categoryname": "Calzado",
-        "photos": null
-      },
-      {
-        "id": "a3ab57a9-b4dd-4460-b13e-af6081a1b9d7",
-        "userId": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
-        "title": "XXX TEST -- MODIFICADO XXX",
-        "description": "MODIFICADO",
-        "price": "103.00",
-        "state": "pending",
-        "createdAt": "2026-03-03T18:01:13.721Z",
-        "latitude": -3.68834,
-        "logitude": 40.43355,
-        "categoryname": "Ropa",
+        "description": "Botas de cuero marrón hechas a mano. Muy resistentes.",        "state": "pending",
+        "price": 85,
+        "createdAt": "2026-03-11T16:09:29.512Z",
+        "latitude": 2.0066872057074163,
+        "longitude": 41.30781978276308,
+        "categoryId": 138,
+        "categoryName": "Calzado",
         "photos": [
-          { "id": 4, "path": "/vento/4444", "postition": 1 },
-          { "id": 5, "path": "/vento/5555", "postition": 2 },
-          { "id": 6, "path": "/vento/6666", "postition": 3 }
+          { "photoId": 10, "path": "12345678-abcd-4321-bcde-0987654321fe.webp", "position": 1 },
+          { "photoId": 11, "path": "deadbeef-face-4caf-babe-0123456789ab.webp", "position": 2 },
+          { "photoId": 12, "path": "c0ffee11-2233-4455-6677-8899aabbccdd.webp", "position": 3 }
         ]
       }
     ],
-    "total_items": [
-      { "count": "5" }
-    ]
+    "total_items": [{ "count": "11" }]
   }
 }
 ```
@@ -509,62 +557,74 @@
     "listings": [
       {
         "id": "1bb90b48-e80b-4205-a6f6-25088bec0fe8",
-        "userId": "5e89669e-5e04-4860-8451-b3b0d2d2a45d",
         "title": "Chaqueta Vaquera Vintage",
         "description": "Chaqueta azul clásica, talla M. Muy buen estado.",
-        "price": "45.00",
         "state": "pending",
-        "createdAt": "2026-03-09T09:31:25.446Z",
-        "latitude": 41.401588306438065,
-        "logitude": 2.1766729433545158,
-        "categoryname": "Ropa",
-        "photos": null
+        "price": 45,
+        "createdAt": "2026-03-11T16:09:29.512Z",
+        "latitude": 2.1766729433545158,
+        "longitude": 41.401588306438065,
+        "categoryId": 139,
+        "categoryName": "Ropa",
+        "photos": [
+          { "photoId": 1, "path": "a2d4e1b2-3c4d-4e5f-8a9b-0c1d2e3f4g5h.webp", "position": 1 },
+          { "photoId": 2, "path": "f8e7d6c5-b4a3-4210-9182-73645a5b4c3d.webp", "position": 2 },
+          { "photoId": 3, "path": "bc9a8b7c-6d5e-4f3a-bc2d-1e0f9a8b7c6d.webp", "position": 3 }
+        ]
       },
       {
         "id": "aaf36a1b-8711-460d-8949-8b4750c7e4a2",
-        "userId": "5e89669e-5e04-4860-8451-b3b0d2d2a45d",
         "title": "iPad Air 4ª Gen",
         "description": "Color verde, 64GB. Incluye cargador original.",
-        "price": "350.00",
         "state": "pending",
-        "createdAt": "2026-03-09T09:31:25.446Z",
-        "latitude": 41.43626531931571,
-        "logitude": 2.187738392619786,
-        "categoryname": "Tablets",
-        "photos": null
+        "price": 350,
+        "createdAt": "2026-03-11T16:09:29.512Z",
+        "latitude": 2.187738392619786,
+        "longitude": 41.43626531931571,
+        "categoryId": 198,
+        "categoryName": "Tablets",
+        "photos": [
+          { "photoId": 16, "path": "3d4e5f6a-7b8c-49d0-ae1f-2a3b4c5d6e7f.webp", "position": 1 },
+          { "photoId": 17, "path": "bc0d1e2f-3a4b-5c6d-7e8f-9a0b1c2d3e4f.webp", "position": 2 },
+          { "photoId": 18, "path": "deadbeef-1234-5678-9abc-def012345678.webp", "position": 3 }
+        ]
       },
       {
         "id": "fc82d7cb-c5a7-4959-b34d-76b672816d3c",
-        "userId": "2d931510-3970-47ff-8c3b-2c1f62e666a2",
         "title": "Cámara Digital 24MP",
         "description": "Cámara compacta con zoom óptico 3x.",
-        "price": "120.00",
         "state": "pending",
-        "createdAt": "2026-03-09T09:31:25.446Z",
-        "latitude": 41.386837644805055,
-        "logitude": 2.149568094810268,
-        "categoryname": "Cámaras",
-        "photos": null
+        "price": 120,
+        "createdAt": "2026-03-11T16:09:29.512Z",
+        "latitude": 2.149568094810268,
+        "longitude": 41.386837644805055,
+        "categoryId": 183,
+        "categoryName": "Cámaras",
+        "photos": [
+          { "photoId": 25, "path": "b9c8d7e6-f5a4-3210-b1c2-d3e4f5a6b7c8.webp", "position": 1 },
+          { "photoId": 26, "path": "0a1b2c3d-4e5f-6789-abcd-ef0123456789.webp", "position": 2 },
+          { "photoId": 27, "path": "5f4e3d2c-1b0a-9876-5432-10fedcba9876.webp", "position": 3 }
+        ]
       },
       {
         "id": "d59d62eb-c3fe-4f62-88e7-ed3a38d87f2c",
-        "userId": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
         "title": "Zapatillas Nike Air Max",
         "description": "Edición limitada, talla 44. Puestas dos veces.",
-        "price": "95.00",
         "state": "pending",
-        "createdAt": "2026-03-09T09:31:25.446Z",
-        "latitude": 41.43518010325037,
-        "logitude": 2.1599023925879486,
-        "categoryname": "Calzado",
-        "photos": null
+        "price": 95,
+        "createdAt": "2026-03-11T16:09:29.512Z",
+        "latitude": 2.1599023925879486,
+        "longitude": 41.43518010325037,
+        "categoryId": 140,
+        "categoryName": "Calzado",
+        "photos": [
+          { "photoId": 28, "path": "7d8c9b0a-1e2f-3a4b-5c6d-7e8f9a0b1c2d.webp", "position": 1 },
+          { "photoId": 29, "path": "2b3c4d5e-6f7a-8b9c-0d1e-2f3a4b5c6d7e.webp", "position": 2 },
+          { "photoId": 30, "path": "a1f2e3d4-c5b6-7890-1a2b-3c4d5e6f7a8b.webp", "position": 3 }
+        ]
       }
     ],
-    "total_items": [
-      {
-        "count": "4"
-      }
-    ]
+    "total_items": [{ "count": "4" }]
   }
 }
 ```
@@ -578,22 +638,24 @@
     "listings": [
       {
         "id": "1bb90b48-e80b-4205-a6f6-25088bec0fe8",
-        "userId": "5e89669e-5e04-4860-8451-b3b0d2d2a45d",
         "title": "Chaqueta Vaquera Vintage",
         "description": "Chaqueta azul clásica, talla M. Muy buen estado.",
-        "price": "45.00",
         "state": "pending",
-        "createdAt": "2026-03-09T09:31:25.446Z",
-        "latitude": 41.401588306438065,
-        "logitude": 2.1766729433545158,
-        "categoryname": "Ropa",
-        "photos": null
+        "price": 45,
+        "createdAt": "2026-03-11T16:09:29.512Z",
+        "latitude": 2.1766729433545158,
+        "longitude": 41.401588306438065,
+        "categoryId": 139,
+        "categoryName": "Ropa",
+        "photos": [
+          { "photoId": 1, "path": "a2d4e1b2-3c4d-4e5f-8a9b-0c1d2e3f4g5h.webp", "position": 1 },
+          { "photoId": 2, "path": "f8e7d6c5-b4a3-4210-9182-73645a5b4c3d.webp", "position": 2 },
+          { "photoId": 3, "path": "bc9a8b7c-6d5e-4f3a-bc2d-1e0f9a8b7c6d.webp", "position": 3 }
+        ]
       }
     ],
     "total_items": [
-      {
-        "count": "1"
-      }
+      { "count": "1" }
     ]
   }
 }

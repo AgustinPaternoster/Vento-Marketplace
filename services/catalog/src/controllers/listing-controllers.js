@@ -6,20 +6,28 @@ async function getListingDetail(request, reply) {
   const { pg } = request.server;
   const { id: idListing} = request.params;
   const selectListing =`
+    WITH photo_CTE AS (
+
+    SELECT listing_id , JSON_AGG(JSON_BUILD_OBJECT('photoId', id, 'path' , path, 'position', position) ORDER BY id) AS photos
+    FROM photos
+    GROUP BY listing_id
+    )
+
     SELECT l.id , l.user_id AS "userId",  l.title, l.description, l.price, l.state, l.created_at AS "createdAt", 
       ST_X(l.location) AS longitude, ST_Y(l.location) AS latitude,
-      lc.categorie_id AS "categoryId" , c.name AS "categoryName" 
+      lc.categorie_id AS "categoryId" , c.name AS "categoryName" , p.photos AS photos
     FROM listings AS l
     INNER JOIN listing_categories AS lc ON l.id = lc.listing_id
     INNER JOIN categories AS c ON lc.categorie_id = c.id
+    LEFT JOIN photo_CTE p ON l.id = p.listing_id
     WHERE l.id = $1 AND l.state != 'cancelled'
   `;
   try{
     const { rows: listing} = await pg.query(selectListing,[idListing]);
+    console.log(listing);
     if(listing.length === 0)
         throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND');
     const currentListing = listing[0];
-    currentListing.photos = await utils.getListingPhotos(pg, idListing);
     return{
     "status": "success",
     "data": currentListing
@@ -92,7 +100,7 @@ async function createListing(request, reply) {
     INSERT INTO listings (user_id,title,description, price,location)
     VALUES
     ($1,$2,$3,$4,ST_SetSRID(ST_Point($5, $6), 4326))
-    RETURNING * , ST_X(location) AS longitude, ST_Y(location) AS latitude;
+    RETURNING * ,  ST_X(location) AS longitude, ST_Y(location) as latitude;
     `;
   const insertCategory  = `
     INSERT INTO listing_categories(listing_id, categorie_id)
@@ -146,14 +154,14 @@ async function createListing(request, reply) {
 
 async function updateListing(request, reply) {
   const { pg } = request.server;
-  const { title , description, price, state, latitude, longitude, idCategory, photos } = request.body;
+  const { title , description, price, latitude, longitude, idCategory, photos } = request.body;
   const { id: idListing } = request.params;
   const findListing = 'SELECT id , user_id AS user FROM listings WHERE id = $1';
   const updateListing = `
     UPDATE listings
-    SET title = $1, description = $2, price = $3, state = $4, location = ST_SetSRID(ST_Point($5, $6), 4326)
-    WHERE id = $7
-    RETURNING *, ST_X(location) AS longitude, ST_Y(location) AS latitude;`;
+    SET title = $1, description = $2, price = $3, location = ST_SetSRID(ST_Point($4, $5), 4326)
+    WHERE id = $6
+    RETURNING *,  ST_X(location) AS longitude, ST_Y(location) as latitude;`;
   const updateCategories = `
     UPDATE listing_categories
     SET categorie_id = $1
@@ -168,13 +176,14 @@ async function updateListing(request, reply) {
       throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND');
     if(currentListing[0].user !== id)
       throw new AppError(`${id} not allow`, 'FORBIDDEN' );
-    const { rows: updatedListing } = await pg.query(updateListing,[title, description, price, state,longitude ,latitude,idListing]);
+    const { rows: updatedListing } = await pg.query(updateListing,[title, description, price, longitude ,latitude, idListing]);
     const { rows: updateCatefories } = await pg.query(updateCategories,[idCategory, idListing]);
     const listing = updatedListing[0];
     listing.photos = await utils.updateListingPhotos(pg, idListing, photos);
     listing.idCategory = updateCatefories[0].categorie;
     return {"status": "success", "message": "Listing updated successfully", "data": updatedListing[0]};
   }catch(error){
+    console.log(error.message);
     switch (error.code){
     case "22P02":
     case "NOT_FOUND":
@@ -356,7 +365,7 @@ async function randomListing(request, reply) {
    `;
    const selectRandomListing =`
    SELECT l.id , l.user_id AS "userId",  title, description, price, state, created_at AS "createdAt", 
-      ST_X(location) AS longitude, ST_Y(location) AS latitude,
+      ST_X(location) AS latitude, ST_Y(location) AS longitude,
       lc.categorie_id AS "categoryId" , c.name AS "categoryName" 
     FROM listings AS l
     INNER JOIN listing_categories AS lc ON l.id = lc.listing_id
@@ -370,7 +379,7 @@ async function randomListing(request, reply) {
       const randomNumber = Math.floor(Math.random() * (count - 1));
       const { rows: randomListing } = await pg.query(selectRandomListing, [randomNumber]);
       const listing =  randomListing[0];
-      listing.photos = await utils.getListingPhotos(pg, randomListing[0].id);
+      listing.photos = await utils.getListingPhotos(pg, randomListing[0].id);      
       return({"status": "success","data": listing});      
     }catch(error){
        reply.status(500).send({

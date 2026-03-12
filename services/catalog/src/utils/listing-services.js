@@ -17,7 +17,7 @@ export async function saveListingPhotos(pg, idListing, photos) {
 
 export async function getListingPhotos(pg, idListing) {
     const selectPhotos = `
-        SELECT p.id as "photoId", p.path , p.position
+        SELECT p.path , p.position , p.id as "photoId"
         FROM photos p
         WHERE p.listing_id = $1
     `;

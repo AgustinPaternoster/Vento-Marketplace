@@ -9,13 +9,13 @@ export function buildSearchQuery(query)
     sqlBlocks.sqlbase = buildSqlBaseClause(query,state,sqlData);
     sqlBlocks.photos = 
         `CTE_photos AS (
-        SELECT p.listing_id , JSON_AGG(JSON_BUILD_OBJECT('id', id, 'path', path, 'postition', position) ORDER BY position) AS photos
+        SELECT p.listing_id , JSON_AGG(JSON_BUILD_OBJECT('photoId', id, 'path', path, 'position', position) ORDER BY position) AS photos
         FROM photos AS p
         GROUP BY p.listing_id)`;
     sqlBlocks.select =
         `SELECT l.id, l.user_id AS "userId", l.title, l.description, l.price as price, l.state,
-        l.created_at AS "createdAt", ST_X(l.location) AS latitude, ST_Y(l.location) as logitude,
-        f.name AS categoryName,p.photos
+        l.created_at AS "createdAt", ST_X(l.location) AS longitude, ST_Y(l.location) as latitude,
+        f.name AS "categoryName" ,f.id  AS "categoryId",  p.photos
         FROM hierachy f`;
     sqlBlocks.count = 
         `SELECT COUNT(DISTINCT  l.id)
