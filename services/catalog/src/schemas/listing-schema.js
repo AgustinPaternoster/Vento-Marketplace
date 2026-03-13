@@ -243,5 +243,38 @@ const searchListingSchema = {
     }
 };
 
+const reserveListingSchema = {
+    schema: {
+        params:{
+            type: 'object',
+            required: ['id'],
+            properties: {
+                id : {type: 'string' , format: 'uuid'}
+            }
+        },
+        response: {
+            200: {
+                type: 'object',
+                properties: {
+                    status: {type: 'string', const: 'success'},
+                    message: {type: 'string'},
+                    data: {
+                        type: 'object',
+                        properties: {
+                            id: { type: 'string', format: 'uuid' },
+                            user_id: {type: 'string', format: 'uuid' },
+                            state: { type: 'string' },
+                        }
+                    }
+                }
+            },
+            500: errorResponseSchema,
+            409: errorResponseSchema,
+            404: errorResponseSchema,
+            401: errorResponseSchema,
+        }    
+    }
+}
+
 export {getOwnListingsSchema, getListingDetailSchema, createListingSchema, updateListingSchema, deleteListingSchema, randomLisitingSchema,
-        searchListingSchema};
+        searchListingSchema, reserveListingSchema};
