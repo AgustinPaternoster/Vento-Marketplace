@@ -1,6 +1,7 @@
 import Fastify from 'fastify';
 import categoryRoutes from './routes/category-routes.js';
 import listingRoutes from './routes/listing-routes.js';
+import transactionRoutes from './routes/transaction-route.js';
 import {categoryNodeSchema} from './schemas/category-schema.js';
 import { dbmigrations } from './db-migrations.js';
 import {fastifyPostgres} from '@fastify/postgres';
@@ -19,6 +20,7 @@ const JWT_SECRET = process.env.JWT_SECRET;
 await fastify.addSchema(categoryNodeSchema);
 await fastify.register(listingRoutes);
 await fastify.register(categoryRoutes);
+await fastify.register(transactionRoutes);
 await fastify.register(fastifyPostgres, {connectionString: DATABASE_URL});
 await fastify.register(fastifyCookie);
 await fastify.register(fastifyJwt , {
