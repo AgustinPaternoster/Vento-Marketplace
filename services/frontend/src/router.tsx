@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, Outlet } from 'react-router';
 import { MainLayout } from './layouts/MainLayout';
 import { AuthLayout } from './layouts/AuthLayout';
 import { UserLayout } from './layouts/UserLayout';
@@ -20,9 +20,23 @@ import { createProductAction } from './pages/CreateProduct.action';
 import { ProtectedLayout } from './layouts/ProtectedLayout';
 import { Dashboard } from './pages/Dashboard';
 import { ChatPage } from './pages/ChatPage';
+import { TermsAndConditions } from './pages/TermsAndConditions/TermsAndConditions';
+import { About } from './pages/About/About';
+import { HowItWorks } from './pages/HowItWorks/HowItWorks';
+import { ScrollToTop } from './components/ScrollToTop';
+
+const GlobalScrollWrapper = () => (
+  <>
+    <ScrollToTop />
+    <Outlet />
+  </>
+);
 
 export const router = createBrowserRouter([
   {
+    element: <GlobalScrollWrapper />,
+    children: [
+    {
     path: '/',
     element: <MainLayout />,
     children: [
@@ -43,7 +57,19 @@ export const router = createBrowserRouter([
       },
     ],
   },
-
+  {
+    path: '/terms',
+    element: <TermsAndConditions />
+  },
+  {
+    path: '/about',
+    element: <About />
+      
+  },
+  {
+    path: '/howitworks',
+    element: <HowItWorks />
+  },
   {
     element: <ProtectedLayout />,
     children: [
@@ -92,6 +118,8 @@ export const router = createBrowserRouter([
         element: <Register />,
         action: registerAction,
       },
-    ],
-  },
+    ]
+  }
+  ]
+}
 ]);

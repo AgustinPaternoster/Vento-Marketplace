@@ -1,39 +1,66 @@
 import logo from "../../../assets/images/logo/logo_pluri_final.svg"
 import logoGithub from "../../../assets/images/logo/github.png"
+import { useNavigate } from 'react-router'
 
 
 const footerValues = [{
   id: 1,
   title: "Vento",
-  list: ["Who are we", "How does it work", "Job"]
+  details : [{
+    description : "¿Quienes somos?",
+    reference : "/about",
+  }, 
+  {
+    description : "¿Como funciona?",
+    reference : "/howitworks",
+  }
+  ],
 },
 {
   id: 2,
-  title: "Support",
-  list: ["Help Center", "Community Rules", "Security Advices"],
+  title: "Informacion legal",
+  details : [{
+    description : "Terminos y Condiciones",
+    reference : "/terms",
+  }, 
+  {
+    description : "¿Como funciona?",
+    reference : "https://github.com/Yeryalex",
+  }  
+  ],
 },
 {
   id: 3,
-  title: "Legal",
-  list: ["Legal Warning", "Private Policy", "Cookies", "Terms of use"],
-},
-{
-  id: 4,
-  title: "Services",
-  list: ["Pricing", "Integration", "Documentation", "API"],
+  title: "Soporte",
+  details : [{
+    description : "¿Quienes somos?",
+    reference : "https://github.com/Yeryalex",
+  }, 
+  {
+    description : "¿Como funciona?",
+    reference : "https://github.com/Yeryalex",
+  }  
+  ],
 }
 ];
 
 export const Footer = () => {
+
+  const navigate = useNavigate();
+
+  const handleFooterPages = (path: string) => {
+
+    navigate(path);
+  }
 
   const displayLists = footerValues.map(element => {
     return (
       <div key={element.id} className="flex flex-col gap-3">
         <div className="font-bold text-gray-700 text-sm">{element.title}</div>
         <ul className="space-y-1">
-          {element.list.map(e => (
-            <li key={e} className="text-gray-500 hover:text-gray-700 cursor-pointer text-xs">
-              <a href="#">{e}</a>
+          {element.details.map(e => (
+            <li onClick={() => handleFooterPages(e.reference)} key={e.description} className="text-gray-500 hover:text-gray-700 cursor-pointer text-xs">
+              {e.description}
             </li>
           ))}
         </ul>
@@ -60,15 +87,14 @@ export const Footer = () => {
       <hr className="border-gray-200" />
       <div className="flex justify-center gap-12  p-4">
         <div className="text-gray-400 text-xs">Barcelona, Campus 42</div>
-        <img
+       <a href="https://github.com/sneymz00/ft_Vento" target="_blank"> <img
           src={logoGithub}
           alt="logo github"
           className="w-4 h-4"
         />
-
+        </a>
         <div className="text-gray-400 text-xs">© 2026 Vento. All right reserved</div>
       </div>
     </footer>
-
   );
 };
