@@ -26,7 +26,7 @@ fastify.register(fastifyStatic, {
   prefix: '/',
   serve: false // Manual serving via sendFile
 });
-
+fastify.register(healthRoutes);
 fastify.register(mediaRoutes);
 
 fastify.setErrorHandler((error, request, reply) => {
@@ -41,7 +41,6 @@ fastify.setErrorHandler((error, request, reply) => {
 
 const start = async () => {
   try {
-    await fastify.register(healthRoutes);
     await mkdir(UPLOAD_DIR, { recursive: true });
     await fastify.listen({ port: PORT, host: HOST });
     console.log(`🚀 ${SERVICE_NAME} running on http://${HOST}:${PORT}`);

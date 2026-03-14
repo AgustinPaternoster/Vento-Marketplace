@@ -191,6 +191,7 @@ services:
     volumes:
       - media_hdd:/uploads # File persistence (Your "HDD")
       - ./services/media/src:/app
+      - ./services/media/assets:/app/assets:ro
       - /app/node_modules
     networks:
       - trans_net
