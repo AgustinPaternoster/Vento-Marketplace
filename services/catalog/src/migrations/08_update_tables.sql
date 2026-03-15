@@ -11,3 +11,8 @@ BEGIN
     ALTER TABLE listings ADD CONSTRAINT check_listing_state
         CHECK (state IN ('pending','reserved', 'sold','cancelled'));
     END $$;
+
+DO $$
+BEGIN
+    ALTER TABLE transactions DROP COLUMN IF EXISTS state CASCADE;
+END $$;

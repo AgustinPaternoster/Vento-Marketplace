@@ -66,6 +66,7 @@ Desktop.ini
 temp/
 tmp/
 test.http
+testListings.http
 
 # --- Vento Specific ---
 # If you use the WIP commit convention, you might want to ignore 

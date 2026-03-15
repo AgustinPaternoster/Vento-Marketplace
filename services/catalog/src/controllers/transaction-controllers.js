@@ -7,17 +7,17 @@ async function createTransaction(request, reply) {
         SELECT id AS listing , user_id AS user 
         FROM listings 
         WHERE id = $1 AND state != 'cancelled' AND state != 'sold'
-    `
+    `;
     const createTransaction = `
         INSERT INTO transactions (listing_id, buyer_id, seller_id, price)
         VALUES($1, $2, $3 , $4)
         RETURNING *;
-    `
+    `;
     const updateListing = `
         UPDATE listings
         SET state = 'sold'
         WHERE id = $1
-    `
+    `;
     try{
         await request.jwtVerify();
         const { id } = request.user;
@@ -33,7 +33,6 @@ async function createTransaction(request, reply) {
         return {"status": "success", "message": "Transaction created successfully", "data": listing[0]};
     }catch(error)
     {
-        console.log(error.message);
         switch(error.code){
         case "22P02":
         case "NOT_FOUND":
@@ -61,7 +60,7 @@ async function createTransaction(request, reply) {
             "status":"error",
             "message": "Seller and buyer cannot be the same",
             "code" : 400});
-        break
+        break;
         default:
             reply.status(500).send({
             "status": "error", 
@@ -72,4 +71,4 @@ async function createTransaction(request, reply) {
     }
 }
 
-export default {createTransaction}
+export default {createTransaction};

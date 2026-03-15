@@ -44,6 +44,6 @@ const createTransactionSchema = {
 
         }
     }
-}
+};
 
-export { createTransactionSchema }
+export { createTransactionSchema };

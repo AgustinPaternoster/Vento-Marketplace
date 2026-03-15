@@ -274,7 +274,7 @@ const reserveListingSchema = {
             401: errorResponseSchema,
         }    
     }
-}
+};
 
 export {getOwnListingsSchema, getListingDetailSchema, createListingSchema, updateListingSchema, deleteListingSchema, randomLisitingSchema,
         searchListingSchema, reserveListingSchema};

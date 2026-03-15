@@ -418,13 +418,13 @@ async function reserveListing(request, reply) {
     SET state = $1
     WHERE id = $2
     RETURNING * 
-  `
+  `;
   const selectListing = `
     SELECT id , user_id AS user, state 
     FROM listings
     WHERE id = $1 
     AND state != 'sold' AND state != 'cancelled';
-  `
+  `;
   try{
     await request.jwtVerify();
     const { id } = request.user;
@@ -433,8 +433,7 @@ async function reserveListing(request, reply) {
       throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND');
     if(listing[0].user !== id)
       throw new AppError(`${id} not allow`, 'FORBIDDEN' );
-    const listingState = listing[0].state === 'pending' ? 'reserved': 'pending'
-    console.log(listing[0].id);
+    const listingState = listing[0].state === 'pending' ? 'reserved': 'pending';
     const { rows : updated} = await pg.query(updateListings,[listingState, listing[0].id]);
     return {"status": "success", "message": "Listing update state successfully", "data": updated[0]};
   }catch(error){

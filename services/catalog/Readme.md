@@ -335,6 +335,28 @@
 }
 ```
 
+### **Rerserva un anuncio**
+
+* **Ruta:** `PATCH /listings/:id/reserve`
+* **Descripción:** Cambia el estado del anunciono de pendiente -> reserved y de reserved -> pending 
+* **Request:**
+* **URL:** `https://localhost:8443/api/catalog/listings/9659c3be-e1f9-4b63-bc62-888a970add19/reserve`
+
+* **Response:**
+
+```json
+{
+  "status": "success",
+  "message": "Listing update state successfully",
+  "data": {
+    "id": "9659c3be-e1f9-4b63-bc62-888a970add19",
+    "user_id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+    "state": "pending"
+  }
+}
+```
+
+
 ### **Obtener anuncio aleatorio**
 
 * **Ruta:** `GET /listings/random`
@@ -660,3 +682,38 @@
   }
 }
 ```
+
+
+## 3. TRANSACTIONS
+
+### **Crear una transaccion**
+
+* **Ruta:** `POST /transactions`
+* **Descripción:** Crea la transaccion para un anuncio. Chequea el usuario por JWT.Retorna los datos del artículo creado.
+* **Request:**
+* **URL:** `https://localhost:8443/api/catalog/transactions`
+* **Headers:** `Content-Type: application/json`, `Cookie: token=...`
+* **Body:**
+
+```json
+{
+    "listingId": "5a529f8f-6138-4825-ade0-07b69d7e9f8d",
+    "sellerId": "5e89669e-5e04-4860-8451-b3b0d2d2a45d",
+    "buyerId": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+    "price": 100   
+}
+```
+
+* **Response:**
+
+```json
+{
+  "status": "success",
+  "message": "Transaction created successfully",
+  "data": {
+    "listing": "5a529f8f-6138-4825-ade0-07b69d7e9f8d",
+    "user": "5e89669e-5e04-4860-8451-b3b0d2d2a45d"
+  }
+}
+```
+
