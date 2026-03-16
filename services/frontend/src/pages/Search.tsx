@@ -1,14 +1,23 @@
 import { useLoaderData, useNavigate } from 'react-router';
 import { ListingCard } from '../components/ListingCard';
 import { CategorySelector } from '../components/CategorySelector';
-import type { SearchLoaderData } from '../types/searchTypes';
+import type { SearchLoaderData, SearchParams } from '../types/searchTypes';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import httpClient from '../utils/httpClient';
 import type { Listing } from '../types/searchTypes';
+import { useAuth } from '../contexts/AuthContext';
+
+const MADRID_CENTER = {
+  lat: '40.4168',
+  lng: '-3.7038',
+};
+
+const DEFAULT_RADIUS_KM = '10';
 
 export const Search = () => {
   const initialData = useLoaderData() as SearchLoaderData;
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [allListings, setAllListings] = useState<Listing[]>(initialData.listings);
   const [currentPage, setCurrentPage] = useState(initialData.currentPage);
@@ -24,6 +33,11 @@ export const Search = () => {
     minPrice: initialData.filters.minPrice || '',
     maxPrice: initialData.filters.maxPrice || '',
     timeFilter: initialData.filters.timeFilter || '',
+    keywords: initialData.filters.keywords || '',
+    radius: initialData.filters.radius || DEFAULT_RADIUS_KM,
+    lat: initialData.filters.lat || '',
+    lng: initialData.filters.lng || '',
+    distanceEnabled: Boolean(initialData.filters.radius && initialData.filters.lat && initialData.filters.lng),
     orderBy: initialData.filters.orderBy || 'newest',
   });
   const [priceError, setPriceError] = useState('');
@@ -60,6 +74,11 @@ export const Search = () => {
       minPrice: initialData.filters.minPrice || '',
       maxPrice: initialData.filters.maxPrice || '',
       timeFilter: initialData.filters.timeFilter || '',
+      keywords: initialData.filters.keywords || '',
+      radius: initialData.filters.radius || DEFAULT_RADIUS_KM,
+      lat: initialData.filters.lat || '',
+      lng: initialData.filters.lng || '',
+      distanceEnabled: Boolean(initialData.filters.radius && initialData.filters.lat && initialData.filters.lng),
       orderBy: initialData.filters.orderBy || 'newest',
     });
     setPriceError(validatePriceFilters({
@@ -72,6 +91,61 @@ export const Search = () => {
     currentPageRef.current = currentPage;
   }, [currentPage]);
 
+  const getSearchCoordinates = useCallback(() => {
+    if (typeof user?.coordinates?.lat === 'number' && typeof user?.coordinates?.lng === 'number') {
+      return {
+        lat: user.coordinates.lat.toString(),
+        lng: user.coordinates.lng.toString(),
+      };
+    }
+
+    return MADRID_CENTER;
+  }, [user]);
+
+  const normalizeFilters = useCallback((filters: typeof localFilters) => {
+    const normalizedFilters = { ...filters };
+    const shouldUseGeo = normalizedFilters.distanceEnabled || normalizedFilters.orderBy === 'closest';
+
+    if (shouldUseGeo) {
+      const coordinates = getSearchCoordinates();
+      normalizedFilters.lat = coordinates.lat;
+      normalizedFilters.lng = coordinates.lng;
+      if (normalizedFilters.distanceEnabled && !normalizedFilters.radius) {
+        normalizedFilters.radius = DEFAULT_RADIUS_KM;
+      }
+    } else {
+      normalizedFilters.lat = '';
+      normalizedFilters.lng = '';
+    }
+
+    return normalizedFilters;
+  }, [getSearchCoordinates]);
+
+  const buildQueryFromFilters = useCallback((filters: typeof localFilters, page: number) => {
+    const params = new URLSearchParams();
+
+    if (filters.categoryId) params.set('categoryId', filters.categoryId);
+    if (filters.minPrice) params.set('minPrice', filters.minPrice);
+    if (filters.maxPrice) params.set('maxPrice', filters.maxPrice);
+    if (filters.timeFilter) params.set('timeFilter', filters.timeFilter);
+    if (filters.keywords) params.set('keywords', filters.keywords);
+    if (filters.orderBy) params.set('orderBy', filters.orderBy);
+
+    const shouldIncludeCoordinates = filters.distanceEnabled || filters.orderBy === 'closest';
+    if (shouldIncludeCoordinates) {
+      if (filters.lat) params.set('lat', filters.lat);
+      if (filters.lng) params.set('lng', filters.lng);
+    }
+
+    if (filters.distanceEnabled && filters.radius) {
+      params.set('radius', filters.radius);
+    }
+
+    params.set('page', page.toString());
+
+    return params;
+  }, []);
+
   const loadMoreListings = useCallback(async () => {
     if (isFetchingRef.current || !hasMore) return;
 
@@ -79,14 +153,8 @@ export const Search = () => {
     setIsLoading(true);
     try {
       const nextPage = currentPageRef.current + 1;
-      const queryString = new URLSearchParams();
-      
-      if (localFilters.categoryId) queryString.append('categoryId', localFilters.categoryId);
-      if (localFilters.minPrice) queryString.append('minPrice', localFilters.minPrice);
-      if (localFilters.maxPrice) queryString.append('maxPrice', localFilters.maxPrice);
-      if (localFilters.timeFilter) queryString.append('timeFilter', localFilters.timeFilter);
-      if (localFilters.orderBy) queryString.append('orderBy', localFilters.orderBy);
-      queryString.append('page', nextPage.toString());
+      const normalizedFilters = normalizeFilters(localFilters);
+      const queryString = buildQueryFromFilters(normalizedFilters, nextPage);
 
       const response = await httpClient.get(`/catalog/listings/search?${queryString.toString()}`);
       
@@ -107,7 +175,7 @@ export const Search = () => {
       isFetchingRef.current = false;
       setIsLoading(false);
     }
-  }, [hasMore, localFilters]);
+  }, [hasMore, localFilters, normalizeFilters, buildQueryFromFilters]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -132,8 +200,28 @@ export const Search = () => {
     };
   }, [hasMore, isLoading, loadMoreListings]);
 
-  const handleFilterChange = (key: string, value: string) => {
+  const applyFilters = (filters: typeof localFilters) => {
+    const normalizedFilters = normalizeFilters(filters);
+    setLocalFilters(normalizedFilters);
+
+    const params = buildQueryFromFilters(normalizedFilters, 0);
+
+    setAllListings([]);
+    setCurrentPage(0);
+    currentPageRef.current = 0;
+    isFetchingRef.current = false;
+    setHasMore(true);
+
+    navigate(`/search?${params.toString()}`);
+  };
+
+  const handleFilterChange = (key: keyof SearchParams | 'distanceEnabled', value: string | boolean) => {
     const updatedFilters = { ...localFilters, [key]: value };
+
+    if (key === 'distanceEnabled' && value === true && !updatedFilters.radius) {
+      updatedFilters.radius = DEFAULT_RADIUS_KM;
+    }
+
     setLocalFilters(updatedFilters);
 
     const priceValidationError = validatePriceFilters({
@@ -144,43 +232,24 @@ export const Search = () => {
     if (priceValidationError) {
       return;
     }
-    
-    // Apply filters immediately
-    const params = new URLSearchParams();
-    
-    if (updatedFilters.categoryId) params.set('categoryId', updatedFilters.categoryId);
-    if (updatedFilters.minPrice) params.set('minPrice', updatedFilters.minPrice);
-    if (updatedFilters.maxPrice) params.set('maxPrice', updatedFilters.maxPrice);
-    if (updatedFilters.timeFilter) params.set('timeFilter', updatedFilters.timeFilter);
-    if (updatedFilters.orderBy) params.set('orderBy', updatedFilters.orderBy);
-    params.set('page', '0');
 
-    setAllListings([]);
-    setCurrentPage(0);
-    currentPageRef.current = 0;
-    isFetchingRef.current = false;
-    setHasMore(true);
-    
-    navigate(`/search?${params.toString()}`);
+    applyFilters(updatedFilters);
   };
 
   const clearFilters = () => {
-    setLocalFilters({
+    applyFilters({
       categoryId: '',
       minPrice: '',
       maxPrice: '',
       timeFilter: '',
+      keywords: '',
+      radius: DEFAULT_RADIUS_KM,
+      lat: '',
+      lng: '',
+      distanceEnabled: false,
       orderBy: 'newest',
     });
     setPriceError('');
-    
-    setAllListings([]);
-    setCurrentPage(0);
-    currentPageRef.current = 0;
-    isFetchingRef.current = false;
-    setHasMore(true);
-    
-    navigate('/search?page=0');
   };
 
   return (
@@ -269,7 +338,44 @@ export const Search = () => {
                   <option value="newest">Más recientes</option>
                   <option value="price_low_to_high">Precio: menor a mayor</option>
                   <option value="price_high_to_low">Precio: mayor a menor</option>
+                  <option value="closest">Más cercanos</option>
                 </select>
+              </div>
+
+              {/* Distance Filter */}
+              <div className="mb-6">
+                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-700">
+                  <input
+                    type="checkbox"
+                    checked={localFilters.distanceEnabled}
+                    onChange={(event) => handleFilterChange('distanceEnabled', event.target.checked)}
+                  />
+                  Filtrar por distancia
+                </label>
+
+                <input
+                  type="range"
+                  min="1"
+                  max="500"
+                  step="1"
+                  value={localFilters.radius}
+                  disabled={!localFilters.distanceEnabled}
+                  onChange={(event) => handleFilterChange('radius', event.target.value)}
+                  list="distance-marks"
+                  className="w-full accent-blue-600 disabled:opacity-50"
+                />
+                <datalist id="distance-marks">
+                  <option value="1" label="1km" />
+                  <option value="2" label="2" />
+                  <option value="5" label="5" />
+                  <option value="10" label="10" />
+                  <option value="25" label="25" />
+                  <option value="50" label="50" />
+                  <option value="100" label="100" />
+                  <option value="300" label="300" />
+                  <option value="500" label="500" />
+                </datalist>
+                <p className="mt-2 text-sm text-gray-600">Radio: {localFilters.radius} km</p>
               </div>
 
               {/* Action Buttons */}

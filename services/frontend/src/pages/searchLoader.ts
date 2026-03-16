@@ -9,6 +9,10 @@ export const searchLoader = async ({ request }: LoaderFunctionArgs): Promise<Sea
     minPrice: url.searchParams.get('minPrice') || undefined,
     maxPrice: url.searchParams.get('maxPrice') || undefined,
     timeFilter: (url.searchParams.get('timeFilter') as SearchParams['timeFilter']) || undefined,
+    keywords: url.searchParams.get('keywords') || undefined,
+    radius: url.searchParams.get('radius') || undefined,
+    lat: url.searchParams.get('lat') || undefined,
+    lng: url.searchParams.get('lng') || undefined,
     orderBy: (url.searchParams.get('orderBy') as SearchParams['orderBy']) || 'newest',
     page: url.searchParams.get('page') || '0',
   };
@@ -21,6 +25,10 @@ export const searchLoader = async ({ request }: LoaderFunctionArgs): Promise<Sea
     if (searchParams.minPrice) queryString.append('minPrice', searchParams.minPrice);
     if (searchParams.maxPrice) queryString.append('maxPrice', searchParams.maxPrice);
     if (searchParams.timeFilter) queryString.append('timeFilter', searchParams.timeFilter);
+    if (searchParams.keywords) queryString.append('keywords', searchParams.keywords);
+    if (searchParams.radius) queryString.append('radius', searchParams.radius);
+    if (searchParams.lat) queryString.append('lat', searchParams.lat);
+    if (searchParams.lng) queryString.append('lng', searchParams.lng);
     if (searchParams.orderBy) queryString.append('orderBy', searchParams.orderBy);
     queryString.append('page', searchParams.page || '0');
 

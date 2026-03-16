@@ -3,7 +3,11 @@ export type SearchParams = {
   minPrice?: string;
   maxPrice?: string;
   timeFilter?: 'today' | 'lastWeek' | 'lastMonth';
-  orderBy?: 'price_low_to_high' | 'price_high_to_low' | 'newest';
+  keywords?: string;
+  radius?: string;
+  lat?: string;
+  lng?: string;
+  orderBy?: 'price_low_to_high' | 'price_high_to_low' | 'newest' | 'closest';
   page?: string;
 };
 
