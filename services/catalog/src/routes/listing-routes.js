@@ -2,6 +2,9 @@ import listings from '../controllers/listing-controllers.js';
 import * as listingSchema from '../schemas/listing-schema.js';
 
 async function listingRoutes(fastify, options){
+    
+    fastify.get('/listings/mine/sold', listingSchema.getOwnListingsSoldSchema,listings.getOwnListingsSold);
+    fastify.get('/listings/mine/bought',listingSchema.getOwnListingsBoughtSchema, listings.getOwnListingsBought);
     fastify.get('/listings/mine', listingSchema.getOwnListingsSchema, listings.getOwnListings);
     fastify.get('/listings/:id', listingSchema.getListingDetailSchema, listings.getListingDetail);
     fastify.post('/listings', listingSchema.createListingSchema, listings.createListing);

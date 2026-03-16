@@ -70,6 +70,31 @@ const objetListingSchema = {
     }   
 };
 
+const objetListingTransactionsSchema = {
+    type: 'object',
+    properties: {
+        listingId: { type: 'string', format: 'uuid' },
+        buyerId: { type: 'string', format: 'uuid' },
+        title: { type: 'string' },
+        listinPrice: {type : 'number'},
+        transactionPrice: {type : 'number'},
+        listingDate: { type: 'string', format: 'date-time' },
+        transactionDate:{ type: 'string', format: 'date-time' },
+        photos: {
+            type: 'array',
+            nullable: true,
+            items: {
+                type: 'object',
+                properties: {
+                    photoId: { type: 'integer' },
+                    path: { type: 'string' },
+                    position: { type: 'integer' }
+                }
+            }
+        }
+    }   
+};
+
 
 const getOwnListingsSchema = {
     schema:{
@@ -91,6 +116,101 @@ const getOwnListingsSchema = {
             },
             500: errorResponseSchema
         }        
+    }
+};
+
+const getOwnListingsSoldSchema = {
+        schema: {
+        querystring: {
+            type: 'object',
+            additionalProperties: false
+        },
+        response: {
+            200: {
+                type: 'object',
+                required: ['status', 'data'],
+                properties: {
+                    status: {type: 'string', const: 'success'},
+                    data: {
+                        type: 'array',
+                        items: {
+                            type: 'object',
+                            properties: {
+                                listingId: { type: 'string', format: 'uuid' },
+                                sellerId: { type: 'string', format: 'uuid' },
+                                title: { type: 'string' },
+                                listinPrice: {type : 'number'},
+                                transactionPrice: {type : 'number'},
+                                listingDate: { type: 'string', format: 'date-time' },
+                                transactionDate:{ type: 'string', format: 'date-time' },
+                                photos: {
+                                    type: 'array',
+                                    nullable: true,
+                                    items: {
+                                        type: 'object',
+                                        properties: {
+                                            photoId: { type: 'integer' },
+                                            path: { type: 'string' },
+                                            position: { type: 'integer' }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            500: errorResponseSchema,
+            401: errorResponseSchema
+        }   
+    }
+};
+
+const getOwnListingsBoughtSchema = {
+    schema: {
+        querystring: {
+            type: 'object',
+            additionalProperties: false
+        },
+        response: {
+            200: {
+                type: 'object',
+                required: ['status', 'data'],
+                properties: {
+                    status: {type: 'string', const: 'success'},
+                    data: {
+                        type: 'array',
+                        items: {
+                            type: 'object',
+                            properties: {
+                                listingId: { type: 'string', format: 'uuid' },
+                                buyerId: { type: 'string', format: 'uuid' },
+                                title: { type: 'string' },
+                                listinPrice: {type : 'number'},
+                                transactionPrice: {type : 'number'},
+                                listingDate: { type: 'string', format: 'date-time' },
+                                transactionDate:{ type: 'string', format: 'date-time' },
+                                photos: {
+                                    type: 'array',
+                                    nullable: true,
+                                    items: {
+                                        type: 'object',
+                                        properties: {
+                                            photoId: { type: 'integer' },
+                                            path: { type: 'string' },
+                                            position: { type: 'integer' }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            500: errorResponseSchema,
+            401: errorResponseSchema
+        }
+        
     }
 };
 
@@ -277,4 +397,4 @@ const reserveListingSchema = {
 };
 
 export {getOwnListingsSchema, getListingDetailSchema, createListingSchema, updateListingSchema, deleteListingSchema, randomLisitingSchema,
-        searchListingSchema, reserveListingSchema};
+        searchListingSchema, reserveListingSchema, getOwnListingsSoldSchema, getOwnListingsBoughtSchema};

@@ -180,6 +180,90 @@
 }
 ```
 
+### **Obtener mis compras**
+
+* **Ruta:** `GET /listings/mine/bought`
+* **Descripción:** Retorna todos los productos (anuncios) comprados de un usuario. Verifica el usuario mediante el JWT.
+* **Response:**
+
+```json
+{
+  "status": "success",
+  "data": [
+    {
+      "listingId": "1bb90b48-e80b-4205-a6f6-25088bec0fe8",
+      "buyerId": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+      "title": "Chaqueta Vaquera Vintage",
+      "listinPrice": 45,
+      "transactionPrice": 100,
+      "listingDate": "2026-03-14T17:26:53.015Z",
+      "transactionDate": "2026-03-15T11:02:40.922Z",
+      "photos": [
+        { "photoId": 1, "path": "a2d4e1b2-3c4d-4e5f-8a9b-0c1d2e3f4g5h.webp", "position": 1},
+        { "photoId": 2, "path": "f8e7d6c5-b4a3-4210-9182-73645a5b4c3d.webp", "position": 2},
+        { "photoId": 3, "path": "bc9a8b7c-6d5e-4f3a-bc2d-1e0f9a8b7c6d.webp", "position": 3}
+      ]
+    },
+    {
+      "listingId": "5a529f8f-6138-4825-ade0-07b69d7e9f8d",
+      "buyerId": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+      "title": "Bicicleta de Montaña Rockrider",
+      "listinPrice": 150,
+      "transactionPrice": 100,
+      "listingDate": "2026-03-14T17:26:53.015Z",
+      "transactionDate": "2026-03-15T11:02:58.894Z",
+      "photos": [
+        { "photoId": 31, "path": "e22d99bc-1a2b-4c3d-8e5f-6a7b8c9d0e1f.webp", "position": 1 },
+        { "photoId": 32, "path": "f33e00cd-2b3c-4d4e-9f6g-7b8c9d0e1f2a.webp", "position": 2},
+        { "photoId": 33, "path": "a44f11de-3c4d-5e5f-0g7h-8c9d0e1f2a3b.webp", "position": 3}
+      ]
+    }
+  ]
+}
+```
+
+### **Obtener mis Ventas**
+
+* **Ruta:** `GET /listings/mine/sold`
+* **Descripción:** Retorna todos los productos (anuncios) vendidos de un usuario. Verifica el usuario mediante el JWT.
+* **Response:**
+
+```json
+{
+  "status": "success",
+  "data": [
+    {
+      "listingId": "7c3489e9-7d7c-4845-b777-65ac52202969",
+      "sellerId": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+      "title": "Auriculares Sony Cancelación Ruido",
+      "listinPrice": 180,
+      "transactionPrice": 100,
+      "listingDate": "2026-03-14T17:26:53.015Z",
+      "transactionDate": "2026-03-15T10:49:02.390Z",
+      "photos": [
+        {"photoId": 13, "path": "e42f9b8a-1122-4a33-8b44-c55d66e77f88.webp", "position": 1},
+        {"photoId": 14, "path": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d.webp", "position": 2},
+        {"photoId": 15, "path": "f9e8d7c6-b5a4-4321-9087-654321fedcba.webp", "position": 3 }
+      ]
+    },
+    {
+      "listingId": "6aede4d9-ba5e-43ab-97ce-0256826a75c8",
+      "sellerId": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+      "title": "Cortacésped Eléctrico",
+      "listinPrice": 75,
+      "transactionPrice": 100,
+      "listingDate": "2026-03-14T17:26:53.015Z",
+      "transactionDate": "2026-03-15T10:56:11.965Z",
+      "photos": [
+        {"photoId": 58, "path": "c7a3d4e5-1b2c-468d-1d9e-0f2a3b4c5d6e.webp", "position": 1},
+        {"photoId": 59, "path": "d8b4e5f6-2c3d-479e-2e0f-1a3b4c5d6e7f.webp", "position": 2},
+        {"photoId": 60, "path": "e9c5f6a7-3d4e-480f-3f1a-2b4c5d6e7f8a.webp", "position": 3 }
+      ]
+    }
+  ]
+}
+```
+
 ### **Obtener anuncio por ID**
 
 * **Ruta:** `GET /listings/:id`

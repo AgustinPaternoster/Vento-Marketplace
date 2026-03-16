@@ -93,6 +93,91 @@ try{
   }
 }
 
+async function getOwnListingsBought(request, reply) {
+  
+  const { pg } = request.server;
+  const selectBoughtListing = `
+  
+  WITH photo_CTE AS (
+
+    SELECT listing_id , JSON_AGG(JSON_BUILD_OBJECT('photoId', id, 'path' , path, 'position', position) ORDER BY id) AS photos
+    FROM photos
+    GROUP BY listing_id
+ )
+ 
+ SELECT l.id AS "listingId", t.buyer_id AS "buyerId", title, l.price AS "listinPrice", t.price AS "transactionPrice", state, l.created_at AS "listingDate", 
+        t.created_at AS "transactionDate",p.photos AS photos
+    FROM listings AS l
+    INNER JOIN transactions AS t ON t.listing_id = l.id
+    LEFT JOIN photo_CTE p ON l.id = p.listing_id
+    WHERE t.buyer_id = $1;
+  `;
+
+  try{
+    await request.jwtVerify();
+    const { id } = request.user;
+    const { rows: boughtListing } = await pg.query(selectBoughtListing,[id]);
+    return {"status": "success", "data": boughtListing};
+  }catch(error){
+    console.log(error.message);
+    switch (error.code){
+      case "FST_JWT_NO_AUTHORIZATION_IN_COOKIE":
+        case "FST_JWT_AUTHORIZATION_TOKEN_INVALID":
+        reply.code(401).send({
+          "status":"error",
+          "message": "Unauthorized: Invalid or expired token",
+          "code" : 401});
+      break;
+      default:
+        reply.code(500).send({
+            "status":"error", 
+            "message":"Internal server error", 
+            "code":"500"});  
+    }
+  }
+}
+
+async function getOwnListingsSold(request, reply) {
+   const { pg } = request.server;
+   const selectSoldListing = `
+   WITH photo_CTE AS (
+
+    SELECT listing_id , JSON_AGG(JSON_BUILD_OBJECT('photoId', id, 'path' , path, 'position', position) ORDER BY id) AS photos
+    FROM photos
+    GROUP BY listing_id
+    )
+ 
+    SELECT l.id AS "listingId", t.seller_id AS "sellerId", title, l.price AS "listinPrice", t.price AS "transactionPrice", state, l.created_at AS "listingDate", 
+        t.created_at AS "transactionDate", p.photos AS photos
+    FROM listings AS l
+    INNER JOIN transactions AS t ON t.listing_id = l.id
+    LEFT JOIN photo_CTE p ON l.id = p.listing_id
+    WHERE t.seller_id = $1;
+   `;
+
+  try{
+    await request.jwtVerify();
+    const { id } = request.user;
+    const { rows: soldListing } = await pg.query(selectSoldListing,[id]);
+    return {"status": "success", "data": soldListing};
+  }catch(error){
+    switch (error.code){
+      case "FST_JWT_NO_AUTHORIZATION_IN_COOKIE":
+        case "FST_JWT_AUTHORIZATION_TOKEN_INVALID":
+        reply.code(401).send({
+          "status":"error",
+          "message": "Unauthorized: Invalid or expired token",
+          "code" : 401});
+      break;
+      default:
+        reply.code(500).send({
+            "status":"error", 
+            "message":"Internal server error", 
+            "code":"500"});  
+    }
+  }
+}
+
 
 async function createListing(request, reply) {
   const { pg } = request.server;
@@ -280,82 +365,6 @@ async function deleteListing(request, reply) {
   }
 }
 
-// async function addListingPhoto(request, reply) {
-//   const { pg } = request.server;
-//   const { idListing, path, position } = request.body;
-//   const insertPhotho = `
-//   INSERT INTO photos (listing_id, path, position)
-//   VALUES
-//   ($1, $2, $3)
-//   RETURNING id , listing_id AS idListing , path, position;
-//   `;
-//   try{
-//     const { rows } = await pg.query(insertPhotho,[idListing, path, position]);
-//     return({"status": "success", "message": "photo added successfully", "data": rows[0]});
-
-//   }catch(error){
-//     switch (error.code){
-//       case "23505":
-//         if(error.constraint === 'unique_listing_photo_order')
-//         {
-//           reply.status(409).send({
-//             "status": "error", 
-//             "message":"The position specified for this photo is already taken.", 
-//             "code": "DUPLICATE_PHOTO_POSITION"});
-//         }
-//         else
-//         {
-//           reply.status(409).send({
-//             "status": "error", 
-//             "message":"A record with this information already exists.", 
-//             "code": "DUPLICATE_RECORD_ERROR"});
-//         }        
-//       break;
-//       case "23503":
-//         reply.status(404).send({
-//           "status": "error", 
-//           "message":"Cannot add photo: The specified listing does not exist.", 
-//           "code": "RESOURCE_NOT_FOUND"});
-//         break;
-//       default:
-//         reply.status(500).send({
-//           "status": "error", 
-//           "message":"Internal Server Error", 
-//           "code": "500"});
-//     }
-//   }
-// }
-
-// async function deleteListingPhoto(request, reply) {
-//   const { pg } = request.server;
-//   const { id } = request.params;
-//   const deletePhoto = `
-//     DELETE FROM photos
-//     WHERE id = $1
-//     RETURNING *;
-//     `;
-//   try{
-//     const { rows } = await pg.query(deletePhoto,[id]);
-//     if(!rows.length)
-//       throw new AppError(`${id} not fouded in db`, 'NOT_FOUND');
-//     return ({"status": "success", "message": " Photo deleted successesfully", "data": rows[0]});
-//   }catch(error){
-//     switch (error.code){
-//       case "NOT_FOUND":
-//         reply.status(404).send({
-//         "status": "error", 
-//         "message":"Cannot delete photo: The specified id does not exist.", 
-//         "code": "RESOURCE_NOT_FOUND"});
-//         break;
-//       default:
-//         reply.status(500).send({
-//             "status": "error", 
-//             "message":"Internal Server Error", 
-//             "code": "500"});
-//     }     
-//   }
-// }
-
 async function randomListing(request, reply) {
    const { pg } = request.server;
    const countlistings = `
@@ -468,6 +477,6 @@ async function reserveListing(request, reply) {
 }
 
 
-export default {createListing, updateListing, reserveListing,
+export default {createListing, updateListing, reserveListing,getOwnListingsSold, getOwnListingsBought,
                 getOwnListings, randomListing, getListingDetail, searchListing, deleteListing};
  
