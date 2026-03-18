@@ -12,13 +12,13 @@ export type SearchParams = {
 };
 
 export type SearchLoaderData = {
-  listings: Listing[];
+  products: Product[];
   totalItems: number;
   currentPage: number;
   filters: SearchParams;
 };
 
-export type Listing = {
+export type Product = {
   id: string;
   userId: string;
   title: string;
@@ -30,10 +30,10 @@ export type Listing = {
   longitude: number;
   categoryId?: number;
   categoryName?: string;
-  photos: ListingPhoto[] | null;
+  photos: ProductPhoto[] | null;
 };
 
-export type ListingPhoto = {
+export type ProductPhoto = {
   id?: number;
   path: string;
   position: number;

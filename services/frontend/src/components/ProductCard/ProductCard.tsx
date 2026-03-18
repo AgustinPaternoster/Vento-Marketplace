@@ -1,0 +1,99 @@
+import { useState, useRef } from 'react';
+import type { Product } from '../../types/searchTypes';
+import { SliderPrev } from './assets/SliderPrev';
+import { SliderNext } from './assets/SliderNext';
+import { FavoriteIcon } from './assets/FavoriteIcon';
+import { getProductImages } from './utils';
+
+export const ProductCard = ({ product }: { product: Product }) => {
+  const { title, price, description, photos } = product;
+  const images = getProductImages(photos);
+
+  const [activeThumb, setActiveThumb] = useState(0);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  const handleScroll = () => {
+    if (scrollRef.current) {
+      const width = scrollRef.current.offsetWidth;
+      const index = Math.round(scrollRef.current.scrollLeft / width);
+      setActiveThumb(index);
+    }
+  };
+
+  const scrollToIndex = (direction: 'next' | 'prev') => {
+    if (scrollRef.current) {
+      const width = scrollRef.current.offsetWidth;
+      const scrollAmount = direction === 'next' ? width : -width;
+      scrollRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+    }
+  };
+
+  return (
+    <div className="group w-full bg-white rounded-lg overflow-hidden border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300">
+      <div className="relative aspect-square">
+        <div 
+          ref={scrollRef}
+          onScroll={handleScroll}
+          className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide h-full"
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+        >
+          {images.map((img, index) => (
+            <div key={index} className="min-w-full h-full snap-center">
+              <img src={img} alt={title} className="w-full h-full object-cover" />
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden sm:block opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+          {activeThumb > 0 && (
+            <button 
+              onClick={(e) => { e.stopPropagation(); scrollToIndex('prev'); }}
+              className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 bg-white/90 backdrop-blur-sm rounded-full shadow-md hover:bg-white text-gray-800 z-20"
+            >
+              <SliderPrev className="w-2 h-2" />
+            </button>
+          )}
+
+          {activeThumb < images.length - 1 && (
+            <button 
+              onClick={(e) => { e.stopPropagation(); scrollToIndex('next'); }}
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 bg-white/90 backdrop-blur-sm rounded-full shadow-md hover:bg-white text-gray-800 z-20"
+            >
+              <SliderNext className="w-2 h-2" />
+            </button>
+          )}
+        </div>
+
+        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1 px-1.5 py-1 bg-black/10 backdrop-blur-sm rounded-full z-10">
+          {images.map((_, i) => (
+            <div 
+              key={i} 
+              className={`h-1 w-1 rounded-full transition-all ${
+                activeThumb === i ? "bg-white w-2.5" : "bg-white/40"
+              }`}
+            />
+          ))}
+        </div>
+
+        <button 
+          onClick={(e) => { e.stopPropagation(); }}
+          className="absolute top-1.5 right-1.5 p-1.5 bg-white/70 backdrop-blur-md rounded-full shadow-sm hover:scale-110 transition-transform z-10"
+        >
+          <FavoriteIcon className="w-4 h-4" />
+        </button>
+      </div>
+
+      <div className="p-2">
+        <div className="text-base font-bold text-gray-900 leading-tight">{price} €</div>
+        <h2 className="text-[14px] font-semibold text-gray-900 truncate mt-1">{title}</h2>
+        <h3 className="text-[13px] font-normal text-gray-700 line-clamp-2 mt-0.5">{description}</h3>
+        <div className="flex items-center justify-between mt-3">
+          <div className="flex items-center space-x-1">
+            <span className="text-[11px] font-bold text-gray-600">★ 4.8</span>
+          </div>
+          <span className="text-[10px] text-gray-400">Barcelona</span>
+        </div>
+      </div>
+    </div>
+  );
+};

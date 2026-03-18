@@ -1,10 +1,10 @@
 import { useLoaderData, useNavigate } from 'react-router';
-import { ListingCard } from '../components/ListingCard';
+import { ProductCard } from '../components/ProductCard';
 import { CategorySelector } from '../components/CategorySelector';
 import type { SearchLoaderData, SearchParams } from '../types/searchTypes';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import httpClient from '../utils/httpClient';
-import type { Listing } from '../types/searchTypes';
+import type { Product } from '../types/searchTypes';
 import { useAuth } from '../contexts/AuthContext';
 
 const MADRID_CENTER = {
@@ -19,11 +19,11 @@ export const Search = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  const [allListings, setAllListings] = useState<Listing[]>(initialData.listings);
+  const [allProducts, setAllProducts] = useState<Product[]>(initialData.products);
   const [currentPage, setCurrentPage] = useState(initialData.currentPage);
   const [totalItems, setTotalItems] = useState(initialData.totalItems);
   const [isLoading, setIsLoading] = useState(false);
-  const [hasMore, setHasMore] = useState(initialData.listings.length < initialData.totalItems);
+  const [hasMore, setHasMore] = useState(initialData.products.length < initialData.totalItems);
   const observerTarget = useRef<HTMLDivElement>(null);
   const currentPageRef = useRef(initialData.currentPage);
   const isFetchingRef = useRef(false);
@@ -63,10 +63,10 @@ export const Search = () => {
   };
 
   useEffect(() => {
-    setAllListings(initialData.listings);
+    setAllProducts(initialData.products);
     setCurrentPage(initialData.currentPage);
     setTotalItems(initialData.totalItems);
-    setHasMore(initialData.listings.length < initialData.totalItems);
+    setHasMore(initialData.products.length < initialData.totalItems);
     currentPageRef.current = initialData.currentPage;
     isFetchingRef.current = false;
     setLocalFilters({
@@ -146,7 +146,7 @@ export const Search = () => {
     return params;
   }, []);
 
-  const loadMoreListings = useCallback(async () => {
+  const loadMoreProducts = useCallback(async () => {
     if (isFetchingRef.current || !hasMore) return;
 
     isFetchingRef.current = true;
@@ -158,19 +158,19 @@ export const Search = () => {
 
       const response = await httpClient.get(`/catalog/listings/search?${queryString.toString()}`);
       
-      const newListings: Listing[] = response.data.data?.listings ?? [];
+      const newProducts: Product[] = response.data.data?.listings ?? [];
       const newTotalItems = parseInt(response.data.data?.total_items?.[0]?.count ?? '0', 10);
 
-      setAllListings((prev) => {
-        const mergedListings = [...prev, ...newListings];
-        setHasMore(mergedListings.length < newTotalItems);
-        return mergedListings;
+      setAllProducts((prev) => {
+        const mergedProducts = [...prev, ...newProducts];
+        setHasMore(mergedProducts.length < newTotalItems);
+        return mergedProducts;
       });
       setCurrentPage(nextPage);
       currentPageRef.current = nextPage;
       setTotalItems(newTotalItems);
     } catch (error) {
-      console.error('Failed to load more listings:', error);
+      console.error('Failed to load more products:', error);
     } finally {
       isFetchingRef.current = false;
       setIsLoading(false);
@@ -181,7 +181,7 @@ export const Search = () => {
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && hasMore && !isLoading) {
-          loadMoreListings();
+          loadMoreProducts();
         }
       },
       { threshold: 0.1 }
@@ -198,7 +198,7 @@ export const Search = () => {
         observer.unobserve(target);
       }
     };
-  }, [hasMore, isLoading, loadMoreListings]);
+  }, [hasMore, isLoading, loadMoreProducts]);
 
   const applyFilters = (filters: typeof localFilters) => {
     const normalizedFilters = normalizeFilters(filters);
@@ -206,7 +206,7 @@ export const Search = () => {
 
     const params = buildQueryFromFilters(normalizedFilters, 0);
 
-    setAllListings([]);
+    setAllProducts([]);
     setCurrentPage(0);
     currentPageRef.current = 0;
     isFetchingRef.current = false;
@@ -392,7 +392,7 @@ export const Search = () => {
 
           {/* Results Grid */}
           <main className="lg:col-span-3">
-            {allListings.length === 0 ? (
+            {allProducts.length === 0 ? (
               <div className="bg-white rounded-xl shadow-sm p-12 text-center">
                 <div className="mb-4 flex h-20 w-20 mx-auto items-center justify-center rounded-full bg-gray-100">
                   <span className="text-4xl">🔍</span>
@@ -413,8 +413,8 @@ export const Search = () => {
             ) : (
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {allListings.map((listing) => (
-                    <ListingCard key={listing.id} listing={listing} />
+                  {allProducts.map((product) => (
+                    <ProductCard key={product.id} product={product} />
                   ))}
                 </div>
 

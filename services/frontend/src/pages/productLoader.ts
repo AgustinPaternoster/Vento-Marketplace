@@ -1,30 +1,30 @@
 import { redirect } from "react-router";
 import httpClient from "../utils/httpClient";
-import { formatProductPageData, type RawListing, type RawUser } from "./productUtils";
+import { formatProductPageData, type RawProduct, type RawUser } from "./productUtils";
 
 export const productLoader = async () => {
   try {
-    const listingResponse = await httpClient.get("/catalog/listings/random");
-    const listing: RawListing = listingResponse.data.data;
+    const productResponse = await httpClient.get("/catalog/listings/random");
+    const product: RawProduct = productResponse.data.data;
 
-    if (!listing || !listing.id) {
+    if (!product || !product.id) {
       return redirect("/404");
     }
 
-    if (!listing.photos || listing.photos.length === 0) {
-      console.warn(`Listing ${listing.id} has no photos, redirecting.`);
+    if (!product.photos || product.photos.length === 0) {
+      console.warn(`Product ${product.id} has no photos, redirecting.`);
       return redirect("/404");
     }
 
-    const userResponse = await httpClient.get(`/auth/users/${listing.userId}`);
+    const userResponse = await httpClient.get(`/auth/users/${product.userId}`);
     const user: RawUser = userResponse.data.data;
 
     if (!user) {
-      console.warn(`User ${listing.userId} not found for listing ${listing.id}, redirecting.`);
+      console.warn(`User ${product.userId} not found for product ${product.id}, redirecting.`);
       return redirect("/404");
     }
 
-    return formatProductPageData(listing, user);
+    return formatProductPageData(product, user);
 
   } catch (error) {
     console.error("Failed to load product page data:", error);
