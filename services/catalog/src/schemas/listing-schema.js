@@ -55,7 +55,8 @@ const objetListingSchema = {
         latitude: { type: 'number' },
         longitude: { type: 'number' },
         categoryId: { type: 'integer' },
-        categoryName: { type: 'string' }, 
+        categoryName: { type: 'string' },
+        wishlist: {type: 'string'},
         photos: {
             type: 'array',
             nullable: true,

@@ -1,10 +1,19 @@
 
 
-export function buildSearchQuery(query)
+export async function buildSearchQuery(request, query)
 {
     const sqlBlocks = {};
     const sqlData = [];
-    const state = {counter: 1};
+    const state = {counter: 2};
+    let userId = null;
+    try{
+        await request.jwtVerify();
+        userId = request.user.id;
+    }catch(error)
+    {
+        userId = null;
+    }
+    sqlData.push(userId);
     
     sqlBlocks.sqlbase = buildSqlBaseClause(query,state,sqlData);
     sqlBlocks.photos = 
@@ -15,14 +24,15 @@ export function buildSearchQuery(query)
     sqlBlocks.select =
         `SELECT l.id, l.user_id AS "userId", l.title, l.description, l.price as price, l.state,
         l.created_at AS "createdAt", ST_X(l.location) AS longitude, ST_Y(l.location) as latitude,
-        f.name AS "categoryName" ,f.id  AS "categoryId",  p.photos
+        f.name AS "categoryName" ,f.id  AS "categoryId",  p.photos , w.id NOTNULL AS wishlist
         FROM hierachy f`;
     sqlBlocks.count = 
         `SELECT COUNT(DISTINCT  l.id)
         FROM hierachy f \n`;
     sqlBlocks.joins = 
         `JOIN listing_categories AS lc ON lc.categorie_id = f.id
-        JOIN listings AS l ON l.id = lc.listing_id`;
+        JOIN listings AS l ON l.id = lc.listing_id
+        LEFT JOIN wishlists AS w ON l.id = w.listing_id AND w.user_id = $1`;
     sqlBlocks.photosJoins = `LEFT JOIN CTE_photos AS p ON p.listing_id = l.id`;
     sqlBlocks.where = buildWhereClause(query,state,sqlData);
     sqlBlocks.orderBy = buildOrderByClause(query);

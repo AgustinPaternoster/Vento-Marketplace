@@ -474,7 +474,7 @@
 ### **Buscar anuncios**
 
 * **Ruta:** `GET /listings/search`
-* **Descripción:** Buscar anuncios en la base de datos. Las variables se pasan por query string. 
+* **Descripción:** Buscar anuncios en la base de datos. Las variables se pasan por query string. Si se pasa JWT revisa la lista de favortios del usuario y el campo whislist = 'true' aquello anuncion que esten en su lista.
 * **Variables (Filtros):**
 * `categoryId`: ID de categoría.
 * `minPrice`: Precio mínimo.
@@ -508,6 +508,7 @@
         "longitude": 41.10865808229092,
         "categoryId": 139,
         "categoryName": "Ropa",
+        "wishlist": "false",
         "photos": [
           { "photoId": 19, "path": "c0ffee11-bb22-3344-5566-778899aabbcc.webp", "position": 1 },
           { "photoId": 20, "path": "f0f0f0f0-e1e1-d2d2-c3c3-b4b4a5a59696.webp", "position": 2 },
@@ -526,6 +527,7 @@
         "longitude": 41.401588306438065,
         "categoryId": 139,
         "categoryName": "Ropa",
+        "wishlist": "false",
         "photos": [
           { "photoId": 1, "path": "a2d4e1b2-3c4d-4e5f-8a9b-0c1d2e3f4g5h.webp", "position": 1 },
           { "photoId": 2, "path": "f8e7d6c5-b4a3-4210-9182-73645a5b4c3d.webp", "position": 2 },
@@ -544,6 +546,7 @@
         "longitude": 41.30781978276308,
         "categoryId": 138,
         "categoryName": "Calzado",
+        "wishlist": "false",
         "photos": [
           { "photoId": 10, "path": "12345678-abcd-4321-bcde-0987654321fe.webp", "position": 1 },
           { "photoId": 11, "path": "deadbeef-face-4caf-babe-0123456789ab.webp", "position": 2 },
@@ -562,6 +565,7 @@
         "longitude": 41.43518010325037,
         "categoryId": 140,
         "categoryName": "Calzado",
+        "wishlist": "true",
         "photos": [
           { "photoId": 28, "path": "7d8c9b0a-1e2f-3a4b-5c6d-7e8f9a0b1c2d.webp", "position": 1 },
           { "photoId": 29, "path": "2b3c4d5e-6f7a-8b9c-0d1e-2f3a4b5c6d7e.webp", "position": 2 },
@@ -571,39 +575,6 @@
     ],
     "total_items": [
       { "count": "4" }
-    ]
-  }
-}
-```
-
-* **Request de ejemplo Keywords:** `GET https://localhost:8443/api/catalog/listings/search?keywords=chaqueta+azul&orderBy=newest`
-* **Response:**
-```json
-{
-  "status": "success",
-  "data": {
-    "listings": [
-      {
-        "id": "1bb90b48-e80b-4205-a6f6-25088bec0fe8",
-        "userId": "5e89669e-5e04-4860-8451-b3b0d2d2a45d",
-        "title": "Chaqueta Vaquera Vintage",
-        "description": "Chaqueta azul clásica, talla M. Muy buen estado.",
-        "state": "pending",
-        "price": 45,
-        "createdAt": "2026-03-17T15:07:49.715Z",
-        "latitude": 2.1766729433545158,
-        "longitude": 41.401588306438065,
-        "categoryId": 139,
-        "categoryName": "Ropa",
-        "photos": [
-          { "photoId": 1, "path": "a2d4e1b2-3c4d-4e5f-8a9b-0c1d2e3f4g5h.webp", "position": 1 },
-          { "photoId": 2, "path": "f8e7d6c5-b4a3-4210-9182-73645a5b4c3d.webp", "position": 2 },
-          { "photoId": 3, "path": "bc9a8b7c-6d5e-4f3a-bc2d-1e0f9a8b7c6d.webp", "position": 3 }
-        ]
-      }
-    ],
-    "total_items": [
-      { "count": "1" }
     ]
   }
 }
