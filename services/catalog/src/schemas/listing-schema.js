@@ -46,6 +46,7 @@ const objetListingSchema = {
     type: 'object',
     properties: {
         id: { type: 'string', format: 'uuid' },
+        userId: {type: 'string', format: 'uuid' },
         title: { type: 'string' },
         description: { type: 'string' },
         state: { type: 'string' },

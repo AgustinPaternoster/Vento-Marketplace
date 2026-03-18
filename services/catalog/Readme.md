@@ -276,11 +276,12 @@
   "status": "success",
   "data": {
     "id": "3e00862b-19a3-437a-9ad2-b482b79f9b43",
+    "userId": "2d931510-3970-47ff-8c3b-2c1f62e666a2",
     "title": "Set de 4 Sillas Nórdicas",
     "description": "Madera de haya y polipropileno blanco. Muy cómodas.",
     "state": "pending",
     "price": 120,
-    "createdAt": "2026-03-11T16:09:29.512Z",
+    "createdAt": "2026-03-17T15:07:49.715Z",
     "latitude": -3.703892818630257,
     "longitude": 40.41041086770117,
     "categoryId": 237,
@@ -497,11 +498,12 @@
     "listings": [
       {
         "id": "8693190f-2aaf-41a4-a6ff-1b05aa92ab7a",
+        "userId": "7b11d33c-1d0c-4c6e-8e8e-c90a2334f55a",
         "title": "Vestido de Verano Floral",
         "description": "Vestido ligero, talla S. Ideal para vacaciones.",
         "state": "pending",
         "price": 25,
-        "createdAt": "2026-03-11T16:09:29.512Z",
+        "createdAt": "2026-03-17T15:07:49.715Z",
         "latitude": 1.1873925445942384,
         "longitude": 41.10865808229092,
         "categoryId": 139,
@@ -514,11 +516,12 @@
       },
       {
         "id": "1bb90b48-e80b-4205-a6f6-25088bec0fe8",
+        "userId": "5e89669e-5e04-4860-8451-b3b0d2d2a45d",
         "title": "Chaqueta Vaquera Vintage",
         "description": "Chaqueta azul clásica, talla M. Muy buen estado.",
         "state": "pending",
         "price": 45,
-        "createdAt": "2026-03-11T16:09:29.512Z",
+        "createdAt": "2026-03-17T15:07:49.715Z",
         "latitude": 2.1766729433545158,
         "longitude": 41.401588306438065,
         "categoryId": 139,
@@ -530,113 +533,13 @@
         ]
       },
       {
-        "id": "75200a86-c09e-45b0-89e5-c6282160fab6",
-        "title": "Testing new article 3",
-        "description": "this is a test for new article creation",
-        "state": "pending",
-        "price": 73,
-        "createdAt": "2026-03-11T18:05:58.938Z",
-        "latitude": -3.68834,
-        "longitude": 41.43355,
-        "categoryId": 140,
-        "categoryName": "Calzado",
-        "photos": [
-          { "photoId": 4435, "path": "47e1f2b3-a5c6-4b7d-8e9f-0a1b2c3d4e5f.webp", "position": 1 },
-          { "photoId": 4436, "path": "bc8a7d6e-5f4b-4a3d-9c2b-1a0e9d8c7b6a.webp", "position": 2 },
-          { "photoId": 4437, "path": "f5e4d3c2-b1a0-4987-8675-43210fedcba9.webp", "position": 3 }
-        ]
-      },
-      {
-        "id": "405fdd01-4494-4942-884c-ed4ca1e3cb16",
-        "title": "Testing new article 2",
-        "description": "this is a test for new article creation",
-        "state": "pending",
-        "price": 73,
-        "createdAt": "2026-03-11T17:28:13.205Z",
-        "latitude": -3.68834,
-        "longitude": 41.43355,
-        "categoryId": 140,
-        "categoryName": "Calzado",
-        "photos": [
-          { "photoId": 2053, "path": "47e1f2b3-a5c6-4b7d-8e9f-0a1b2c3d4e5f.webp", "position": 1 },
-          { "photoId": 2054, "path": "bc8a7d6e-5f4b-4a3d-9c2b-1a0e9d8c7b6a.webp", "position": 2 },
-          { "photoId": 2055, "path": "f5e4d3c2-b1a0-4987-8675-43210fedcba9.webp", "position": 3 }
-        ]
-      },
-      {
-        "id": "d2bf714a-424c-4161-a8e4-2c9d4572d65f",
-        "title": "Updating new article 3",
-        "description": "this is a test for new article creation",
-        "state": "pending",
-        "price": 73,
-        "createdAt": "2026-03-11T17:37:13.683Z",
-        "latitude": -3.68834,
-        "longitude": 41.43355,
-        "categoryId": 140,
-        "categoryName": "Calzado",
-        "photos": [
-          { "photoId": 4498, "path": "47e1f2b3-a5c6-4b7d-8e9f-0a1b2c3d4e5f.webp", "position": 1 },
-          { "photoId": 4499, "path": "bc8a7d6e-5f4b-4a3d-9c2b-1a0e9d8c7b6a.webp", "position": 2 },
-          { "photoId": 4500, "path": "f5e4d3c2-b1a0-4987-8675-43210fedcba9.webp", "position": 3 }
-        ]
-      },
-      {
-        "id": "ca0fa678-e4ab-430f-9070-bae0ae038c35",
-        "title": "Updating new article",
-        "description": "this is a test for new article creation",
-        "state": "pending",
-        "price": 73,
-        "createdAt": "2026-03-11T16:40:12.240Z",
-        "latitude": -3.68834,
-        "longitude": 41.43355,
-        "categoryId": 140,
-        "categoryName": "Calzado",
-        "photos": [
-          { "photoId": 1690, "path": "47e1f2b3-a5c6-4b7d-8e9f-0a1b2c3d4e5f.webp", "position": 1 },
-          { "photoId": 1691, "path": "bc8a7d6e-5f4b-4a3d-9c2b-1a0e9d8c7b6a.webp", "position": 2 },
-          { "photoId": 1692, "path": "f5e4d3c2-b1a0-4987-8675-43210fedcba9.webp", "position": 3 }
-        ]
-      },
-      {
-        "id": "06dc2f7c-5740-438c-9dc6-0fff2adb6751",
-        "title": "Testing new article",
-        "description": "this is a test for new article creation",
-        "state": "pending",
-        "price": 73,
-        "createdAt": "2026-03-12T07:49:49.505Z",
-        "latitude": -3.68834,
-        "longitude": 41.43355,
-        "categoryId": 140,
-        "categoryName": "Calzado",
-        "photos": [
-          { "photoId": 4624, "path": "47e1f2b3-a5c6-4b7d-8e9f-0a1b2c3d4e5f.webp", "position": 1 },
-          { "photoId": 4625, "path": "bc8a7d6e-5f4b-4a3d-9c2b-1a0e9d8c7b6a.webp", "position": 2 },
-          { "photoId": 4626, "path": "f5e4d3c2-b1a0-4987-8675-43210fedcba9.webp", "position": 3 }
-        ]
-      },
-      {
-        "id": "bbbfe63d-db55-49ce-aa26-2d995e6c6425",
-        "title": "Testing new article 3",
-        "description": "this is a test for new article creation",
-        "state": "pending",
-        "price": 73,
-        "createdAt": "2026-03-12T07:48:42.316Z",
-        "latitude": -3.68834,
-        "longitude": 41.43355,
-        "categoryId": 140,
-        "categoryName": "Calzado",
-        "photos": [
-          { "photoId": 4621, "path": "47e1f2b3-a5c6-4b7d-8e9f-0a1b2c3d4e5f.webp", "position": 1 },
-          { "photoId": 4622, "path": "bc8a7d6e-5f4b-4a3d-9c2b-1a0e9d8c7b6a.webp", "position": 2 },
-          { "photoId": 4623, "path": "f5e4d3c2-b1a0-4987-8675-43210fedcba9.webp", "position": 3 }
-        ]
-      },
-      {
         "id": "aa870fef-c8fa-4bf3-8d10-5c76bb6405ce",
+        "userId": "2d931510-3970-47ff-8c3b-2c1f62e666a2",
         "title": "Botas de Cuero Talla 42",
-        "description": "Botas de cuero marrón hechas a mano. Muy resistentes.",        "state": "pending",
+        "description": "Botas de cuero marrón hechas a mano. Muy resistentes.",
+        "state": "pending",
         "price": 85,
-        "createdAt": "2026-03-11T16:09:29.512Z",
+        "createdAt": "2026-03-17T15:07:49.715Z",
         "latitude": 2.0066872057074163,
         "longitude": 41.30781978276308,
         "categoryId": 138,
@@ -646,79 +549,15 @@
           { "photoId": 11, "path": "deadbeef-face-4caf-babe-0123456789ab.webp", "position": 2 },
           { "photoId": 12, "path": "c0ffee11-2233-4455-6677-8899aabbccdd.webp", "position": 3 }
         ]
-      }
-    ],
-    "total_items": [{ "count": "11" }]
-  }
-}
-```
-
-* **Request de ejemplo Geo:** `GET https://localhost:8443/api/catalog/listings/search?orderBy=closest&lng=41.40585011883422&lat=2.176816980184876&radius=5`
-* **Response:**
-
-```json
-{
-  "status": "success",
-  "data": {
-    "listings": [
-      {
-        "id": "1bb90b48-e80b-4205-a6f6-25088bec0fe8",
-        "title": "Chaqueta Vaquera Vintage",
-        "description": "Chaqueta azul clásica, talla M. Muy buen estado.",
-        "state": "pending",
-        "price": 45,
-        "createdAt": "2026-03-11T16:09:29.512Z",
-        "latitude": 2.1766729433545158,
-        "longitude": 41.401588306438065,
-        "categoryId": 139,
-        "categoryName": "Ropa",
-        "photos": [
-          { "photoId": 1, "path": "a2d4e1b2-3c4d-4e5f-8a9b-0c1d2e3f4g5h.webp", "position": 1 },
-          { "photoId": 2, "path": "f8e7d6c5-b4a3-4210-9182-73645a5b4c3d.webp", "position": 2 },
-          { "photoId": 3, "path": "bc9a8b7c-6d5e-4f3a-bc2d-1e0f9a8b7c6d.webp", "position": 3 }
-        ]
-      },
-      {
-        "id": "aaf36a1b-8711-460d-8949-8b4750c7e4a2",
-        "title": "iPad Air 4ª Gen",
-        "description": "Color verde, 64GB. Incluye cargador original.",
-        "state": "pending",
-        "price": 350,
-        "createdAt": "2026-03-11T16:09:29.512Z",
-        "latitude": 2.187738392619786,
-        "longitude": 41.43626531931571,
-        "categoryId": 198,
-        "categoryName": "Tablets",
-        "photos": [
-          { "photoId": 16, "path": "3d4e5f6a-7b8c-49d0-ae1f-2a3b4c5d6e7f.webp", "position": 1 },
-          { "photoId": 17, "path": "bc0d1e2f-3a4b-5c6d-7e8f-9a0b1c2d3e4f.webp", "position": 2 },
-          { "photoId": 18, "path": "deadbeef-1234-5678-9abc-def012345678.webp", "position": 3 }
-        ]
-      },
-      {
-        "id": "fc82d7cb-c5a7-4959-b34d-76b672816d3c",
-        "title": "Cámara Digital 24MP",
-        "description": "Cámara compacta con zoom óptico 3x.",
-        "state": "pending",
-        "price": 120,
-        "createdAt": "2026-03-11T16:09:29.512Z",
-        "latitude": 2.149568094810268,
-        "longitude": 41.386837644805055,
-        "categoryId": 183,
-        "categoryName": "Cámaras",
-        "photos": [
-          { "photoId": 25, "path": "b9c8d7e6-f5a4-3210-b1c2-d3e4f5a6b7c8.webp", "position": 1 },
-          { "photoId": 26, "path": "0a1b2c3d-4e5f-6789-abcd-ef0123456789.webp", "position": 2 },
-          { "photoId": 27, "path": "5f4e3d2c-1b0a-9876-5432-10fedcba9876.webp", "position": 3 }
-        ]
       },
       {
         "id": "d59d62eb-c3fe-4f62-88e7-ed3a38d87f2c",
+        "userId": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
         "title": "Zapatillas Nike Air Max",
         "description": "Edición limitada, talla 44. Puestas dos veces.",
         "state": "pending",
         "price": 95,
-        "createdAt": "2026-03-11T16:09:29.512Z",
+        "createdAt": "2026-03-17T15:07:49.715Z",
         "latitude": 2.1599023925879486,
         "longitude": 41.43518010325037,
         "categoryId": 140,
@@ -730,7 +569,9 @@
         ]
       }
     ],
-    "total_items": [{ "count": "4" }]
+    "total_items": [
+      { "count": "4" }
+    ]
   }
 }
 ```
@@ -744,11 +585,12 @@
     "listings": [
       {
         "id": "1bb90b48-e80b-4205-a6f6-25088bec0fe8",
+        "userId": "5e89669e-5e04-4860-8451-b3b0d2d2a45d",
         "title": "Chaqueta Vaquera Vintage",
         "description": "Chaqueta azul clásica, talla M. Muy buen estado.",
         "state": "pending",
         "price": 45,
-        "createdAt": "2026-03-11T16:09:29.512Z",
+        "createdAt": "2026-03-17T15:07:49.715Z",
         "latitude": 2.1766729433545158,
         "longitude": 41.401588306438065,
         "categoryId": 139,
@@ -797,6 +639,111 @@
   "data": {
     "listing": "5a529f8f-6138-4825-ade0-07b69d7e9f8d",
     "user": "5e89669e-5e04-4860-8451-b3b0d2d2a45d"
+  }
+}
+```
+
+
+
+## 4. WISHLIST
+
+### **obtener mis wishlist**
+* **Ruta:** `GET /wishlist`
+* **Descripción:** Retorna todos los productos que esta agragados a mi lista favoritos. Chequea el usuario a traves de JWT
+* **Request:**
+* **URL:** `https://localhost:8443/api/catalog/wishlist/`
+
+
+* **Response:**
+
+```json
+{
+  "status": "success",
+  "data": [
+    {
+      "id": "d59d62eb-c3fe-4f62-88e7-ed3a38d87f2c",
+      "title": "Zapatillas Nike Air Max",
+      "description": "Edición limitada, talla 44. Puestas dos veces.",
+      "state": "pending",
+      "price": 95,
+      "createdAt": "2026-03-17T15:07:49.715Z",
+      "latitude": 2.1599023925879486,
+      "longitude": 41.43518010325037,
+      "categoryId": 140,
+      "categoryName": "Calzado",
+      "photos": [
+        {"photoId": 28, "path": "7d8c9b0a-1e2f-3a4b-5c6d-7e8f9a0b1c2d.webp","position": 1},
+        {"photoId": 29, "path": "2b3c4d5e-6f7a-8b9c-0d1e-2f3a4b5c6d7e.webp","position": 2},
+        {"photoId": 30, "path": "a1f2e3d4-c5b6-7890-1a2b-3c4d5e6f7a8b.webp","position": 3 }
+      ]
+    },
+    {
+      "id": "6aede4d9-ba5e-43ab-97ce-0256826a75c8",
+      "title": "Cortacésped Eléctrico",
+      "description": "Potencia 1200W, ideal para jardines pequeños.",
+      "state": "pending",
+      "price": 75,
+      "createdAt": "2026-03-17T15:07:49.715Z",
+      "latitude": -3.159263442773359,
+      "longitude": 40.64032984815505,
+      "categoryId": 273,
+      "categoryName": "Maquinaria de jardín",
+      "photos": [
+        {"photoId": 58, "path": "c7a3d4e5-1b2c-468d-1d9e-0f2a3b4c5d6e.webp","position": 1},
+        {"photoId": 59, "path": "d8b4e5f6-2c3d-479e-2e0f-1a3b4c5d6e7f.webp","position": 2},
+        {"photoId": 60, "path": "e9c5f6a7-3d4e-480f-3f1a-2b4c5d6e7f8a.webp","position": 3}
+      ]
+    }
+  ]
+}
+```
+
+
+### **agregar anuncio al la lista de favoritos**
+* **Ruta:** `POST /wishlist`
+* **Descripción:** Agrega un anuncio a la lista de favoritos
+* **Request:**
+* **URL:** `https://localhost:8443/api/catalog/wishlist`
+* **Headers:** `Content-Type: application/json`, `Cookie: token=...`
+* **Body:**
+
+```json
+{
+  "listingId": "d59d62eb-c3fe-4f62-88e7-ed3a38d87f2c"
+}
+```
+
+* **Response:**
+
+```json
+{
+  "status": "success",
+  "message": "listing added to wishlist",
+  "data": {
+    "listingId": "d59d62eb-c3fe-4f62-88e7-ed3a38d87f2c",
+    "userId": "5e89669e-5e04-4860-8451-b3b0d2d2a45d",
+    "createdAt": "2026-03-18T07:42:05.299Z"
+  }
+}
+```
+
+### **elimina un anuncio de la lista de favoritos**
+* **Ruta:** `DELETE /wishlist/:id`
+* **Descripción:** Elimina una anuncio de la lista de favoritos. Cheque el usuario a traves de JWT
+* **Request:**
+* **URL:** `https://localhost:8443/api/catalog/wishlist/d59d62eb-c3fe-4f62-88e7-ed3a38d87f2c`
+
+
+* **Response:**
+
+```json
+{
+  "status": "success",
+  "message": "Listing removed from wishlist",
+  "data": {
+    "listingId": "d59d62eb-c3fe-4f62-88e7-ed3a38d87f2c",
+    "userId": "5e89669e-5e04-4860-8451-b3b0d2d2a45d",
+    "createdAt": "2026-03-18T07:42:05.299Z"
   }
 }
 ```

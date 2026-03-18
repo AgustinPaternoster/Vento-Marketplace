@@ -27,7 +27,7 @@ async function getAllCategories(request, reply)
         const { rows } = await pg.query(sqlStatement);
         return ({"status": "success", "data": rows});
     }catch(error){
-        reply.status(500).send({"status": "error", "message": "Internal Server Error", "code": "500"});
+        reply.status(500).send({"status": "error", "message": "Internal Server Error", "code": 500});
     }   
 }
 
@@ -57,7 +57,7 @@ async function getCategoryTree(response, reply) {
     }
     catch(error){
         console(error.message);
-        reply.status(500).send({"status": "error", "message":"Internal Server Error", "code": "500"});
+        reply.status(500).send({"status": "error", "message":"Internal Server Error", "code": 500});
     }
 }
 

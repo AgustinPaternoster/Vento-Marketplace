@@ -65,7 +65,7 @@ async function createTransaction(request, reply) {
             reply.status(500).send({
             "status": "error", 
             "message":"Internal Server Error", 
-            "code": "500"});
+            "code":500});
         }
 
     }
