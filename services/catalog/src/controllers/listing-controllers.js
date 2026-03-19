@@ -5,6 +5,15 @@ import { buildSearchQuery } from "../utils/listing-query-builder.js";
 async function getListingDetail(request, reply) {
   const { pg } = request.server;
   const { id: idListing} = request.params;
+  let userId = null;
+  try{
+    await request.jwtVerify();
+    userId = request.user.id;
+  }catch(error)
+  {
+    userId = null;
+  }
+
   const selectListing =`
     WITH photo_CTE AS (
 
@@ -15,15 +24,17 @@ async function getListingDetail(request, reply) {
 
     SELECT l.id , l.user_id AS "userId",  l.title, l.description, l.price, l.state, l.created_at AS "createdAt", 
       ST_X(l.location) AS longitude, ST_Y(l.location) AS latitude,
-      lc.categorie_id AS "categoryId" , c.name AS "categoryName" , p.photos AS photos
+      lc.categorie_id AS "categoryId" , c.name AS "categoryName" , p.photos AS photos,
+       w.id NOTNULL AS wishlist
     FROM listings AS l
     INNER JOIN listing_categories AS lc ON l.id = lc.listing_id
     INNER JOIN categories AS c ON lc.categorie_id = c.id
+    LEFT JOIN wishlists AS w ON l.id = w.listing_id AND w.user_id = $2
     LEFT JOIN photo_CTE p ON l.id = p.listing_id
     WHERE l.id = $1 AND l.state != 'cancelled'
   `;
   try{
-    const { rows: listing} = await pg.query(selectListing,[idListing]);
+    const { rows: listing} = await pg.query(selectListing,[idListing, userId]);
     console.log(listing);
     if(listing.length === 0)
         throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND');
@@ -60,12 +71,14 @@ async function getOwnListings(request, reply) {
     GROUP BY listing_id
  )
  
- SELECT l.id , title, description, price, state, created_at AS "createdAt", 
+ SELECT l.id , title, description, price, state, l.created_at AS "createdAt", 
       ST_X(location) AS longitude, ST_Y(location) AS  latitude, 
-      lc.categorie_id AS "categoryId" , c.name AS "categoryName" , p.photos AS photos
+      lc.categorie_id AS "categoryId" , c.name AS "categoryName" , p.photos AS photos,
+      w.id NOTNULL AS wishlist
     FROM listings AS l
     INNER JOIN listing_categories AS lc ON l.id = lc.listing_id
     INNER JOIN categories AS c ON lc.categorie_id = c.id
+    LEFT JOIN wishlists AS w ON l.id = w.listing_id AND w.user_id = $1
     LEFT JOIN photo_CTE p ON l.id = p.listing_id
     WHERE l.user_id = $1 AND l.state != 'cancelled';
   `;
@@ -76,6 +89,7 @@ try{
     return {"status": "success", "data": ownListings};
   }catch(error)
   {
+    console.log(error.message);
     switch (error.code){
       case "FST_JWT_NO_AUTHORIZATION_IN_COOKIE":
       case "FST_JWT_AUTHORIZATION_TOKEN_INVALID":

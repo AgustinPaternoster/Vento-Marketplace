@@ -143,37 +143,39 @@
   "status": "success",
   "data": [
     {
-      "id": "7c3489e9-7d7c-4845-b777-65ac52202969",
-      "title": "Auriculares Sony Cancelación Ruido",
-      "description": "Modelo WH-1000XM4. Calidad de sonido excelente.",
-      "price": "180.00",
+      "id": "9659c3be-e1f9-4b63-bc62-888a970add19",
+      "title": "Mancuernas Ajustables 20kg",
+      "description": "Par de mancuernas con discos intercambiables.",
       "state": "pending",
-      "createdAt": "2026-03-11T16:09:29.512Z",
-      "latitude": 2.0135336789640146,
-      "longitude": 41.574132465197714,
-      "categoryId": 177,
-      "categoryName": "Auriculares",
+      "price": 45,
+      "createdAt": "2026-03-17T15:07:49.715Z",
+      "latitude": -3.7548599702073053,
+      "longitude": 40.385211057774654,
+      "categoryId": 59,
+      "categoryName": "Otros deportes",
+      "wishlist": "false",
       "photos": [
-        { "photoId": 13, "path": "e42f9b8a-1122-4a33-8b44-c55d66e77f88.webp", "position": 1 },
-        { "photoId": 14, "path": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d.webp", "position": 2 },
-        { "photoId": 15, "path": "f9e8d7c6-b5a4-4321-9087-654321fedcba.webp", "position": 3 }
+        { "photoId": 43, "path": "4f4411ba-3a4b-5c5d-0q7r-8a9b0c1d2e3f.webp", "position": 1 },
+        { "photoId": 44, "path": "5a5522cb-4b5c-6d6e-1r8s-9b0c1d2e3f4a.webp", "position": 2 },
+        { "photoId": 45, "path": "6b6633dc-5c6d-7e7f-2s9t-0c1d2e3f4a5b.webp", "position": 3 }
       ]
     },
     {
-      "id": "d59d62eb-c3fe-4f62-88e7-ed3a38d87f2c",
-      "title": "Zapatillas Nike Air Max",
-      "description": "Edición limitada, talla 44. Puestas dos veces.",
-      "price": "95.00",
+      "id": "6aede4d9-ba5e-43ab-97ce-0256826a75c8",
+      "title": "Cortacésped Eléctrico",
+      "description": "Potencia 1200W, ideal para jardines pequeños.",
       "state": "pending",
-      "createdAt": "2026-03-11T16:09:29.512Z",
-      "latitude": 2.1599023925879486,
-      "longitude": 41.43518010325037,
-      "categoryId": 140,
-      "categoryName": "Calzado",
+      "price": 75,
+      "createdAt": "2026-03-17T15:07:49.715Z",
+      "latitude": -3.159263442773359,
+      "longitude": 40.64032984815505,
+      "categoryId": 273,
+      "categoryName": "Maquinaria de jardín",
+      "wishlist": "true",
       "photos": [
-        { "photoId": 28, "path": "7d8c9b0a-1e2f-3a4b-5c6d-7e8f9a0b1c2d.webp", "position": 1 },
-        { "photoId": 29, "path": "2b3c4d5e-6f7a-8b9c-0d1e-2f3a4b5c6d7e.webp", "position": 2 },
-        { "photoId": 30, "path": "a1f2e3d4-c5b6-7890-1a2b-3c4d5e6f7a8b.webp", "position": 3 }
+        { "photoId": 58, "path": "c7a3d4e5-1b2c-468d-1d9e-0f2a3b4c5d6e.webp", "position": 1 },
+        { "photoId": 59, "path": "d8b4e5f6-2c3d-479e-2e0f-1a3b4c5d6e7f.webp", "position": 2 },
+        { "photoId": 60, "path": "e9c5f6a7-3d4e-480f-3f1a-2b4c5d6e7f8a.webp", "position": 3 }
       ]
     }
   ]
@@ -268,28 +270,29 @@
 
 * **Ruta:** `GET /listings/:id`
 * **Descripción:** Retorna el producto (anuncio) solicitado.
-* **Request de ejemplo:** `https://localhost:8443/api/catalog/listings/3e00862b-19a3-437a-9ad2-b482b79f9b43`
+* **Request de ejemplo:** `GET https://localhost:8443/api/catalog/listings/6aede4d9-ba5e-43ab-97ce-0256826a75c8`
 * **Response:**
 
 ```json
 {
   "status": "success",
   "data": {
-    "id": "3e00862b-19a3-437a-9ad2-b482b79f9b43",
-    "userId": "2d931510-3970-47ff-8c3b-2c1f62e666a2",
-    "title": "Set de 4 Sillas Nórdicas",
-    "description": "Madera de haya y polipropileno blanco. Muy cómodas.",
+    "id": "6aede4d9-ba5e-43ab-97ce-0256826a75c8",
+    "userId": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+    "title": "Cortacésped Eléctrico",
+    "description": "Potencia 1200W, ideal para jardines pequeños.",
     "state": "pending",
-    "price": 120,
+    "price": 75,
     "createdAt": "2026-03-17T15:07:49.715Z",
-    "latitude": -3.703892818630257,
-    "longitude": 40.41041086770117,
-    "categoryId": 237,
-    "categoryName": "Sillas y taburetes",
+    "latitude": -3.159263442773359,
+    "longitude": 40.64032984815505,
+    "categoryId": 273,
+    "categoryName": "Maquinaria de jardín",
+    "wishlist": "false",
     "photos": [
-      { "photoId": 40, "path": "1c1188ed-0d1e-2f2a-7n4o-5d6e7f8a9b0c.webp", "position": 1 },
-      { "photoId": 41, "path": "2d2299fe-1e2f-3a3b-8o5p-6e7f8a9b0c1d.webp", "position": 2 },
-      { "photoId": 42, "path": "3e3300af-2f3a-4b4c-9p6q-7f8a9b0c1d2e.webp", "position": 3 }
+      { "photoId": 58, "path": "c7a3d4e5-1b2c-468d-1d9e-0f2a3b4c5d6e.webp", "position": 1 },
+      { "photoId": 59, "path": "d8b4e5f6-2c3d-479e-2e0f-1a3b4c5d6e7f.webp", "position": 2 },
+      { "photoId": 60, "path": "e9c5f6a7-3d4e-480f-3f1a-2b4c5d6e7f8a.webp", "position": 3 }
     ]
   }
 }

@@ -6,6 +6,8 @@ async function listingRoutes(fastify, options){
     fastify.get('/listings/mine/sold', listingSchema.getOwnListingsSoldSchema,listings.getOwnListingsSold);
     fastify.get('/listings/mine/bought',listingSchema.getOwnListingsBoughtSchema, listings.getOwnListingsBought);
     fastify.get('/listings/mine', listingSchema.getOwnListingsSchema, listings.getOwnListings);
+    // fastify.get('/listings/mine',  listings.getOwnListings);
+   
     fastify.get('/listings/:id', listingSchema.getListingDetailSchema, listings.getListingDetail);
     fastify.post('/listings', listingSchema.createListingSchema, listings.createListing);
     fastify.put('/listings/:id',listingSchema.updateListingSchema ,listings.updateListing);
