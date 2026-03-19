@@ -22,24 +22,24 @@ const footerValues = [{
   details : [{
     description : "Terminos y Condiciones",
     reference : "/terms",
-  }, 
-  {
-    description : "¿Como funciona?",
-    reference : "https://github.com/Yeryalex",
-  }  
+  }
   ],
 },
 {
   id: 3,
   title: "Soporte",
   details : [{
-    description : "¿Quienes somos?",
-    reference : "https://github.com/Yeryalex",
+    description : "Centro de Ayuda",
+    reference : "/help",
   }, 
   {
-    description : "¿Como funciona?",
-    reference : "https://github.com/Yeryalex",
-  }  
+    description : "Consejos de seguridad",
+    reference : "/safetytips",
+  },
+  {
+    description : "Reglas de la comunidad",
+    reference : "/rules",
+  }
   ],
 }
 ];

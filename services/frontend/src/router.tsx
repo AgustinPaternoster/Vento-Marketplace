@@ -24,6 +24,9 @@ import { TermsAndConditions } from './pages/TermsAndConditions/TermsAndCondition
 import { About } from './pages/About/About';
 import { HowItWorks } from './pages/HowItWorks/HowItWorks';
 import { ScrollToTop } from './components/ScrollToTop';
+import { Help } from './pages/Help';
+import { Rules } from './pages/Rules';
+import { SafetyTips } from './pages/SafetyTips';
 
 const GlobalScrollWrapper = () => (
   <>
@@ -69,6 +72,18 @@ export const router = createBrowserRouter([
   {
     path: '/howitworks',
     element: <HowItWorks />
+  },
+  {
+    path: '/help',
+    element: <Help />
+  },
+  {
+    path: '/safetytips',
+    element: <SafetyTips />
+  },
+  {
+    path: '/rules',
+    element: <Rules />
   },
   {
     element: <ProtectedLayout />,
