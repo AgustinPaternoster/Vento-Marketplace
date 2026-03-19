@@ -34,7 +34,7 @@ export type Product = {
 };
 
 export type ProductPhoto = {
-  id?: number;
+  photoId?: number;
   path: string;
   position: number;
 };

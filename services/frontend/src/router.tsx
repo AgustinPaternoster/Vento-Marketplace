@@ -13,7 +13,7 @@ import { loginAction } from './pages/Login.action';
 import { Register } from './pages/Register';
 import { registerAction } from './pages/Register.action';
 import { MyProducts } from './pages/MyProducts';
-import { Favorites } from './pages/Favorites';
+import { Favorites, favoritesLoader } from './pages/Favorites';
 import { Profile } from './pages/Profile';
 import { CreateProduct } from './pages/CreateProduct';
 import { createProductAction } from './pages/CreateProduct.action';
@@ -102,6 +102,7 @@ export const router = createBrowserRouter([
           {
             path: 'favorites',
             element: <Favorites />,
+            loader: favoritesLoader,
           },
           {
             path: 'profile',

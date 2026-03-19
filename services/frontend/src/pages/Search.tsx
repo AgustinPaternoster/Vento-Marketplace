@@ -20,6 +20,7 @@ export const Search = () => {
   const { user } = useAuth();
 
   const [allProducts, setAllProducts] = useState<Product[]>(initialData.products);
+  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
   const [currentPage, setCurrentPage] = useState(initialData.currentPage);
   const [totalItems, setTotalItems] = useState(initialData.totalItems);
   const [isLoading, setIsLoading] = useState(false);
@@ -61,6 +62,24 @@ export const Search = () => {
 
     return '';
   };
+
+  useEffect(() => {
+    const fetchWishlist = async () => {
+      if (!user) {
+        setFavoriteIds(new Set());
+        return;
+      }
+      try {
+        const response = await httpClient.get('/catalog/wishlist');
+        const wishlist: Product[] = response.data.data ?? [];
+        setFavoriteIds(new Set(wishlist.map((p) => p.id)));
+      } catch (error) {
+        console.error('Failed to fetch wishlist:', error);
+      }
+    };
+
+    fetchWishlist();
+  }, [user]);
 
   useEffect(() => {
     setAllProducts(initialData.products);
@@ -199,6 +218,45 @@ export const Search = () => {
       }
     };
   }, [hasMore, isLoading, loadMoreProducts]);
+
+  const handleToggleFavorite = async (productId: string) => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+
+    const isFavorite = favoriteIds.has(productId);
+    
+    setFavoriteIds((prev) => {
+      const next = new Set(prev);
+      if (isFavorite) {
+        next.delete(productId);
+      } else {
+        next.add(productId);
+      }
+      return next;
+    });
+
+    try {
+      if (isFavorite) {
+        await httpClient.delete(`/catalog/wishlist/${productId}`);
+      } else {
+        await httpClient.post('/catalog/wishlist', { listingId: productId });
+      }
+    } catch (error) {
+      console.error('Failed to toggle favorite:', error);
+      // Revert optimistic update on failure
+      setFavoriteIds((prev) => {
+        const next = new Set(prev);
+        if (isFavorite) {
+          next.add(productId);
+        } else {
+          next.delete(productId);
+        }
+        return next;
+      });
+    }
+  };
 
   const applyFilters = (filters: typeof localFilters) => {
     const normalizedFilters = normalizeFilters(filters);
@@ -414,7 +472,12 @@ export const Search = () => {
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {allProducts.map((product) => (
-                    <ProductCard key={product.id} product={product} />
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      isFavorite={favoriteIds.has(product.id)}
+                      onToggleFavorite={handleToggleFavorite}
+                    />
                   ))}
                 </div>
 

@@ -1,11 +1,11 @@
 import { useState, useRef } from 'react';
-import type { Product } from '../../types/searchTypes';
 import { SliderPrev } from './assets/SliderPrev';
 import { SliderNext } from './assets/SliderNext';
 import { FavoriteIcon } from './assets/FavoriteIcon';
 import { getProductImages } from './utils';
+import { type ProductCardProps } from './types';
 
-export const ProductCard = ({ product }: { product: Product }) => {
+export const ProductCard = ({ product, isFavorite = false, onToggleFavorite }: ProductCardProps) => {
   const { title, price, description, photos } = product;
   const images = getProductImages(photos);
 
@@ -76,10 +76,13 @@ export const ProductCard = ({ product }: { product: Product }) => {
         </div>
 
         <button 
-          onClick={(e) => { e.stopPropagation(); }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleFavorite?.(product.id);
+          }}
           className="absolute top-1.5 right-1.5 p-1.5 bg-white/70 backdrop-blur-md rounded-full shadow-sm hover:scale-110 transition-transform z-10"
         >
-          <FavoriteIcon className="w-4 h-4" />
+          <FavoriteIcon className="w-4 h-4" isFavorite={isFavorite} />
         </button>
       </div>
 
