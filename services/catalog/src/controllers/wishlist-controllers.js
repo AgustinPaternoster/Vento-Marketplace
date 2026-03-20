@@ -132,7 +132,7 @@ async function getWishlist(request, reply) {
         INNER JOIN categories AS c ON lc.categorie_id = c.id
         INNER JOIN wishlists AS w ON w.listing_id = l.id
         LEFT JOIN photo_CTE p ON l.id = p.listing_id
-        WHERE l.user_id = $1 AND l.state != 'cancelled' AND l.state != 'sold';
+        WHERE w.user_id = $1 AND l.state != 'cancelled' AND l.state != 'sold';
     `;
     try{
         await request.jwtVerify();
@@ -153,9 +153,8 @@ async function getWishlist(request, reply) {
                 reply.code(500).send({
                     "status":"error", 
                     "message":"Internal server error", 
-                    "code":"500"});  
+                    "code":500});  
         }
-
     }
 }
 

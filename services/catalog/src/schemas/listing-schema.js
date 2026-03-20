@@ -57,6 +57,15 @@ const objetListingSchema = {
         categoryId: { type: 'integer' },
         categoryName: { type: 'string' },
         wishlist: {type: 'string'},
+        review: {
+            type: 'object',
+            properties: {
+                buyerId: {type: 'string', format: 'uuid' },
+                stars: { type: 'integer' },
+                review: { type: 'string' },
+                createdAt: { type: 'string', format: 'date-time' }   
+            }
+        },
         photos: {
             type: 'array',
             nullable: true,
@@ -265,14 +274,15 @@ const createListingSchema = {
                 }
                 
             }
-        },
-        response: {
-            200: mutationSuccessSchema,
-            500: errorResponseSchema,
-            409: errorResponseSchema,
-            404: errorResponseSchema,
-            401: errorResponseSchema,                
         }
+        // ,
+        // response: {
+        //     200: mutationSuccessSchema,
+        //     500: errorResponseSchema,
+        //     409: errorResponseSchema,
+        //     404: errorResponseSchema,
+        //     401: errorResponseSchema,                
+        // }
     }
 };
 

@@ -13,7 +13,11 @@ async function getListingDetail(request, reply) {
   {
     userId = null;
   }
-
+  const selectReview = `
+    SELECT buyer_id AS "buyerId", stars, review, created_at AS "createdAt"
+    FROM reviews
+    WHERE listing_id = $1
+  `
   const selectListing =`
     WITH photo_CTE AS (
 
@@ -25,7 +29,7 @@ async function getListingDetail(request, reply) {
     SELECT l.id , l.user_id AS "userId",  l.title, l.description, l.price, l.state, l.created_at AS "createdAt", 
       ST_X(l.location) AS longitude, ST_Y(l.location) AS latitude,
       lc.categorie_id AS "categoryId" , c.name AS "categoryName" , p.photos AS photos,
-       w.id NOTNULL AS wishlist
+      w.id NOTNULL AS wishlist
     FROM listings AS l
     INNER JOIN listing_categories AS lc ON l.id = lc.listing_id
     INNER JOIN categories AS c ON lc.categorie_id = c.id
@@ -35,10 +39,12 @@ async function getListingDetail(request, reply) {
   `;
   try{
     const { rows: listing} = await pg.query(selectListing,[idListing, userId]);
-    console.log(listing);
     if(listing.length === 0)
         throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND');
+    const { rows: review } = await pg.query(selectReview, [idListing]);
     const currentListing = listing[0];
+    currentListing.review = review[0];
+    console.log(currentListing);
     return{
     "status": "success",
     "data": currentListing
@@ -56,7 +62,7 @@ async function getListingDetail(request, reply) {
         reply.code(500).send({
           "status":"error", 
           "message":"Internal server error", 
-          "code":"500"});         
+          "code":500});         
     }
   }  
 }
@@ -102,7 +108,7 @@ try{
         reply.code(500).send({
             "status":"error", 
             "message":"Internal server error", 
-            "code":"500"});  
+            "code":500});  
     }
   }
 }
@@ -146,7 +152,7 @@ async function getOwnListingsBought(request, reply) {
         reply.code(500).send({
             "status":"error", 
             "message":"Internal server error", 
-            "code":"500"});  
+            "code":500});  
     }
   }
 }
@@ -187,7 +193,7 @@ async function getOwnListingsSold(request, reply) {
         reply.code(500).send({
             "status":"error", 
             "message":"Internal server error", 
-            "code":"500"});  
+            "code":500});  
     }
   }
 }
@@ -218,6 +224,7 @@ async function createListing(request, reply) {
     listing.photos = await utils.saveListingPhotos(pg, createListing[0].id, photos);
     return{"status": "success", "message": "Listing created successfully","data": createListing[0]}; 
   }catch(error){
+    console.log(error.message);
     switch (error.code){
       case "FST_JWT_NO_AUTHORIZATION_IN_COOKIE":
       case "FST_JWT_AUTHORIZATION_TOKEN_INVALID":
@@ -232,21 +239,21 @@ async function createListing(request, reply) {
           reply.status(409).send({
             "status": "error", 
             "message":"The position specified for this photo is already taken.", 
-            "code": "DUPLICATE_PHOTO_POSITION"});
+            "code": 409});
         }
         else
         {
           reply.status(409).send({
             "status": "error", 
             "message":"A record with this information already exists.", 
-            "code": "DUPLICATE_RECORD_ERROR"});
+            "code": 409});
         }        
       break;
       default:
         reply.code(500).send({
           "status":"error", 
           "message":"Internal server error", 
-          "code":"500"});      
+          "code":500});      
       }  
     }    
 }
@@ -308,7 +315,7 @@ async function updateListing(request, reply) {
       reply.status(500).send({
         "status": "error", 
         "message":"Internal Server Error", 
-        "code": "500"});
+        "code": 500});
     }
   }
 }
@@ -374,7 +381,7 @@ async function deleteListing(request, reply) {
       reply.status(500).send({
         "status": "error", 
         "message":"Internal Server Error", 
-        "code": "500"});
+        "code": 500});
       }
   }
 }
@@ -408,7 +415,7 @@ async function randomListing(request, reply) {
        reply.status(500).send({
           "status": "error", 
           "message":"Internal Server Error", 
-          "code": "500"});
+          "code": 500});
     }
 }
 
@@ -429,7 +436,7 @@ async function searchListing(request, reply) {
     reply.status(500).send({
           "status": "error", 
           "message":"Internal Server Error", 
-          "code": "500"});
+          "code": 500});
   }
 }
 
@@ -485,7 +492,7 @@ async function reserveListing(request, reply) {
         reply.status(500).send({
           "status": "error", 
           "message":"Internal Server Error", 
-          "code": "500"});
+          "code": 500});
     }
   }
 }
