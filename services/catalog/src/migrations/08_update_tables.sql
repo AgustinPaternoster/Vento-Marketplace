@@ -33,3 +33,17 @@ BEGIN
         ALTER TABLE wishlists ADD CONSTRAINT unique_listing_user UNIQUE(listing_id, user_id);
      END IF;
 END $$;
+
+
+DO $$
+BEGIN
+    ALTER TABLE reviews DROP COLUMN IF EXISTS seller_id CASCADE;
+END $$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'unique_buyer_review') THEN
+        ALTER TABLE reviews ADD CONSTRAINT unique_buyer_review UNIQUE(listing_id, buyer_id);
+     END IF;
+END $$;
