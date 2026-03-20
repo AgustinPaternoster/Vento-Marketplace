@@ -20,7 +20,7 @@ const mutationSuccessSchema = {
                 id: { type: 'string', format: 'uuid' },
                 user_id: {type: 'string', format: 'uuid' },
                 title: { type: 'string' },
-                price: {type: 'integer'},
+                price: {type: 'number'},
                 state: { type: 'string' },
                 created_at: { type: 'string', format: 'date-time' },
                 latitude: { type: 'number' },
