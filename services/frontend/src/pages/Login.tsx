@@ -1,4 +1,4 @@
-import { Form, useActionData } from "react-router";
+import { Form, useActionData, Link } from "react-router";
 import type { AuthActionError } from "../utils/authActionErrors";
 import { ButtonPrimary as Button } from "../components/ButtonPrimary";
 
@@ -41,6 +41,14 @@ export const Login = () => {
           Iniciar sesion
         </Button>
       </Form>
+
+      <div className="text-center text-sm">
+        <span className="text-slate-500">¿No tienes una cuenta? </span>
+        <Link to="/register" className="font-semibold text-slate-900 hover:underline">
+          Regístrate
+        </Link>
+      </div>
+
       {actionData?.status === "error" ? (
         <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {actionData.message}
@@ -49,3 +57,4 @@ export const Login = () => {
     </div>
   );
 };
+

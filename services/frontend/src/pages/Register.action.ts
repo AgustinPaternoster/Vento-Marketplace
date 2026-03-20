@@ -5,6 +5,17 @@ import { notifyAuthStateChanged } from "../utils/authEvents";
 
 export const registerAction = async ({ request }: ActionFunctionArgs) => {
   const formData = await request.formData();
+  
+  let redirectTo = "/";
+  const pendingActionData = sessionStorage.getItem('vento_pending_action');
+  if (pendingActionData) {
+    try {
+      const action = JSON.parse(pendingActionData);
+      redirectTo = action.redirectTo || "/";
+    } catch {
+    }
+  }
+
   const avatar = formData.get("avatar");
 
   let uploadedAvatar: string | null = null;
@@ -42,7 +53,7 @@ export const registerAction = async ({ request }: ActionFunctionArgs) => {
 
     notifyAuthStateChanged();
 
-    return redirect("/");
+    return redirect(redirectTo);
   } catch (error) {
     return mapAuthActionError("register", error);
   }

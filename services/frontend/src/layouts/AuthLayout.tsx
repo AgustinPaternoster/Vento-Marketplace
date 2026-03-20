@@ -1,9 +1,11 @@
 import { Navigate, Outlet, useNavigate } from "react-router";
 import { useAuth } from "../contexts/AuthContext";
+import { usePendingAction } from "../hooks/use-pending-action";
 
 export const AuthLayout = () => {
   const { isLoading, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const { getPendingAction } = usePendingAction();
 
   if (isLoading) {
     return (
@@ -14,7 +16,9 @@ export const AuthLayout = () => {
   }
 
   if (isAuthenticated) {
-    return <Navigate to="/profile" replace />;
+    const pendingAction = getPendingAction();
+    const redirectTo = pendingAction?.redirectTo || "/profile";
+    return <Navigate to={redirectTo} replace />;
   }
 
   return (

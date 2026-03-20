@@ -6,6 +6,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import httpClient from '../utils/httpClient';
 import type { Product } from '../types/searchTypes';
 import { useAuth } from '../contexts/AuthContext';
+import { usePendingAction } from '../hooks/use-pending-action';
 
 const MADRID_CENTER = {
   lat: '40.4168',
@@ -18,6 +19,7 @@ export const Search = () => {
   const initialData = useLoaderData() as SearchLoaderData;
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { setPendingAction, getPendingAction, clearPendingAction } = usePendingAction();
 
   const [allProducts, setAllProducts] = useState<Product[]>(initialData.products);
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
@@ -63,23 +65,43 @@ export const Search = () => {
     return '';
   };
 
-  useEffect(() => {
-    const fetchWishlist = async () => {
-      if (!user) {
-        setFavoriteIds(new Set());
-        return;
+  const fetchWishlist = useCallback(async () => {
+    if (!user) {
+      setFavoriteIds(new Set());
+      return;
+    }
+    
+    try {
+      const response = await httpClient.get('/catalog/wishlist');
+      const wishlist: Product[] = response.data.data ?? [];
+      const wishlistIds = new Set(wishlist.map((p) => p.id));
+      setFavoriteIds(wishlistIds);
+      
+      const pendingAction = getPendingAction();
+      if (pendingAction?.type === 'TOGGLE_FAVORITE') {
+        const productId = pendingAction.payload;
+        
+        if (productId && !wishlistIds.has(productId)) {
+          try {
+            await httpClient.post('/catalog/wishlist', { listingId: productId });
+            const updatedResponse = await httpClient.get('/catalog/wishlist');
+            const updatedWishlist: Product[] = updatedResponse.data.data ?? [];
+            setFavoriteIds(new Set(updatedWishlist.map((p) => p.id)));
+          } catch (error) {
+            console.error('Failed to add favorite:', error);
+          }
+        }
+        
+        clearPendingAction();
       }
-      try {
-        const response = await httpClient.get('/catalog/wishlist');
-        const wishlist: Product[] = response.data.data ?? [];
-        setFavoriteIds(new Set(wishlist.map((p) => p.id)));
-      } catch (error) {
-        console.error('Failed to fetch wishlist:', error);
-      }
-    };
+    } catch (error) {
+      console.error('Failed to fetch wishlist:', error);
+    }
+  }, [user, getPendingAction, clearPendingAction]);
 
+  useEffect(() => {
     fetchWishlist();
-  }, [user]);
+  }, [fetchWishlist]);
 
   useEffect(() => {
     setAllProducts(initialData.products);
@@ -221,6 +243,11 @@ export const Search = () => {
 
   const handleToggleFavorite = async (productId: string) => {
     if (!user) {
+      setPendingAction({ 
+        type: 'TOGGLE_FAVORITE', 
+        payload: productId,
+        redirectTo: window.location.pathname + window.location.search 
+      });
       navigate('/login');
       return;
     }
@@ -245,7 +272,6 @@ export const Search = () => {
       }
     } catch (error) {
       console.error('Failed to toggle favorite:', error);
-      // Revert optimistic update on failure
       setFavoriteIds((prev) => {
         const next = new Set(prev);
         if (isFavorite) {

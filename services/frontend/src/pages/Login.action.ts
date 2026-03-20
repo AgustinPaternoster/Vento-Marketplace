@@ -5,6 +5,16 @@ import { notifyAuthStateChanged } from "../utils/authEvents";
 
 export const loginAction = async ({ request }: ActionFunctionArgs) => {
   const formData = await request.formData();
+  
+  let redirectTo = "/";
+  const pendingActionData = sessionStorage.getItem('vento_pending_action');
+  if (pendingActionData) {
+    try {
+      const action = JSON.parse(pendingActionData);
+      redirectTo = action.redirectTo || "/";
+    } catch {
+    }
+  }
 
   try {
     await httpClient.post("/auth/signin", {
@@ -14,7 +24,7 @@ export const loginAction = async ({ request }: ActionFunctionArgs) => {
 
     notifyAuthStateChanged();
 
-    return redirect("/");
+    return redirect(redirectTo);
   } catch (error) {
     return mapAuthActionError("login", error);
   }
