@@ -275,14 +275,14 @@ const createListingSchema = {
                 
             }
         }
-        // ,
-        // response: {
-        //     200: mutationSuccessSchema,
-        //     500: errorResponseSchema,
-        //     409: errorResponseSchema,
-        //     404: errorResponseSchema,
-        //     401: errorResponseSchema,                
-        // }
+        ,
+        response: {
+            200: mutationSuccessSchema,
+            500: errorResponseSchema,
+            409: errorResponseSchema,
+            404: errorResponseSchema,
+            401: errorResponseSchema,                
+        }
     }
 };
 
@@ -302,6 +302,7 @@ const deleteListingSchema = {
             404 : errorResponseSchema,
             401 : errorResponseSchema,
             403 : errorResponseSchema,
+            409: errorResponseSchema,
             500 : errorResponseSchema
         }
 

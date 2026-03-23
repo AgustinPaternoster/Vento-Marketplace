@@ -1,6 +1,5 @@
 
-export async function saveListingPhotos(pg, idListing, photos) {
-    console.log(photos);
+export async function saveListingPhotos(dbclient, idListing, photos) {
     const insertPhotos = `
       INSERT INTO photos (listing_id, path, position)
       VALUES
@@ -9,7 +8,7 @@ export async function saveListingPhotos(pg, idListing, photos) {
       `;
     const result = [];
     for(const element of photos) {
-        const { rows } = await pg.query(insertPhotos,[idListing, element.path, element.position]);
+        const { rows } = await dbclient.query(insertPhotos,[idListing, element.path, element.position]);
         result.push(rows[0]);
     }
     return result;
@@ -25,16 +24,16 @@ export async function getListingPhotos(pg, idListing) {
     return rows;
 }
 
-export async function deleteListingPhotos(pg,idListing) {
+export async function deleteListingPhotos(dbclient, idListing) {
     const deletePhotos =`   
     DELETE FROM photos
     WHERE photos.listing_id = $1
     `;
-    await pg.query(deletePhotos, [idListing]);
+    await dbclient.query(deletePhotos, [idListing]);
 }
 
-export async function updateListingPhotos(pg, idListing, photos) {
-    await deleteListingPhotos(pg, idListing);
+export async function updateListingPhotos(dbclient, idListing, photos) {
+    await deleteListingPhotos(dbclient, idListing);
     const insertPhotos = `
       INSERT INTO photos (listing_id, path, position)
       VALUES
@@ -43,7 +42,7 @@ export async function updateListingPhotos(pg, idListing, photos) {
       `;
     const result = [];
     for(const element of photos) {
-        const { rows } = await pg.query(insertPhotos,[idListing, element.path, element.position]);
+        const { rows } = await dbclient.query(insertPhotos,[idListing, element.path, element.position]);
         result.push(rows[0]);
     }
     return result;

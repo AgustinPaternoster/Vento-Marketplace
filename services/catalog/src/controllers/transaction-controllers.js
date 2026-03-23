@@ -1,7 +1,8 @@
 import { AppError } from "../utils/app-errors.js";
 
 async function createTransaction(request, reply) {
-    const { pg } = request.server;
+    // const { pg } = request.server;
+    const client = await request.server.pg.connect();
     const {listingId , sellerId, buyerId, price} = request.body;
     const findListing = `
         SELECT id AS listing , user_id AS user 
@@ -23,13 +24,15 @@ async function createTransaction(request, reply) {
         const { id } = request.user;
         if ( buyerId === sellerId)
             throw new AppError(`Seller and buyer cannot be the same`, 'BAD_REQUEST');
-        const { rows: listing} = await pg.query(findListing,[listingId]);
+        await client.query('BEGIN');
+        const { rows: listing} = await client.query(findListing,[listingId]);
         if(listing.length === 0)
             throw new AppError(`${listingId} not founded in db`, 'NOT_FOUND');
         if(id !== listing[0].user)
                   throw new AppError(`${id} not allow`, 'FORBIDDEN' );
-        const { rows: transaction} = await pg.query(createTransaction,[listingId, buyerId, sellerId, price]);
-        pg.query(updateListing,[listingId]);
+        const { rows: transaction} = await client.query(createTransaction,[listingId, buyerId, sellerId, price]);
+        client.query(updateListing,[listingId]);
+        await client.query('COMMIT');
         return {"status": "success", "message": "Transaction created successfully", "data": listing[0]};
     }catch(error)
     {
@@ -68,6 +71,8 @@ async function createTransaction(request, reply) {
             "code":500});
         }
 
+    }finally{
+        client.release()
     }
 }
 

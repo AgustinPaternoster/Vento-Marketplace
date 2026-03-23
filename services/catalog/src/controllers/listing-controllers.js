@@ -200,7 +200,8 @@ async function getOwnListingsSold(request, reply) {
 
 
 async function createListing(request, reply) {
-  const { pg } = request.server;
+  const client = await request.server.pg.connect();
+  const { title , description, price, latitude, longitude, idCategory , photos} = request.body;
   const insertListing = `
     INSERT INTO listings (user_id,title,description, price,location)
     VALUES
@@ -216,15 +217,17 @@ async function createListing(request, reply) {
   try{
     await request.jwtVerify();
     const { id } = request.user;
-    const { title , description, price, latitude, longitude, idCategory , photos} = request.body;
-    const { rows: createListing } = await pg.query(insertListing,[id, title, description, price, longitude, latitude]);
-    const { rows: insertedCategory } = await pg.query(insertCategory,[createListing[0].id, idCategory]);
+    await client.query('BEGIN');
+    const { rows: createListing } = await client.query(insertListing,[id, title, description, price, longitude, latitude]);
+    const { rows: insertedCategory } = await client.query(insertCategory,[createListing[0].id, idCategory]);
     const listing = createListing[0];
     listing.idCategory = insertedCategory[0].categorie_id;
-    listing.photos = await utils.saveListingPhotos(pg, createListing[0].id, photos);
+    listing.photos = await utils.saveListingPhotos(client, createListing[0].id, photos);
+    await client.query('COMMIT');
     return{"status": "success", "message": "Listing created successfully","data": createListing[0]}; 
   }catch(error){
-    console.log(error.message);
+    console.log("error: ",error.message);
+    await client.query('ROLLBACK');
     switch (error.code){
       case "FST_JWT_NO_AUTHORIZATION_IN_COOKIE":
       case "FST_JWT_AUTHORIZATION_TOKEN_INVALID":
@@ -255,11 +258,13 @@ async function createListing(request, reply) {
           "message":"Internal server error", 
           "code":500});      
       }  
+    }finally{
+      client.release();
     }    
 }
 
 async function updateListing(request, reply) {
-  const { pg } = request.server;
+  const client = await request.server.pg.connect();
   const { title , description, price, latitude, longitude, idCategory, photos } = request.body;
   const { id: idListing } = request.params;
   const findListing = 'SELECT id , user_id AS user FROM listings WHERE id = $1';
@@ -276,19 +281,22 @@ async function updateListing(request, reply) {
   `;
   try{
     await request.jwtVerify();
-    const { id } = request.user; 
-    const { rows: currentListing } = await pg.query(findListing, [idListing]);
+    const { id } = request.user;
+    await client.query('BEGIN');
+    const { rows: currentListing } = await client.query(findListing, [idListing]);
     if(currentListing.length === 0)
       throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND');
     if(currentListing[0].user !== id)
       throw new AppError(`${id} not allow`, 'FORBIDDEN' );
-    const { rows: updatedListing } = await pg.query(updateListing,[title, description, price, longitude ,latitude, idListing]);
-    const { rows: updateCatefories } = await pg.query(updateCategories,[idCategory, idListing]);
+    const { rows: updatedListing } = await client.query(updateListing,[title, description, price, longitude ,latitude, idListing]);
+    const { rows: updateCatefories } = await client.query(updateCategories,[idCategory, idListing]);
     const listing = updatedListing[0];
-    listing.photos = await utils.updateListingPhotos(pg, idListing, photos);
+    listing.photos = await utils.updateListingPhotos(client, idListing, photos);
     listing.idCategory = updateCatefories[0].categorie;
+    await client.query('COMMIT');
     return {"status": "success", "message": "Listing updated successfully", "data": updatedListing[0]};
   }catch(error){
+    console.log(error.message);
     switch (error.code){
     case "22P02":
     case "NOT_FOUND":
@@ -311,12 +319,30 @@ async function updateListing(request, reply) {
         "message": "You do not have permission to modify this listing",
         "code" : 403});
       break;
+      case "23505":
+        if(error.constraint === 'unique_listing_photo_order')
+        {
+          reply.status(409).send({
+            "status": "error", 
+            "message":"The position specified for this photo is already taken.", 
+            "code": 409});
+        }
+        else
+        {
+          reply.status(409).send({
+            "status": "error", 
+            "message":"A record with this information already exists.", 
+            "code": 409});
+        }        
+      break;
     default:
       reply.status(500).send({
         "status": "error", 
         "message":"Internal Server Error", 
         "code": 500});
     }
+  }finally{
+    client.release();
   }
 }
 
