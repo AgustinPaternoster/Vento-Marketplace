@@ -25,7 +25,7 @@ async function createReviews(request, reply) {
       throw new AppError(`${userId} not allow`, 'FORBIDDEN' );
     const insertValues = [listingId,transactions[0].id,transactions[0].buyer_id, stars, review]
     const { rows: reviews} = await pg.query(insertReview,insertValues);
-    return {"status": "success",  "message": "Review created successfully", "data": reviews};
+    return {"status": "success",  "message": "Review created successfully", "data": reviews[0]};
   }catch(error){
     console.log(error.message);
     switch (error.code){
@@ -66,9 +66,27 @@ async function createReviews(request, reply) {
   } 
 };
 
-async function getOwnReviews(request, reply) {
-    return {"status": "success"};
-
+async function getReviewsByUser(request, reply) {
+  const { pg } = request.server;
+  const getReviews = `
+    SELECT l.id AS "listingId",  buyer_id AS buyerId, stars, review, r.created_at AS "createdAt"
+    FROM reviews AS r
+    INNER JOIN listings as l ON l.id = r.listing_id
+    where l.user_id = $1
+  `
+  try{
+    const { userId } = request.params;
+    const { rows: ownReviews } = await pg.query(getReviews, [userId]);
+    return {"status": "success", "data": ownReviews};
+  }catch(error){
+    switch(error.code){
+      default:
+        reply.code(500).send({
+            "status":"error", 
+            "message":"Internal server error", 
+            "code":500});  
+    }
+  }
 };
 
-export default {createReviews, getOwnReviews};
+export default {createReviews, getReviewsByUser};

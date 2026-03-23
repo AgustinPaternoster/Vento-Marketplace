@@ -49,9 +49,40 @@ const createReviewsSchema = {
     }
 };
 
-const getOwnReviewsSchema = {
+const getReviewsByUser = {
     schema : {
+        params: {
+            type: 'object',
+            required: ['userId'],
+            properties: {
+                userId : {type: 'string' , format: 'uuid'}
+            }
+        },
+        response: {
+            200:{
+                type: 'object',
+                required: ['status', 'data'],
+                properties: {
+                    status: {type: 'string', const: 'success'},
+                    data: {
+                        type: 'array',
+                        items: {
+                            type: 'object',
+                            properties: {
+                                listingId: { type: 'string', format: 'uuid' },
+                                buyerid: { type: 'string', format: 'uuid' },
+                                stars: {type: 'integer'},
+                                review: { type: 'string' },
+                                createdAt: { type: 'string', format: 'date-time' }
+                            }
+                        }
+                    }
+                }
+                
+            },500: errorResponseSchema
+
+        }
 
     }
 }
-export { createReviewsSchema, getOwnReviewsSchema };
+export { createReviewsSchema, getReviewsByUser };
