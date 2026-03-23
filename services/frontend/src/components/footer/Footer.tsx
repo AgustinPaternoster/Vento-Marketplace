@@ -1,4 +1,4 @@
-import logo from "../../../assets/images/logo/logo_pluri_final.svg"
+import logo from "../../../assets/images/logo/vento-small.webp"
 import logoGithub from "../../../assets/images/logo/github.png"
 import { useNavigate } from 'react-router'
 
@@ -70,17 +70,17 @@ export const Footer = () => {
 
   return (
 
-    <footer>
+    <footer className="bg-white">
       <hr className="border-gray-200" />
-      <div className="flex flex-col sm:flex-row items-center gap-2 justify-center max-w-6xl mx-auto py-8 w-full max-w-224">
+      <div className="flex flex-col sm:flex-row items-center gap-2 justify-center max-w-6xl mx-auto py-8 w-full">
         <div >
           <img
             src={logo}
             alt="logo vento"
-            className="w-52 h-auto text-white"
+            className="w-48 m-8 h-auto text-white"
           />
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5  gap-12 ">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-12">
           {displayLists}
         </div>
       </div>
