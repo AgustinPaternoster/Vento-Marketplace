@@ -1,0 +1,107 @@
+import { Form, useActionData } from 'react-router';
+import type { AuthActionError } from '../../utils/authActionErrors';
+import { ButtonPrimary as Button } from '../../components/ButtonPrimary';
+import { useRegisterForm } from './hooks/useRegisterForm';
+import { getFieldErrorMessage } from './utils/validateForm';
+import NameInput from './components/NameInput/NameInput';
+import PasswordInput from './components/PasswordInput/PasswordInput';
+import EmailInput from './components/EmailInput/EmailInput';
+import LastNamesInput from './components/LastNamesInput/LastNamesInput';
+
+export const Register = () => {
+  const actionData = useActionData() as AuthActionError | undefined;
+  const {
+    coordinates,
+    geoStatus,
+    geoError,
+    formErrors,
+    handleOnChange,
+    handleOnBlur,
+    handleSubmit,
+  } = useRegisterForm();
+  return (
+    <div className="space-y-6">
+      <div className="space-y-2 text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Vento</p>
+        <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">Crear cuenta</h1>
+        <p className="text-sm text-slate-500">Completa tus datos para empezar</p>
+      </div>
+      {geoStatus === 'loading' ? (
+        <p className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
+          Obteniendo tu ubicación...
+        </p>
+      ) : null}
+      {geoStatus === 'error' ? (
+        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {geoError}
+        </p>
+      ) : null}
+      {geoStatus === 'success' ? (
+        <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+          ✓ Ubicación obtenida
+        </p>
+      ) : null}
+      <Form
+        method="post"
+        encType="multipart/form-data"
+        onSubmit={handleSubmit}
+        className="space-y-4"
+      >
+        <NameInput
+          error={getFieldErrorMessage(formErrors, 'name')}
+          onChange={handleOnChange}
+          onBlur={handleOnBlur}
+        />
+        <LastNamesInput
+          error={getFieldErrorMessage(formErrors, 'lastNames')}
+          onChange={handleOnChange}
+          onBlur={handleOnBlur}
+        />
+        <EmailInput
+          error={getFieldErrorMessage(formErrors, 'email')}
+          onChange={handleOnChange}
+          onBlur={handleOnBlur}
+        />
+        <PasswordInput
+          error={getFieldErrorMessage(formErrors, 'password')}
+          onChange={handleOnChange}
+          onBlur={handleOnBlur}
+        />
+        <div className="space-y-2">
+          <label htmlFor="avatar" className="text-sm font-medium text-slate-700">
+            Avatar (opcional)
+          </label>
+          <input
+            type="file"
+            id="avatar"
+            name="avatar"
+            accept="image/jpeg,image/png,image/webp"
+            className="w-full rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600"
+          />
+        </div>
+
+        {coordinates ? <input type="hidden" name="lat" value={coordinates.lat} /> : null}
+        {coordinates ? <input type="hidden" name="lng" value={coordinates.lng} /> : null}
+
+        {geoStatus !== 'success' ? (
+          <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-700">
+            Debes permitir el acceso a tu ubicación para continuar
+          </p>
+        ) : null}
+
+        {actionData?.status === 'error' ? (
+          <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            {actionData.message}
+          </p>
+        ) : null}
+        <Button
+          type="submit"
+          disabled={!coordinates}
+          className="w-full bg-slate-900 text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          Register
+        </Button>
+      </Form>
+    </div>
+  );
+};
