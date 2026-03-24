@@ -5,7 +5,7 @@ import { User } from "./User";
 
 export const Header = () => {
   return (
-    <header className="flex justify-center p-8">
+    <header className="flex justify-center p-4">
         <div className="flex-none flex items-center">
           <div className="hidden lg:block">
             <Logo />
@@ -18,7 +18,7 @@ export const Header = () => {
             <SearchBar/>
         </div>
         <div className="flex-none flex align-items">
-          <div>
+          <div className="flex items-center">
             <User/>
           </div>
         </div>

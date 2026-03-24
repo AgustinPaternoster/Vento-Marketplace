@@ -70,14 +70,14 @@ export const Footer = () => {
 
   return (
 
-    <footer className="bg-white">
+    <footer>
       <hr className="border-gray-200" />
       <div className="flex flex-col sm:flex-row items-center gap-2 justify-center max-w-6xl mx-auto py-8 w-full">
         <div >
           <img
             src={logo}
             alt="logo vento"
-            className="w-48 m-8 h-auto text-white"
+            className="w-32 m-8 md:w-32 lg:48 h-auto text-white"
           />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-12">

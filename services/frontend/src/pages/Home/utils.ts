@@ -1,3 +1,21 @@
+import bicicletas from "./images-cards/bicicletas.png";
+import books from "./images-cards/books.png";
+import wheels from "./images-cards/wheels.png";
+import colection from "./images-cards/colection.png";
+import construction from "./images-cards/construction.png";
+import dress from "./images-cards/dress.png";
+import garden from "./images-cards/garden.png";
+import tractor from "./images-cards/tractor.png";
+import traffic from "./images-cards/traffic-cone.png";
+import kids from "./images-cards/kids.png";
+import sport from "./images-cards/sport.png";
+import services from "./images-cards/services.png";
+import machine from "./images-cards/machine.png";
+import motorbyke from "./images-cards/motorbyke.png";
+import job from "./images-cards/job.png";
+import others from "./images-cards/others.png";
+import tech from "./images-cards/tech.png";
+
 export interface CategoryConfig {
   image: string;
   alt: string;
@@ -5,74 +23,97 @@ export interface CategoryConfig {
 
 export const CATEGORY_UI_CONFIG: Record<string, CategoryConfig> = {
   "bicicletas": {
-    image: "/bicycle.webp",
+    image: bicicletas,
     alt: "Encuentra bicicletas de segunda mano"
   },
   "cine, libros y música": {
-    image: "/cinema-books-music.webp",
+    image: books,
     alt: "Cine, libros y música en Vento"
   },
   "coches": {
-    image: "/coche.webp",
+    image: wheels,
     alt: "Coches de ocasión al mejor precio"
   },
   "coleccionismo": {
-    image: "/collecting.webp",
+    image: colection,
     alt: "Artículos de coleccionismo únicos"
   },
   "construcción y reformas": {
-    image: "/construction-renovations.webp",
+    image: construction,
     alt: "Materiales de construcción y reformas"
   },
   "motos": {
-    image: "/moto.webp",
+    image: motorbyke,
     alt: "Motos de segunda mano revisadas"
   },
   "deporte y ocio": {
-    image: "/sports-leisure.webp",
+    image: sport,
     alt: "Equipamiento para deporte y ocio"
   },
   "electrodomésticos": {
-    image: "/appliances.webp",
+    image: machine,
     alt: "Electrodomésticos eficientes y baratos"
   },
   "empleo": {
-    image: "/employment.webp",
+    image: job,
     alt: "Ofertas de empleo en tu zona"
   },
   "industria y agricultura": {
-    image: "/industry-agriculture.webp",
+    image: tractor,
     alt: "Maquinaria industrial y agrícola"
   },
   "moda y accesorios": {
-    image: "/fashion-accessories.webp",
+    image: dress,
     alt: "Moda y accesorios de tendencia"
   },
   "motor y accesorios": {
-    image: "/engine-accessories.webp",
+    image: traffic,
     alt: "Accesorios para motor y recambios"
   },
   "hogar y jardín": {
-    image: "/home-garden.webp",
+    image: garden,
     alt: "Todo para tu hogar y jardín"
   },
   "niños y bebés": {
-    image: "/kids-babyes.webp",
+    image: kids,
     alt: "Productos para niños y bebés"
   },
   "otros": {
-    image: "/others.webp",
+    image: others,
     alt: "Otras categorías de productos"
   },
   "servicios": {
-    image: "/services.webp",
+    image: services,
     alt: "Servicios profesionales en Vento"
   },
   "tecnología y electrónica": {
-    image: "/electronics.webp",
+    image: tech,
     alt: "Lo último en tecnología y electrónica"
   },
 };
+
+export const CATEGORY_GROUPS = [
+  {
+    title: "Todo lo que necesitas para tus mejores hábitos",
+    description: "Invierte en tu bienestar y tiempo libre.",
+    items: ["bicicletas", "cine, libros y música", "deporte y ocio", "tecnología y electrónica", "niños y bebés"]
+  },
+  {
+    title: "Muévete a tu manera",
+    description: "Vehículos, recambios y oportunidades para despegar.",
+    items: ["coches", "motos", "motor y accesorios", "otros", "empleo"]
+  },
+  {
+    title: "Equipa tu hogar y proyectos",
+    description: "Desde reformas en casa hasta maquinaria especializada.",
+    items: ["hogar y jardín", "electrodomésticos", "construcción y reformas", "industria y agricultura", "servicios"]
+  },
+  {
+    title: "Estilo y Coleccionismo",
+    description: "Objetos con historia y la moda que mejor te sienta.",
+    items: ["moda y accesorios", "coleccionismo"]
+  }
+];
 
 export const DEFAULT_CATEGORY_CONFIG: CategoryConfig = {
   image: "/electronics.webp",

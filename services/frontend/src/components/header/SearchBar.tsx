@@ -33,7 +33,7 @@ export const SearchBar = () => {
         onChange={(event) => setKeywords(event.target.value)}
         placeholder="Buscar productos"
         aria-label="Buscar productos"
-        className="w-full h-12 hover:border-slate-600 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 shadow-sm outline-none transition focus:border-slate-600 focus:ring-2 focus:ring-slate-200"
+        className="min-w-24 w-full h-8 hover:border-slate-600 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 shadow-sm outline-none transition focus:border-slate-600 focus:ring-2 focus:ring-slate-200"
       />
     </form>
   );
