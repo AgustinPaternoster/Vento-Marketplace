@@ -1,4 +1,4 @@
-import logo from "../../../assets/images/logo/vento-small.webp"
+import logo from "../../../assets/images/logo/vento-icon.webp"
 import logoGithub from "../../../assets/images/logo/github.png"
 import { useNavigate } from 'react-router'
 

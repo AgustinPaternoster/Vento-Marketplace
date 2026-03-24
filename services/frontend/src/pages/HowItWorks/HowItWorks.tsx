@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import logo from "../../../assets/images/logo/logo_pluri_final.svg"; // Ajusta la ruta si es necesario
+import logo from "../../../assets/images/logo/vento-name-small.webp"; // Ajusta la ruta si es necesario
 
 export const HowItWorks = () => {
   const [activeTab, setActiveTab] = useState<'sell' | 'buy'>('sell');

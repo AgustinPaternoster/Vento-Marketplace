@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import logo from "../../../assets/images/logo/logo_pluri_final.svg";
+import logo from "../../../assets/images/logo/vento-name-small.webp";
 
 export const TermsAndConditions = () => {
   const [activeSection, setActiveSection] = useState('introduccion');
