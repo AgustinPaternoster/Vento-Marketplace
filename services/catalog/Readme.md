@@ -270,29 +270,35 @@
 
 * **Ruta:** `GET /listings/:id`
 * **Descripción:** Retorna el producto (anuncio) solicitado.
-* **Request de ejemplo:** `GET https://localhost:8443/api/catalog/listings/6aede4d9-ba5e-43ab-97ce-0256826a75c8`
+* **Request de ejemplo:** `GEThttps://localhost:8443/api/catalog/listings/1bd1e4bd-9e5f-4340-8143-2e1fa1126e11`
 * **Response:**
 
 ```json
 {
   "status": "success",
   "data": {
-    "id": "6aede4d9-ba5e-43ab-97ce-0256826a75c8",
+    "id": "1bd1e4bd-9e5f-4340-8143-2e1fa1126e11",
     "userId": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
-    "title": "Cortacésped Eléctrico",
-    "description": "Potencia 1200W, ideal para jardines pequeños.",
-    "state": "pending",
-    "price": 75,
-    "createdAt": "2026-03-17T15:07:49.715Z",
-    "latitude": -3.159263442773359,
-    "longitude": 40.64032984815505,
-    "categoryId": 273,
-    "categoryName": "Maquinaria de jardín",
+    "title": "Updating new article =2=",
+    "description": "this is a test for update article",
+    "state": "sold",
+    "price": 100,
+    "createdAt": "2026-03-23T08:21:08.732Z",
+    "latitude": -3.68834,
+    "longitude": 41.43355,
+    "categoryId": 140,
+    "categoryName": "Calzado",
     "wishlist": "false",
+    "review": {
+      "buyerId": "5e89669e-5e04-4860-8451-b3b0d2d2a45d",
+      "stars": 1,
+      "review": "UN FRACASO TOTAL , NO REPITO",
+      "createdAt": "2026-03-23T09:50:02.570Z"
+    },
     "photos": [
-      { "photoId": 58, "path": "c7a3d4e5-1b2c-468d-1d9e-0f2a3b4c5d6e.webp", "position": 1 },
-      { "photoId": 59, "path": "d8b4e5f6-2c3d-479e-2e0f-1a3b4c5d6e7f.webp", "position": 2 },
-      { "photoId": 60, "path": "e9c5f6a7-3d4e-480f-3f1a-2b4c5d6e7f8a.webp", "position": 3 }
+      { "photoId": 2429, "path": "47e1f2b3-a5c6-4b7d-8e9f-0a1b2c3d4e5f.webp", "position": 1 },
+      { "photoId": 2430, "path": "47e1f2b3-a5c6-4b7d-8e9f-0a1b2c3d4e5.webp", "position": 2 },
+      { "photoId": 2431, "path": "f5e4d3c2-b1a0-4987-8675-43210fedcba9.webp", "position": 3 }
     ]
   }
 }
@@ -455,20 +461,22 @@
 {
   "status": "success",
   "data": {
-    "id": "fc82d7cb-c5a7-4959-b34d-76b672816d3c",
-    "title": "Cámara Digital 24MP",
-    "description": "Cámara compacta con zoom óptico 3x.",
+    "id": "f231c3a2-2292-49ab-aa10-ecec36e93df4",
+    "userId": "7b11d33c-1d0c-4c6e-8e8e-c90a2334f55a",
+    "title": "iPhone 13 Pro 128GB",
+    "description": "Poco uso, salud de batería al 90%. Sin arañazos.",
     "state": "pending",
-    "price": 120,
-    "createdAt": "2026-03-11T16:09:29.512Z",
-    "latitude": 41.386837644805055,
-    "longitude": 2.149568094810268,
-    "categoryId": 183,
-    "categoryName": "Cámaras",
+    "price": 650,
+    "createdAt": "2026-03-23T08:17:33.799Z",
+    "latitude": 41.379597693630785,
+    "longitude": 2.1303063187446023,
+    "categoryId": 189,
+    "categoryName": "Smartphones",
+    "reviewAvg": 0,
     "photos": [
-      { "photoId": 25, "path": "b9c8d7e6-f5a4-3210-b1c2-d3e4f5a6b7c8.webp", "position": 1 },
-      { "photoId": 26, "path": "0a1b2c3d-4e5f-6789-abcd-ef0123456789.webp", "position": 2 },
-      { "photoId": 27, "path": "5f4e3d2c-1b0a-9876-5432-10fedcba9876.webp", "position": 3 }
+      { "photoId": 4, "path": "e4d1f2b3-a5c6-4b7d-8e9f-0a1b2c3d4e5f.webp", "position": 1 },
+      { "photoId": 5, "path": "bc8a7d6e-5f4b-4a3d-9c2b-1a0e9d8c7b6a.webp", "position": 2 },
+      { "photoId": 6, "path": "f5e4d3c2-b1a0-4987-8675-43210fedcba9.webp", "position": 3 }
     ]
   }
 }
@@ -491,7 +499,7 @@
 * **Paginación:** `page` (número de página) – trae 9 anuncios por página.
 
 
-* **Request de ejemplo 1:** `GET https://localhost:8443/api/catalog/listings/search?categoryId=4&minPrice=10&maxPrice=200&orderBy=price_low_to_high&page=0`
+* **Request de ejemplo :** `GET https://localhost:8443/api/catalog/listings/search?categoryId=4&minPrice=10&maxPrice=200&orderBy=price_low_to_high&page=0`
 * **Response:**
 
 ```json
@@ -506,12 +514,13 @@
         "description": "Vestido ligero, talla S. Ideal para vacaciones.",
         "state": "pending",
         "price": 25,
-        "createdAt": "2026-03-17T15:07:49.715Z",
+        "createdAt": "2026-03-23T08:17:33.799Z",
         "latitude": 1.1873925445942384,
         "longitude": 41.10865808229092,
         "categoryId": 139,
         "categoryName": "Ropa",
         "wishlist": "false",
+        "reviewAvg": 0,
         "photos": [
           { "photoId": 19, "path": "c0ffee11-bb22-3344-5566-778899aabbcc.webp", "position": 1 },
           { "photoId": 20, "path": "f0f0f0f0-e1e1-d2d2-c3c3-b4b4a5a59696.webp", "position": 2 },
@@ -519,22 +528,23 @@
         ]
       },
       {
-        "id": "1bb90b48-e80b-4205-a6f6-25088bec0fe8",
-        "userId": "5e89669e-5e04-4860-8451-b3b0d2d2a45d",
-        "title": "Chaqueta Vaquera Vintage",
-        "description": "Chaqueta azul clásica, talla M. Muy buen estado.",
+        "id": "f6bf69a5-ecb6-40ae-9318-6728ae52dc9a",
+        "userId": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+        "title": "Testing new article",
+        "description": "this is a test for new article creation",
         "state": "pending",
-        "price": 45,
-        "createdAt": "2026-03-17T15:07:49.715Z",
-        "latitude": 2.1766729433545158,
-        "longitude": 41.401588306438065,
-        "categoryId": 139,
-        "categoryName": "Ropa",
+        "price": 73,
+        "createdAt": "2026-03-23T08:20:06.970Z",
+        "latitude": -3.68834,
+        "longitude": 41.43355,
+        "categoryId": 140,
+        "categoryName": "Calzado",
         "wishlist": "false",
+        "reviewAvg": 3.3,
         "photos": [
-          { "photoId": 1, "path": "a2d4e1b2-3c4d-4e5f-8a9b-0c1d2e3f4g5h.webp", "position": 1 },
-          { "photoId": 2, "path": "f8e7d6c5-b4a3-4210-9182-73645a5b4c3d.webp", "position": 2 },
-          { "photoId": 3, "path": "bc9a8b7c-6d5e-4f3a-bc2d-1e0f9a8b7c6d.webp", "position": 3 }
+          { "photoId": 61, "path": "47e1f2b3-a5c.webp", "position": 1 },
+          { "photoId": 62, "path": "47e1f2b3-a5c65.webp", "position": 2 },
+          { "photoId": 63, "path": "47e1f2b3-0a1b2c3d4e5.webp", "position": 3 }
         ]
       },
       {
@@ -544,12 +554,13 @@
         "description": "Botas de cuero marrón hechas a mano. Muy resistentes.",
         "state": "pending",
         "price": 85,
-        "createdAt": "2026-03-17T15:07:49.715Z",
+        "createdAt": "2026-03-23T08:17:33.799Z",
         "latitude": 2.0066872057074163,
         "longitude": 41.30781978276308,
         "categoryId": 138,
         "categoryName": "Calzado",
         "wishlist": "false",
+        "reviewAvg": 0,
         "photos": [
           { "photoId": 10, "path": "12345678-abcd-4321-bcde-0987654321fe.webp", "position": 1 },
           { "photoId": 11, "path": "deadbeef-face-4caf-babe-0123456789ab.webp", "position": 2 },
@@ -563,12 +574,13 @@
         "description": "Edición limitada, talla 44. Puestas dos veces.",
         "state": "pending",
         "price": 95,
-        "createdAt": "2026-03-17T15:07:49.715Z",
+        "createdAt": "2026-03-23T08:17:33.799Z",
         "latitude": 2.1599023925879486,
         "longitude": 41.43518010325037,
         "categoryId": 140,
         "categoryName": "Calzado",
-        "wishlist": "true",
+        "wishlist": "false",
+        "reviewAvg": 3.3,
         "photos": [
           { "photoId": 28, "path": "7d8c9b0a-1e2f-3a4b-5c6d-7e8f9a0b1c2d.webp", "position": 1 },
           { "photoId": 29, "path": "2b3c4d5e-6f7a-8b9c-0d1e-2f3a4b5c6d7e.webp", "position": 2 },

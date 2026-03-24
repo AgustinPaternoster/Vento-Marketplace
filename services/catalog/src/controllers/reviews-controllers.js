@@ -2,19 +2,19 @@ import { AppError } from "../utils/app-errors.js";
 
 async function createReviews(request, reply) {
   const { pg } = request.server;
-  const { listingId, stars, review} = request.body
+  const { listingId, stars, review} = request.body;
   const getTransaction = `
     SELECT id , listing_id, buyer_id
     FROM transactions
     WHERE listing_id = $1
-  `
+  `;
   const insertReview = `
     INSERT INTO reviews (listing_id, trasaction_id, buyer_id, stars, review)
     VALUES
     ($1, $2, $3, $4, $5 )
     RETURNING listing_id AS "listingId", buyer_id AS "buyerId", stars,
     review, created_at AS "createdAt";
-  `
+  `;
   try{
     await request.jwtVerify();
     const { id: userId } = request.user;
@@ -23,7 +23,7 @@ async function createReviews(request, reply) {
       throw new AppError(`${listingId} not founded in db`, 'NOT_FOUND');
     if(userId !== transactions[0].buyer_id)
       throw new AppError(`${userId} not allow`, 'FORBIDDEN' );
-    const insertValues = [listingId,transactions[0].id,transactions[0].buyer_id, stars, review]
+    const insertValues = [listingId,transactions[0].id,transactions[0].buyer_id, stars, review];
     const { rows: reviews} = await pg.query(insertReview,insertValues);
     return {"status": "success",  "message": "Review created successfully", "data": reviews[0]};
   }catch(error){
@@ -73,7 +73,7 @@ async function getReviewsByUser(request, reply) {
     FROM reviews AS r
     INNER JOIN listings as l ON l.id = r.listing_id
     where l.user_id = $1
-  `
+  `;
   try{
     const { userId } = request.params;
     const { rows: ownReviews } = await pg.query(getReviews, [userId]);

@@ -84,5 +84,5 @@ const getReviewsByUser = {
         }
 
     }
-}
+};
 export { createReviewsSchema, getReviewsByUser };

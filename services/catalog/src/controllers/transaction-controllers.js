@@ -72,7 +72,7 @@ async function createTransaction(request, reply) {
         }
 
     }finally{
-        client.release()
+        client.release();
     }
 }
 

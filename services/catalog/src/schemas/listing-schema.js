@@ -57,6 +57,7 @@ const objetListingSchema = {
         categoryId: { type: 'integer' },
         categoryName: { type: 'string' },
         wishlist: {type: 'string'},
+        reviewAvg: {type: 'number'},
         review: {
             type: 'object',
             properties: {

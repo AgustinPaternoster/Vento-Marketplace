@@ -17,7 +17,7 @@ async function getListingDetail(request, reply) {
     SELECT buyer_id AS "buyerId", stars, review, created_at AS "createdAt"
     FROM reviews
     WHERE listing_id = $1
-  `
+  `;
   const selectListing =`
     WITH photo_CTE AS (
 
@@ -43,8 +43,8 @@ async function getListingDetail(request, reply) {
         throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND');
     const { rows: review } = await pg.query(selectReview, [idListing]);
     const currentListing = listing[0];
-    currentListing.review = review[0];
-    console.log(currentListing);
+    currentListing.review = review.length != 0 ? review[0] : null ;
+    // console.log(review[0]);
     return{
     "status": "success",
     "data": currentListing
@@ -75,17 +75,23 @@ async function getOwnListings(request, reply) {
     SELECT listing_id , JSON_AGG(JSON_BUILD_OBJECT('photoId', id, 'path' , path, 'position', position) ORDER BY id) AS photos
     FROM photos
     GROUP BY listing_id
- )
- 
+  ),
+  review_average AS (
+    SELECT l.user_id , ROUND(AVG(r.stars),1) AS reviewavg
+    from listings AS l
+    LEFT JOIN reviews AS r ON l.id = r.listing_id 
+    GROUP BY l.user_id)
+
  SELECT l.id , title, description, price, state, l.created_at AS "createdAt", 
       ST_X(location) AS longitude, ST_Y(location) AS  latitude, 
       lc.categorie_id AS "categoryId" , c.name AS "categoryName" , p.photos AS photos,
-      w.id NOTNULL AS wishlist
+      w.id NOTNULL AS wishlist, a.reviewAvg AS "reviewAvg"
     FROM listings AS l
     INNER JOIN listing_categories AS lc ON l.id = lc.listing_id
     INNER JOIN categories AS c ON lc.categorie_id = c.id
     LEFT JOIN wishlists AS w ON l.id = w.listing_id AND w.user_id = $1
     LEFT JOIN photo_CTE p ON l.id = p.listing_id
+    LEFT JOIN review_average AS a ON l.user_id = a.user_id
     WHERE l.user_id = $1 AND l.state != 'cancelled';
   `;
 try{
@@ -420,12 +426,27 @@ async function randomListing(request, reply) {
     WHERE state = 'pending' 
    `;
    const selectRandomListing =`
+    WITH photo_CTE AS (
+
+    SELECT listing_id , JSON_AGG(JSON_BUILD_OBJECT('photoId', id, 'path' , path, 'position', position) ORDER BY id) AS photos
+    FROM photos
+    GROUP BY listing_id
+  ),
+    review_average AS (
+    SELECT l.user_id , ROUND(AVG(r.stars),1) AS reviewavg
+    from listings AS l
+    LEFT JOIN reviews AS r ON l.id = r.listing_id 
+    GROUP BY l.user_id)
+
+
    SELECT l.id , l.user_id AS "userId",  title, description, price, state, created_at AS "createdAt", 
       ST_X(location) AS latitude, ST_Y(location) AS longitude,
-      lc.categorie_id AS "categoryId" , c.name AS "categoryName" 
+      lc.categorie_id AS "categoryId" , c.name AS "categoryName", p.photos AS photos,a.reviewAvg AS "reviewAvg"
     FROM listings AS l
     INNER JOIN listing_categories AS lc ON l.id = lc.listing_id
     INNER JOIN categories AS c ON lc.categorie_id = c.id
+    LEFT JOIN photo_CTE p ON l.id = p.listing_id
+    LEFT JOIN review_average AS a ON l.user_id = a.user_id
     WHERE l.state = 'pending'
     LIMIT 1 OFFSET $1 ;
     `;
@@ -449,16 +470,18 @@ async function searchListing(request, reply) {
 
   const { pg } = request.server;
   const query = request.query;
-  const { sqlbase, photos, select , count, joins, photosJoins, where, orderBy, offset, userData } = await buildSearchQuery(request, query);
+  const { sqlbase, reviewsAvg , photos, select , count, joins, 
+          photosJoins, where, orderBy, offset, userData , reviewsJoins } = await buildSearchQuery(request, query);
   const slqCount = sqlbase + " " + count + " " + joins + " " + where;
-  const sqlSelect = sqlbase + ", " + photos + " " + select + " " +  joins + " " + photosJoins + " " + where + " " + orderBy + " " + offset;
-  // console.log(sqlSelect);
+  const sqlSelect = sqlbase + ", " + reviewsAvg +  ", " + photos + " " + select + " " +  joins + " " + photosJoins + " " + reviewsJoins + " "   + where + " " + orderBy + " " + offset;
+  console.log(sqlSelect);
   try{
     const { rows: counts } = await pg.query(slqCount,userData.slice(0,userData.length - 1));
     const { rows : listings } = await pg.query(sqlSelect, userData);
     return({"status": "success", "data": {"listings": listings, "total_items": counts}});      
   }catch(error)
   {
+    console.log(error.message);
     reply.status(500).send({
           "status": "error", 
           "message":"Internal Server Error", 
