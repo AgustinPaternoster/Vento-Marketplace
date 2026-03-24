@@ -1,56 +1,33 @@
-import { redirect, type LoaderFunctionArgs } from "react-router";
+import { redirect } from "react-router";
 import httpClient from "../utils/httpClient";
-import {
-  formatProductPageData,
-  type RawListing,
-  type RawUser,
-} from "./productUtils";
+import { formatProductPageData, type RawProduct, type RawUser } from "./productUtils";
 
-
-export const productLoader = async ({ params }: LoaderFunctionArgs) => {
+export const productLoader = async () => {
   try {
+    const productResponse = await httpClient.get("/catalog/listings/random");
+    const product: RawProduct = productResponse.data.data;
 
-    const { id } = params;
-
-    if (!id) {
-      console.warn("No product ID provided");
+    if (!product || !product.id) {
       return redirect("/404");
     }
 
-    const listingResponse = await httpClient.get(`/catalog/listings/${id}`);
-    const rawListing = listingResponse.data.data;
-
-    if (!rawListing || !rawListing.id) {
-      return redirect("/");
+    if (!product.photos || product.photos.length === 0) {
+      console.warn(`Product ${product.id} has no photos, redirecting.`);
+      return redirect("/404");
     }
 
-    // Map snake_case from backend to camelCase
-    const listing: RawListing = {
-      ...rawListing,
-      userId: rawListing.user_id || rawListing.userId,
-      categoryId: rawListing.categorie_id || rawListing.categoryId,
-      categoryName: rawListing.categoryName,
-      createdAt: rawListing.created_at || rawListing.createdAt,
-    };
-
-    /*if (!listing.photos || listing.photos.length === 0) {
-      console.warn(`Listing ${listing.id} has no photos, redirecting.`);
-      return redirect("/");
-    }*/
-
-    const userResponse = await httpClient.get(`/auth/user/${listing.userId}`);
-    const user: RawUser = userResponse.data;
+    const userResponse = await httpClient.get(`/auth/users/${product.userId}`);
+    const user: RawUser = userResponse.data.data;
 
     if (!user) {
-      console.warn(
-        `User ${listing.userId} not found for listing ${listing.id}, redirecting.`,
-      );
-      return redirect("/");
+      console.warn(`User ${product.userId} not found for product ${product.id}, redirecting.`);
+      return redirect("/404");
     }
 
-    return formatProductPageData(listing, user);
+    return formatProductPageData(product, user);
+
   } catch (error) {
     console.error("Failed to load product page data:", error);
-    return redirect("/");
+    return redirect("/404");
   }
 };

@@ -4,10 +4,13 @@ const prisma = new PrismaClient();
 
 //check last conversation
 export const getUserConversation = async (req, reply) => {
-	try {
-		await req.jwtVerify();
-		const userId = req.user.id;
+	const userId = req.headers['x-user-id'];  //only to tester ToDo
 
+	if (!userId){
+		return reply.code(400).send({ error: 'Need to User ID (Header x-user-id)'});
+	}
+
+	try {
 		const chats = await prisma.conversation.findMany({
 			where: {
 				OR: [
@@ -27,10 +30,6 @@ export const getUserConversation = async (req, reply) => {
 	}
 	catch (error) {
 		req.log.error(error);
-		if (error.code === 'FST_JWT_NO_AUTHORIZATION_IN_COOKIE' || error.code === 'FST_JWT_AUTHORIZATION_TOKEN_INVALID') {
-			return reply.code(401).send({ error: 'No autorizado' });
-		}
-
 		return reply.code(500).send({ error: 'Error: Not found chats' });
 	}
 };
@@ -53,15 +52,12 @@ export const getChatHistory = async (req, reply) => {
 
 //Get history from chats-db
 export const createConversation = async (req, reply) => {
-	const {productId, productOwner } = req.body;
+	const {productId, productOwner, buyerId} = req.body;
 
-	if (!productId || !productOwner )
+	if (!productId || !productOwner || !buyerId)
 		return reply.code(400).send( {error: 'Error: Not enough data'} );
 
 	try{
-		await req.jwtVerify();
-		const buyerId = req.user.id;
-
 		let conversation = await prisma.conversation.findFirst({
 			where: {
 				productId,
@@ -84,31 +80,5 @@ export const createConversation = async (req, reply) => {
 	catch (error) {
 		req.log.error(error);
 		reply.code(500).send({ error: 'Cant find chat'});
-	}
-};
-
-export const sendMessage = async (req, reply) => {
-	const { conversationId } = req.params;
-	const { content } = req.body;
-
-	if (!content) {
-		return reply.code(400).send({ error: 'Message content is required' });
-	}
-
-	try {
-		await req.jwtVerify();
-		const userId = req.user.id;
-
-		const newMessage = await prisma.message.create({
-			data: {
-				conversationId,
-				senderId: userId,
-				content
-			}
-		});
-		return reply.code(201).send(newMessage);
-	} catch (error) {
-		req.log.error(error);
-		return reply.code(500).send({ error: 'Error sending message' });
 	}
 };

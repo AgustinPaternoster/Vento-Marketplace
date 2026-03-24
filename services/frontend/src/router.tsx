@@ -11,7 +11,7 @@ import { Login } from './pages/Login';
 import { loginAction } from './pages/Login.action';
 import { Register } from './pages/Register';
 import { registerAction } from './pages/Register.action';
-import { MyProducts, myProductsLoader } from './pages/MyProducts';
+import { MyProducts } from './pages/MyProducts';
 import { Favorites, favoritesLoader } from './pages/Favorites';
 import { Profile } from './pages/Profile';
 import { CreateProduct } from './pages/CreateProduct';
@@ -26,8 +26,6 @@ import { ScrollToTop } from './components/ScrollToTop';
 import { Help } from './pages/Help';
 import { Rules } from './pages/Rules';
 import { SafetyTips } from './pages/SafetyTips';
-import { sellerLoader } from './pages/sellerLoader';
-import { SellerProfile } from './pages/SellerProfile';
 
 const GlobalScrollWrapper = () => (
   <>
@@ -35,7 +33,6 @@ const GlobalScrollWrapper = () => (
     <Outlet />
   </>
 );
-
 
 export const router = createBrowserRouter([
   {
@@ -60,14 +57,33 @@ export const router = createBrowserRouter([
         element: <Search />,
         loader: searchLoader,
       },
-      {
-        path: "user/:id",
-        element: <SellerProfile />,
-        loader: sellerLoader,
-      },
     ],
   },
-
+  {
+    path: '/terms',
+    element: <TermsAndConditions />
+  },
+  {
+    path: '/about',
+    element: <About />
+      
+  },
+  {
+    path: '/howitworks',
+    element: <HowItWorks />
+  },
+  {
+    path: '/help',
+    element: <Help />
+  },
+  {
+    path: '/safetytips',
+    element: <SafetyTips />
+  },
+  {
+    path: '/rules',
+    element: <Rules />
+  },
   {
     element: <ProtectedLayout />,
     children: [
@@ -81,7 +97,6 @@ export const router = createBrowserRouter([
           {
             path: 'my-products',
             element: <MyProducts />,
-            loader: myProductsLoader,
           },
           {
             path: 'favorites',

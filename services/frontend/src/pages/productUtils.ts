@@ -1,5 +1,5 @@
 import placeholderProductImage from "/placeholder-product.webp"
-export interface RawListing {
+export interface RawProduct {
   id: string;
   userId: string;
   title: string;
@@ -17,15 +17,8 @@ export interface RawListing {
 export interface RawUser {
   id: string;
   name: string;
-  lastNames?: string;
-  email?: string;
-  avatarUrl?: string | null;
-  isPublicView?: boolean;
-  isOwnerView?: boolean;
-  coordinates?: {
-    lat: number;
-    lng: number;
-  };
+  email: string;
+  created_at: string;
 }
 
 export interface ProductDetail {
@@ -67,35 +60,34 @@ const formatDate = (dateString: string) => {
 };
 
 export const formatProductPageData = (
-  listing: RawListing,
+  product: RawProduct,
   user: RawUser
 ): ProductDetail => {
   const baseUrl = import.meta.env.VITE_API_URL ?? "/api";
   
-  // Format image URLs
-  const images = (listing.photos ?? [])
+  const images = (product.photos ?? [])
     .sort((a, b) => a.position - b.position)
     .map((photo) => `${baseUrl}/media/${photo.path}`);
 
   return {
-    id: listing.id,
-    title: listing.title,
-    description: listing.description,
-    priceFormatted: formatCurrency(listing.price),
+    id: product.id,
+    title: product.title,
+    description: product.description,
+    priceFormatted: formatCurrency(product.price),
     category: {
-      id: listing.categoryId,
-      name: listing.categoryName,
+      id: product.categoryId,
+      name: product.categoryName,
     },
     location: {
-      lat: listing.latitude,
-      lng: listing.longitude,
+      lat: product.latitude,
+      lng: product.longitude,
     },
-    images: images.length > 0 ? images : ["/placeholder-product.webp"],
+    images: images.length > 0 ? images : [placeholderProductImage],
     seller: {
       id: user.id,
       name: user.name,
-      memberSince: "Miembro", 
+      memberSince: `Miembro desde ${new Date(user.created_at).getFullYear()}`,
     },
-    createdAtFormatted: formatDate(listing.createdAt),
+    createdAtFormatted: formatDate(product.createdAt),
   };
 };
