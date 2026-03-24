@@ -84,6 +84,7 @@ function buildWhereClause(query, state, sqlData){
         get maxPrice() {return `price <= ${parameters}`;},
         get timeFilter() { return `created_at >= CURRENT_DATE - (INTERVAL '1 DAYS' * ${parameters} )`;},
         get keywords() {return `to_tsvector('spanish', coalesce(l.title, '') || ' ' || coalesce(l.description, '')) @@ plainto_tsquery('spanish', ${parameters})`;}
+
     };
     const timeFilterMap = {
         "today" : 0,

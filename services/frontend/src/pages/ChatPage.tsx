@@ -3,13 +3,16 @@ import { io, Socket } from "socket.io-client";
 import { ChatWindow, type Message } from "../components/chat/ChatWindow";
 import { ChatInput } from "../components/chat/ChatInput";
 import { useAuth } from "../contexts/AuthContext";
+import httpClient from "../utils/httpClient";
 
 interface InboxChat {
   id: string;
   contactName: string;
+  avatar?: string;
   productName: string;
-  lastMessage?: string;
   productImage?: string;
+  lastMessage?: string;
+  productDescription?: string;
 }
 
 export const ChatPage = () => {
@@ -18,176 +21,306 @@ export const ChatPage = () => {
 
   const [inbox, setInbox] = useState<InboxChat[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [activeChatId, setActiveChatId] = useState<string | null >(null);
+  const [activeChatId, setActiveChatId] = useState<string | null>(null);
   const socketRef = useRef<Socket | null>(null);
 
-  //load inbox
+  // 1. Load inbox, user data, and catalog data
   useEffect(() => {
-    if (!currentUserId)
-      return ;
+    if (!currentUserId) return;
+    
     const loadInbox = async () => {
       try {
-        const res = await fetch("https://localhost:8443/api/chat/inbox", {credentials: "include"});
-        if (!res.ok) {
-          throw new Error(`HTTP error! status: ${res.status}`);
-        }
-        const data = await res.json();
+        const res = await httpClient.get("/chats");
+        const data = await res.data;
+        
         if (Array.isArray(data)) {
-          setInbox(data);
-          if (data.length > 0 && !activeChatId) {
-            setActiveChatId(data[0].id);
+          const formattedInbox = await Promise.all(data.map(async (chat: any) => {
+            const otherUserId = chat.buyerId === currentUserId ? chat.productOwner : chat.buyerId;
+            
+            // Default UI texts in Spanish
+            let contactName = chat.buyerId === currentUserId ? "Vendedor" : "Comprador";
+            let avatar = undefined;
+            let productName = `Producto ID: ${chat.productId}`;
+            let productImage = undefined;
+            let productDescription = "Sin descripción";
+
+            // Fetch user data from Auth service
+            try {
+              const userRes = await httpClient.get(`/auth/user/${otherUserId}`);
+              const userData = userRes.data.user || userRes.data.data || userRes.data; 
+              
+              if (userData) {
+                contactName = userData.name ? `${userData.name} ${userData.last_names || ''}`.trim() : contactName;
+                const rawAvatar = userData.avatar_url || userData.avatarUrl || userData.avatar;
+                if (rawAvatar) {
+                  if (rawAvatar.startsWith('http')) {
+                    avatar = rawAvatar;
+                  } else if (rawAvatar.startsWith('/api/media')) {
+                    avatar = `https://localhost:8443${rawAvatar}`;
+                  } else {
+                    const cleanPath = rawAvatar.startsWith('/') ? rawAvatar.slice(1) : rawAvatar;
+                    avatar = `https://localhost:8443/api/media/${cleanPath}`;
+                  }
+                }
+              }
+            } catch (e) {
+              console.warn("Failed to load user profile for ID:", otherUserId);
+            }
+
+            // Fetch product data from Catalog service
+            try {
+              const productRes = await httpClient.get(`/catalog/listings/${chat.productId}`);
+              const productData = productRes.data.data;
+              
+              if (productData) {
+                productName = productData.title || productName;
+                productDescription = productData.description || productDescription;
+                
+                if (productData.photos && Array.isArray(productData.photos) && productData.photos.length > 0) {
+                  const rawPath = productData.photos[0].path;
+                  
+                  if (rawPath.startsWith('http')) {
+                    productImage = rawPath;
+                  } else if (rawPath.startsWith('/api/media')) {
+                    productImage = `https://localhost:8443${rawPath}`;
+                  } else {
+                    const cleanPath = rawPath.startsWith('/') ? rawPath.slice(1) : rawPath;
+                    productImage = `https://localhost:8443/api/media/${cleanPath}`;
+                  }
+                }
+              }
+            } catch (e) {
+              console.warn("Failed to load product details for ID:", chat.productId);
+            }
+
+            return {
+              id: chat.id,
+              contactName,
+              avatar,
+              productName,
+              productImage,
+              productDescription,
+              lastMessage: chat.messages && chat.messages.length > 0 ? chat.messages[0].content : "Sin mensajes",
+            };
+          }));
+          
+          setInbox(formattedInbox);
+          if (formattedInbox.length > 0 && !activeChatId) {
+            setActiveChatId(formattedInbox[0].id);
           }
-        } else if (data && Array.isArray(data.data)) {
-          setInbox(data.data);
-          if (data.data.length > 0 && !activeChatId) {
-            setActiveChatId(data.data[0].id);
-          }
-        } else {
-           console.error("Estructura de inbox no reconocida:", data);
-           setInbox([]);
         }
       } catch (err) {
-        console.error("Error charging inbox: ", err);
+        console.error("Error fetching inbox data:", err);
       }
     };
     loadInbox();
   }, [currentUserId, activeChatId]);
 
-  //load history and connect with socket
+  // 2. Load chat history and establish Socket.IO connection
   useEffect(() => {
-    if (!currentUserId || !activeChatId)
-      return ;
-
-    //Get history from http request
+    if (!currentUserId || !activeChatId) return;
+    
     const loadHistory = async () => {
       try {
-        const res = await fetch(`https://localhost:8443/api/chat/messages/${activeChatId}`, {credentials:"include"});
-        const data = await res.json();
-        setMessages(data);
+        const res = await httpClient.get(`/chats/${activeChatId}/messages`);
+        const data = await res.data;
+
+        const formattedMessages = data.map((msg: any) => ({
+          id: msg.id,
+          text: msg.content,
+          senderId: msg.senderId,
+          time: new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          status: msg.read ? "read" : "sent",
+        }));
+        setMessages(formattedMessages);
+        
+        if (socketRef.current) {
+           socketRef.current.emit("mark_as_read", { conversationId: activeChatId });
+        }
       } catch (err) {
-        console.error("Error loading history: ", err);
+        console.error("Error fetching chat history:", err);
       }
     };
 
     loadHistory();
 
-    // Connected WebSocket to Gateway
-    socketRef.current = io("https://localhost:8443", {
+    // Initialize WebSocket connection
+    socketRef.current = io("/", {
       withCredentials: true,
-      path: "/api/chat/socket.io",
+      path: "/socket.io",
     });
 
     const socket = socketRef.current;
 
     socket.on("connect", () => {
-      console.log("Connecting with chat: ", socket.id);
-      socket.emit("join_chat", { chatId: activeChatId });
+      socket.emit("join_conversation", { conversationId: activeChatId });
     });
 
-    // Listening new messages
-    socket.on("receive_message", (incomingMessage: Message) => {
-      setMessages((prev) => [...prev, incomingMessage]);
-      socket.emit("mark_as_read", { messageId: incomingMessage.id, chatId: activeChatId });
+    socket.on("error_message", (err) => console.error("WebSocket error received:", err));
+
+    // Listen for incoming messages
+    socket.on("new_message", (incomingMsg: any) => {
+      const formattedMsg: Message = {
+        id: incomingMsg.id,
+        text: incomingMsg.content,
+        senderId: incomingMsg.senderId,
+        time: new Date(incomingMsg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        status: "sent"
+      };
+      
+      setMessages((prev) => {
+        // Prevent duplicate rendering for the sender's optimistic UI update
+        if (formattedMsg.senderId === currentUserId) {
+          const isOptimisticMessage = prev.find(m => m.text === formattedMsg.text && m.id !== formattedMsg.id);
+          
+          if (isOptimisticMessage) {
+            return prev.map(m => m.id === isOptimisticMessage.id ? formattedMsg : m);
+          }
+        }
+        return [...prev, formattedMsg];
+      });
+
+      // Mark incoming messages as read
+      if (incomingMsg.senderId !== currentUserId) {
+         socket.emit("mark_as_read", { conversationId: activeChatId });
+      }
     });
 
-    // 3. Update "Double Check"
-    socket.on("messages_read_by_other", ({ chatId }) => {
-      if (chatId === activeChatId) {
+    // Update message status to read
+    socket.on("message_read", ({ by }) => {
+      if (by !== currentUserId) {
         setMessages((prev) =>
           prev.map(msg => msg.senderId === currentUserId ? { ...msg, status: "read" } : msg)
         );
       }
     });
-    //clean and change chat
+
+    // Cleanup on unmount or chat change
     return () => {
       socket.disconnect();
     };
   }, [activeChatId, currentUserId]);
 
-  const handleSendMessage = (text: string) => {
-    if (!currentUserId || !activeChatId)
-      return;
+  const handleSendMessage = async (text: string) => {
+    if (!currentUserId || !activeChatId) return;
 
-    const newMessage: Message = {
-      id: Date.now().toString(), //UUID
+    // Optimistic UI update
+    const localMessages: Message = {
+      id: Date.now().toString(),
       text,
       senderId: currentUserId,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       status: "sent",
     };
 
-    setMessages((prev) => [...prev, newMessage]); //Update UI
-
+    setMessages((prev) => [...prev, localMessages]);
+    
     if (socketRef.current) {
       socketRef.current.emit("send_message", {
-        chatId: activeChatId,
-        message: newMessage
+        conversationId: activeChatId,
+        content: text,
+        type: "TEXT", 
       });
+    } else {
+      console.error("Socket is not connected. Message dispatch failed.");
     }
   };
 
   if (isLoading)
-    return  <div className="flex h-[calc(100vh-64px)] items-center justify-center bg-slate-50"><p className="text-slate-500">Loading user...</p></div>;
+    return  <div className="flex h-[calc(100vh-64px)] items-center justify-center bg-slate-50"><p className="text-slate-500">Cargando usuario...</p></div>;
   if (!isAuthenticated || !currentUserId)
-    return <div className="flex h-[calc(100vh-64px)] items-center justify-center bg-slate-50"><p className="text-rose-500">You need sign up</p></div>;
+    return <div className="flex h-[calc(100vh-64px)] items-center justify-center bg-slate-50"><p className="text-rose-500">Necesitas iniciar sesión</p></div>;
+
+  const activeChatDetails = inbox.find(c => c.id === activeChatId);
 
   return (
     <div className="flex h-[calc(100vh-64px)] w-full overflow-hidden bg-white text-slate-800">
-
-      {/* Inbox */}
+      
+      {/* Sidebar: Inbox List */}
       <div className="hidden w-1/3 max-w-sm flex-col border-r border-slate-200 md:flex">
         <div className="p-4 border-b border-slate-200"><h2 className="font-semibold">Inbox</h2></div>
         <div className="flex-1 overflow-y-auto">
           {inbox.length === 0 ? (
-            <p className="p-4 text-sm text-slate-400 text-center mt-4">Don't have any conversation</p>
+            <p className="p-4 text-sm text-slate-400 text-center mt-4">No tienes conversaciones</p>
           ): (inbox.map((chat) => (
             <div
               key={chat.id}
               onClick={() => setActiveChatId(chat.id)}
-              className={`p-4 border-l-4 cursor-pointer transition
-                ${activeChatId === chat.id ? "border-teal-500 bg-stale-50": "border-transparent hover:bg-slate-50"}`}
+              className={`p-4 border-l-4 cursor-pointer transition flex gap-3
+                ${activeChatId === chat.id ? "border-teal-500 bg-slate-50": "border-transparent hover:bg-slate-50"}`}
             >
-              <div className="flex justify-between items-center mb-1">
-                <p className="font-medium">{chat.contactName}</p>
+              {/* User Avatar */}
+              <div className="w-14 h-14 rounded-full bg-slate-200 flex-shrink-0 overflow-hidden flex items-center justify-center relative shadow-sm border border-slate-100">
+                
+                {/* Fallback initial character */}
+                <span className="text-slate-500 font-bold text-xl absolute">
+                  {chat.contactName.charAt(0).toUpperCase()}
+                </span>
+                
+                {/* User image (hides on error to reveal fallback) */}
+                {chat.avatar && (
+                  <img 
+                    src={chat.avatar} 
+                    alt={chat.contactName} 
+                    className="w-full h-full object-cover relative z-10" 
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                )}
               </div>
-              <p className="text-xs text-slate-500 truncate">{chat.productName}</p>
-              {chat.lastMessage && <p className="text-xs text.slate-500 truncate mt-1">{chat.lastMessage}</p>}
+              
+              <div className="flex-1 min-w-0 flex flex-col justify-center">
+                <p className="font-medium text-sm truncate">{chat.contactName}</p>
+                <p className="text-xs text-slate-500 font-semibold truncate">{chat.productName}</p>
+                {chat.lastMessage && <p className="text-xs text-slate-400 truncate mt-0.5">{chat.lastMessage}</p>}
+              </div>
           </div>
           ))
         )}
         </div>
       </div>
 
-      {/* Center Windows: Chat */}
+      {/* Main Area: Chat Window */}
       <div className="flex flex-1 flex-col relative">
         {activeChatId ? (
           <>
             <ChatWindow
             messages={messages}
-            currentUserId="currentUserId"
-            contactName={inbox.find(c => c.id === activeChatId)?.contactName || "User"}
+            currentUserId={currentUserId}
+            contactName={activeChatDetails?.contactName || "Usuario"}
+            contactAvatar={activeChatDetails?.avatar}
             />
             <ChatInput onSendMessage={handleSendMessage} />
           </>
         ) : (
           <div className="flex flex-1 items-center justify-center text-slate-400">
-            Select one conversation </div>
+            Selecciona una conversación 
+          </div>
         )}
       </div>
 
-      {/* Details */}
+      {/* Sidebar: Product Details */}
       <div className="hidden w-1/4 min-w-[280px] flex-col border-l border-slate-200 bg-slate-50 p-6 lg:flex">
-        {activeChatId ? (
+        {activeChatDetails ? (
           <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm">
-            <div className="h-40 w-full bg-slate-200 relative flex items-end justify-center pb-2">
-              {/*check img*/}
+            <div className="h-48 w-full bg-slate-100 relative flex items-center justify-center overflow-hidden">
+              {activeChatDetails.productImage ? (
+                <img src={activeChatDetails.productImage} alt={activeChatDetails.productName} className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-slate-300 text-sm">Sin imagen</span>
+              )}
             </div>
-          <div className="p-4">
-            <h4 className="font-semibold text-slate-800">
-              {inbox.find(c => c.id === activeChatId)?.productName || "product"}
-            </h4>
+            <div className="p-5">
+              <h4 className="font-bold text-slate-800 text-lg mb-2">
+                {activeChatDetails.productName}
+              </h4>
+              <p className="text-sm text-slate-500 line-clamp-4">
+                {activeChatDetails.productDescription}
+              </p>
             </div>
           </div>
+          
         ) : null}
       </div>
 

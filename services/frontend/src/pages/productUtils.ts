@@ -1,5 +1,5 @@
 import placeholderProductImage from "/placeholder-product.webp"
-export interface RawProduct {
+export interface RawListing {
   id: string;
   userId: string;
   title: string;
@@ -17,8 +17,15 @@ export interface RawProduct {
 export interface RawUser {
   id: string;
   name: string;
-  email: string;
-  created_at: string;
+  lastNames?: string;
+  email?: string;
+  avatarUrl?: string | null;
+  isPublicView?: boolean;
+  isOwnerView?: boolean;
+  coordinates?: {
+    lat: number;
+    lng: number;
+  };
 }
 
 export interface ProductDetail {
@@ -60,34 +67,35 @@ const formatDate = (dateString: string) => {
 };
 
 export const formatProductPageData = (
-  product: RawProduct,
+  listing: RawListing,
   user: RawUser
 ): ProductDetail => {
   const baseUrl = import.meta.env.VITE_API_URL ?? "/api";
   
-  const images = (product.photos ?? [])
+  // Format image URLs
+  const images = (listing.photos ?? [])
     .sort((a, b) => a.position - b.position)
     .map((photo) => `${baseUrl}/media/${photo.path}`);
 
   return {
-    id: product.id,
-    title: product.title,
-    description: product.description,
-    priceFormatted: formatCurrency(product.price),
+    id: listing.id,
+    title: listing.title,
+    description: listing.description,
+    priceFormatted: formatCurrency(listing.price),
     category: {
-      id: product.categoryId,
-      name: product.categoryName,
+      id: listing.categoryId,
+      name: listing.categoryName,
     },
     location: {
-      lat: product.latitude,
-      lng: product.longitude,
+      lat: listing.latitude,
+      lng: listing.longitude,
     },
-    images: images.length > 0 ? images : [placeholderProductImage],
+    images: images.length > 0 ? images : ["/placeholder-product.webp"],
     seller: {
       id: user.id,
       name: user.name,
-      memberSince: `Miembro desde ${new Date(user.created_at).getFullYear()}`,
+      memberSince: "Miembro", 
     },
-    createdAtFormatted: formatDate(product.createdAt),
+    createdAtFormatted: formatDate(listing.createdAt),
   };
 };

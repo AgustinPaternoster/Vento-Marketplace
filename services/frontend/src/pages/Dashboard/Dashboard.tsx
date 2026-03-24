@@ -9,12 +9,10 @@ export const Dashboard = () => {
 
   useEffect(() => {
     if (!isMobile) {
-      // Redirigir a la primera ruta del UserLayout cuando no es mobile
       navigate('/my-products', { replace: true });
     }
   }, [isMobile, navigate]);
 
-  // No renderizar nada mientras redirige
   if (!isMobile) {
     return null;
   }
