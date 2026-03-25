@@ -1,7 +1,6 @@
 import { AppError } from "../utils/app-errors.js";
 
 async function createTransaction(request, reply) {
-    // const { pg } = request.server;
     const client = await request.server.pg.connect();
     const {listingId , sellerId, buyerId, price} = request.body;
     const findListing = `

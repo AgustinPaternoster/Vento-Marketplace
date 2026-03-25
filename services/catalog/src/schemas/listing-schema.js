@@ -131,7 +131,7 @@ const getListingsByUserSchema = {
         500: errorResponseSchema
         }
     }
-}
+};
 
 const getOwnListingsSchema = {
     schema:{

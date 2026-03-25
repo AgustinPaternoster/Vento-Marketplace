@@ -91,4 +91,27 @@ async function getReviewsByUser(request, reply) {
   }
 };
 
-export default {createReviews, getReviewsByUser};
+async function getReviewStatsByUser(request, reply) {
+  const { pg } = request.server;
+  const { userId } = request.params;
+  const getReviewStats = `
+    SELECT l.user_id ,COUNT(r.stars) AS "totalReviews", ROUND(AVG(r.stars),1) AS "reviewAvg"
+    from listings AS l
+    LEFT JOIN reviews AS r ON l.id = r.listing_id 
+    WHERE l.user_id = $1
+    GROUP BY l.user_id
+  `;
+  try{
+    const { rows: reviewStats} = await pg.query(getReviewStats,[userId]);
+    if (reviewStats.length === 0)
+      return{"status": "success", "data": {"user_id":userId ,"totalReviews": 0, "reviewAvg": 0 }};  
+    return{"status": "success", "data": reviewStats[0]};
+  }catch(error){
+    reply.code(500).send({
+            "status":"error", 
+            "message":"Internal server error", 
+            "code":500});  
+  }
+}
+
+export default {createReviews, getReviewsByUser, getReviewStatsByUser};

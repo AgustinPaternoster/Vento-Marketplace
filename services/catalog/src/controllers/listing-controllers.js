@@ -101,7 +101,7 @@ async function getListingsByUser(request,reply) {
     LEFT JOIN photo_CTE p ON l.id = p.listing_id
     LEFT JOIN review_average AS a ON l.user_id = a.user_id
     WHERE l.user_id = $1 AND l.state != 'cancelled';
-  `
+  `;
   try{
     const {rows: userListings} = await pg.query(selectUserListings, [sellerId, userId]);
     return {"status": "success", "data": userListings};

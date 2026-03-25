@@ -902,3 +902,24 @@
   ]
 }
 ```
+
+
+### **obtener estadisticas de reviews por usuario**
+* **Ruta:** `GET /reviews/user/:userId/stats`
+* **Descripción:** Retorna estadisticas de reviews por usario.
+* **Request:**
+* **URL:** `https://localhost:8443/api/catalog/reviews/user/95c3dd7d-9387-4f11-bf6d-14b5057dcda8/stats`
+
+
+* **Response:**
+
+```json
+{
+  "status": "success",
+  "data": {
+    "user_id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+    "totalReviews": 3,
+    "reviewAvg": 3.3
+  }
+}
+```

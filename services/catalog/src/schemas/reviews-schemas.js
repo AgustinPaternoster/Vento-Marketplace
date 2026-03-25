@@ -87,4 +87,35 @@ const getReviewsByUser = {
 
     }
 };
-export { createReviewsSchema, getReviewsByUser };
+
+const getgetReviewStatsByUserSchema = {
+    schema: {
+      params: {
+            type: 'object',
+            required: ['userId'],
+            properties: {
+                userId : {type: 'string' , format: 'uuid'}
+            }
+        },
+        response: {
+            200: {
+                type: 'object',
+                 required: ['status', 'data'],
+                properties: {
+                    status: {type: 'string', const: 'success'},
+                    data: {
+                        type: 'object',
+                        properties: {
+                            user_id: { type: 'string', format: 'uuid' },
+                            totalReviews: {type: 'integer'},
+                            reviewAvg: { type: 'number' },
+                        }
+                    }
+                }   
+            }
+        },
+        500: errorResponseSchema
+    }
+};
+
+export { createReviewsSchema, getReviewsByUser, getgetReviewStatsByUserSchema };
