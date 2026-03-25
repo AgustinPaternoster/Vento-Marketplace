@@ -32,6 +32,7 @@ const createReviewsSchema = {
                         type: 'object',
                         properties: {
                             listingId: {type: 'string' , format: 'uuid'},
+                            title: {type: 'string'},
                             buyerId: {type: 'string' , format: 'uuid'},
                             stars: {type: 'integer'},
                             review: {type: 'string'},
@@ -73,7 +74,8 @@ const getReviewsByUser = {
                                 buyerid: { type: 'string', format: 'uuid' },
                                 stars: {type: 'integer'},
                                 review: { type: 'string' },
-                                createdAt: { type: 'string', format: 'date-time' }
+                                createdAt: { type: 'string', format: 'date-time' },
+                                path: {type: 'string'}
                             }
                         }
                     }

@@ -827,7 +827,7 @@
 }
 ```
 
-## 5. WISHLIST
+## 5. REVIEWS
 
 ### **crea una review**
 * **Ruta:** `POST /reviews`
@@ -862,8 +862,8 @@
 ```
 
 
-### **obtener mis wishlist**
-* **Ruta:** `GET /wishlist/:userId`
+### **obtener reviews por usuario**
+* **Ruta:** `GET /reviews/:userId`
 * **Descripción:** Retorna todas las reviews realizadas a un usuario.
 * **Request:**
 * **URL:** `https://localhost:8443/api/catalog/reviews/a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11`
@@ -876,25 +876,28 @@
   "status": "success",
   "data": [
     {
+      "listingId": "7c3489e9-7d7c-4845-b777-65ac52202969",
+      "buyerid": "5e89669e-5e04-4860-8451-b3b0d2d2a45d",
+      "stars": 4,
+      "review": "todo estupendo , el producto en perfecto estado",
+      "createdAt": "2026-03-23T10:07:41.361Z",
+      "path": "e42f9b8a-1122-4a33-8b44-c55d66e77f88.webp"
+    },
+    {
       "listingId": "68b60ac4-4435-4c68-87b2-709b4094bb8e",
       "buyerid": "5e89669e-5e04-4860-8451-b3b0d2d2a45d",
       "stars": 5,
       "review": "perfercto todo",
-      "createdAt": "2026-03-23T09:49:32.746Z"
+      "createdAt": "2026-03-23T09:49:32.746Z",
+      "path": "47e1f2b3-a5c.webp"
     },
     {
       "listingId": "1bd1e4bd-9e5f-4340-8143-2e1fa1126e11",
       "buyerid": "5e89669e-5e04-4860-8451-b3b0d2d2a45d",
       "stars": 1,
       "review": "UN FRACASO TOTAL , NO REPITO",
-      "createdAt": "2026-03-23T09:50:02.570Z"
-    },
-    {
-      "listingId": "7c3489e9-7d7c-4845-b777-65ac52202969",
-      "buyerid": "5e89669e-5e04-4860-8451-b3b0d2d2a45d",
-      "stars": 4,
-      "review": "todo estupendo , el producto en perfecto estado",
-      "createdAt": "2026-03-23T10:07:41.361Z"
+      "createdAt": "2026-03-23T09:50:02.570Z",
+      "path": "47e1f2b3-a5c6-4b7d-8e9f-0a1b2c3d4e5f.webp"
     }
   ]
 }
