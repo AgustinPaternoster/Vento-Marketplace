@@ -6,7 +6,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import httpClient from '../utils/httpClient';
 import type { Product } from '../types/searchTypes';
 import { useAuth } from '../contexts/AuthContext';
-import { usePendingAction } from '../hooks/use-pending-action';
+import { usePendingAction } from '../hooks/usePendingAction';
 
 const MADRID_CENTER = {
   lat: '40.4168',

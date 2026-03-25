@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useNavigate } from "react-router";
 import { useAuth } from "../contexts/AuthContext";
-import { usePendingAction } from "../hooks/use-pending-action";
+import { usePendingAction } from "../hooks/usePendingAction";
 
 export const AuthLayout = () => {
   const { isLoading, isAuthenticated } = useAuth();

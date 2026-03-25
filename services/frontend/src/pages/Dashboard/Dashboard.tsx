@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { UserSidebar } from '../../components/UserSidebar/UserSidebar';
-import { useIsMobile } from '../../hooks/use-is-mobile';
+import { useIsMobile } from '../../hooks/useIsMobile';
 
 export const Dashboard = () => {
   const navigate = useNavigate();

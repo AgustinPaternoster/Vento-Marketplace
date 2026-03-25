@@ -16,30 +16,16 @@ ls:
   .jpg: snake_case | kebab-case
   .webp: snake_case | kebab-case
 
-  # Regla específica: Componentes Frontend (PascalCase)
-  services/frontend/src/components:
-    .jsx: PascalCase
-    .tsx: PascalCase
-    .vue: PascalCase
-    .dir: PascalCase | kebab-case
-
-  # Regla específica: React Router loaders y actions (PascalCase)
-  services/frontend/src/pages:
-    .loader.ts: PascalCase
-    .action.ts: PascalCase
-    .tsx: PascalCase
-    .dir: PascalCase | kebab-case
-
-  # Regla específica: TypeScript types (camelCase)
-  services/frontend/src/types:
-    .ts: camelCase
-    .d.ts: camelCase
-    .dir: kebab-case
-
-  # Regla específica: Utilities (camelCase)
-  services/frontend/src/utils:
-    .ts: camelCase
-    .dir: kebab-case
+  # Regla específica: Todo código del frontend en src
+  services/frontend/src:
+    .js: PascalCase | camelCase
+    .jsx: PascalCase | camelCase
+    .ts: PascalCase | camelCase
+    .tsx: PascalCase | camelCase
+    .d.ts: PascalCase | camelCase
+    .loader.ts: PascalCase | camelCase
+    .action.ts: PascalCase | camelCase
+    .vue: PascalCase | camelCase
 
 ignore:
   - .git

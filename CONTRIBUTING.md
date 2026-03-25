@@ -85,16 +85,18 @@ async function processTransaction(sellerId, productId) {
 
 ### Commit Messages (Conventional Commits):
 The golden rule: **One commit = One logical unit of work.**
-Format: `<type>: brief description in lowercase`.
-*   `feat`: New functionality (e.g., `feat: add product upload for sellers`).
-*   `fix`: Bug fix (e.g., `fix: header responsive issue`).
-*   `docs`: Documentation changes (e.g., `docs: update contributing guide`).
-*   `refactor`: Code changes that neither fix a bug nor add a feature (e.g., `refactor: simplify price calculation logic`).
+Format: `<type>: subject`.
+*   `<type>` must be lowercase (e.g., `feat`, `fix`, `docs`, `refactor`, `wip`).
+*   `<subject>` can start with lowercase or uppercase.
+*   `feat`: New functionality (e.g., `feat: add product upload for sellers` or `feat: Add product upload for sellers`).
+*   `fix`: Bug fix (e.g., `fix: header responsive issue` or `fix: Header responsive issue`).
+*   `docs`: Documentation changes (e.g., `docs: update contributing guide` or `docs: Update contributing guide`).
+*   `refactor`: Code changes that neither fix a bug nor add a feature (e.g., `refactor: simplify price calculation logic` or `refactor: Simplify price calculation logic`).
 
 ### Exceptions (WIP):
 Commits can be pushed to continue work on another machine or to get help.
-*   Use the **WIP** (Work In Progress) prefix.
-*   Example: `git commit -m "WIP: product upload form (halfway through styling)"`.
+*   Use the **wip** (Work In Progress) prefix.
+*   Example: `git commit -m "wip: Product upload form (halfway through styling)"`.
 *   *Note: Clean up or squash these commits once the logical unit is complete.*
 
 ---

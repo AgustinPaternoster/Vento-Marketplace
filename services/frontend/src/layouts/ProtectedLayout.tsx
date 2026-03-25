@@ -1,7 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../contexts/AuthContext';
 import { Header } from '../components/header/Header';
-import { usePendingAction } from '../hooks/use-pending-action';
+import { usePendingAction } from '../hooks/usePendingAction';
 import { useEffect } from 'react';
 
 export const ProtectedLayout = () => {

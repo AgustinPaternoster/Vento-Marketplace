@@ -39,6 +39,7 @@ help:
 	@echo "$(BOLD)$(CYAN)--- $(NAME) Makefile Help ---$(RESET)"
 	@echo "$(GREEN)make build$(RESET)   : Build images without starting"
 	@echo "$(GREEN)make up$(RESET)      : Start the project in the background"
+	@echo "$(GREEN)make test$(RESET)    : Run same checks as GitHub pipeline"
 	@echo "$(YELLOW)make down$(RESET)    : Stop and remove containers"
 	@echo "$(BLUE)make logs$(RESET)    : Display real-time logs"
 	@echo "$(MAGENTA)make restart$(RESET) : Restart containers"
@@ -96,4 +97,37 @@ ps:
 	@echo "\n$(BOLD)$(CYAN)Container status:$(RESET)"
 	@$(DOCKER) ps
 
-.PHONY: all help build up start stop restart down logs ps
+test:
+	@echo "\n$(BOLD)$(BLUE)Running GitHub pipeline checks locally...$(RESET)"
+	@$(MAKE) test-filenames
+	@$(MAKE) test-filesize
+	@$(MAKE) test-code-style
+	@$(MAKE) test-commits
+	@echo "$(GREEN)$(ICON_OK) All pipeline checks passed.$(RESET)"
+
+test-filenames:
+	@echo "\n$(BOLD)Validating filenames (ls-lint)...$(RESET)"
+	@npx --yes @ls-lint/ls-lint .
+
+test-filesize:
+	@echo "\n$(BOLD)Validating file sizes...$(RESET)"
+	@./.github/scripts/check-file-size.sh
+
+test-code-style:
+	@echo "\n$(BOLD)Installing root dependencies (npm ci)...$(RESET)"
+	@npm ci
+	@echo "\n$(BOLD)Installing frontend dependencies (npm ci)...$(RESET)"
+	@cd services/frontend && npm ci
+	@echo "\n$(BOLD)Running ESLint on tracked root files...$(RESET)"
+	@git ls-files '*.js' '*.mjs' '*.cjs' | xargs -r npx eslint
+	@echo "\n$(BOLD)Running ESLint on tracked frontend files...$(RESET)"
+	@cd services/frontend && git ls-files 'src/**/*.js' 'src/**/*.mjs' 'src/**/*.cjs' 'src/**/*.ts' 'src/**/*.tsx' | xargs -r npx eslint
+	@echo "\n$(BOLD)Running frontend TypeScript check...$(RESET)"
+	@cd services/frontend && npm run typecheck
+
+test-commits:
+	@echo "\n$(BOLD)Validating latest commit message (commitlint)...$(RESET)"
+	@npm install --save-dev @commitlint/config-conventional @commitlint/cli
+	@npx commitlint --from HEAD~1 --to HEAD --verbose
+
+.PHONY: all help build up start stop restart down logs ps test test-filenames test-filesize test-code-style test-commits
