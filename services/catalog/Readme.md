@@ -132,6 +132,99 @@
 
 ## 2. LISTINGS (ANUNCIOS)
 
+### **Obtener anuncios por usuario**
+
+* **Ruta:** `GET /listings/user/:userId`
+* **Descripción:** Retorna todos los del usuario pasado por parametro.
+* **URL:** `https://localhost:8443/api/catalog/listings/user/f47ac10b-58cc-4372-a567-0e02b2c3d479`
+* **Response:**
+
+```json
+{
+  "status": "success",
+  "data": [
+    {
+      "id": "30a3c587-845e-43fe-a496-13d582b89cd4",
+      "title": "Teclado Mecánico RGB",
+      "description": "Teclado gaming con switches azules. Casi nuevo.",
+      "state": "pending",
+      "price": 55,
+      "createdAt": "2026-03-23T08:17:33.799Z",
+      "latitude": 2.0612893317182777,
+      "longitude": 41.369199541973735,
+      "categoryId": 200,
+      "categoryName": "Periféricos",
+      "wishlist": "false",
+      "reviewAvg": 0,
+      "photos": [
+        { "photoId": 7, "path": "a1b2c3d4-e5f6-47a8-b9c0-d1e2f3a4b5c6.webp", "position": 1 },
+        { "photoId": 8, "path": "2d3e4f5a-6b7c-48d9-ae0f-1a2b3c4d5e6f.webp", "position": 2 },
+        { "photoId": 9, "path": "9f8e7d6c-5b4a-4321-9087-654321fedcba.webp", "position": 3 }
+      ]
+    },
+    {
+      "id": "fd896ac9-2ace-4666-985a-999ba2eddd7b",
+      "title": "Altavoz Bluetooth Impermeable",
+      "description": "Altavoz portátil, perfecto para exteriores.",
+      "state": "pending",
+      "price": 30,
+      "createdAt": "2026-03-23T08:17:33.799Z",
+      "latitude": 1.1829036453925956,
+      "longitude": 41.121036346971884,
+      "categoryId": 178,
+      "categoryName": "Altavoces",
+      "wishlist": "false",
+      "reviewAvg": 0,
+      "photos": [
+        { "photoId": 22, "path": "67d8f9e0-a1b2-3c4d-5e6f-7a8b9c0d1e2f.webp", "position": 1 },
+        { "photoId": 23, "path": "1a2b3c4d-5e6f-7081-92a3-b4c5d6e7f8a9.webp", "position": 2 },
+        { "photoId": 24, "path": "f1e2d3c4-b5a6-7890-c1d2-e3f4a5b6c7d8.webp", "position": 3 }
+      ]
+    },
+    {
+      "id": "8aa3a133-e6a7-4640-89d8-b6cda8242d96",
+      "title": "Raqueta de Tenis Wilson",
+      "description": "Modelo Pro Staff. Muy poco uso, incluye funda.",
+      "state": "pending",
+      "price": 80,
+      "createdAt": "2026-03-23T08:17:33.799Z",
+      "latitude": -3.6332254766819783,
+      "longitude": 40.43604370567636,
+      "categoryId": 62,
+      "categoryName": "Tenis y pádel",
+      "wishlist": "false",
+      "reviewAvg": 0,
+      "photos": [
+        { "photoId": 37, "path": "ef8855ba-7a8b-9c9d-4k1l-2a3b4c5d6e7f.webp", "position": 1 },
+        { "photoId": 38, "path": "fa9966cb-8b9c-0d0e-5l2m-3b4c5d6e7f8a.webp", "position": 2 },
+        { "photoId": 39, "path": "0b0077dc-9c0d-1e1f-6m3n-4c5d6e7f8a9b.webp", "position": 3 }
+      ]
+    },
+    {
+      "id": "6477c1e1-e9a9-4937-aa4d-00973a503f06",
+      "title": "Estantería de Madera Maciza",
+      "description": "Madera de pino tratada. 5 baldas amplias.",
+      "state": "pending",
+      "price": 65,
+      "createdAt": "2026-03-23T08:17:33.799Z",
+      "latitude": -3.7490873151645467,
+      "longitude": 40.32912516544735,
+      "categoryId": 235,
+      "categoryName": "Muebles de almacenaje",
+      "wishlist": "false",
+      "reviewAvg": 0,
+      "photos": [
+        { "photoId": 52, "path": "c1a7d8e9-5b6c-402d-5d3e-4f6a7b8c9d0e.webp", "position": 1 },
+        { "photoId": 53, "path": "d2b8e9f0-6c7d-413e-6e4f-5a7b8c9d0e1f.webp", "position": 2 },
+        { "photoId": 54, "path": "e3c9f0a1-7d8e-424f-7f5a-6b8c9d0e1f2a.webp", "position": 3 }
+      ]
+    }
+  ]
+}
+```
+
+
+
 ### **Obtener mis anuncios**
 
 * **Ruta:** `GET /listings/mine`

@@ -44,7 +44,6 @@ async function getListingDetail(request, reply) {
     const { rows: review } = await pg.query(selectReview, [idListing]);
     const currentListing = listing[0];
     currentListing.review = review.length != 0 ? review[0] : null ;
-    // console.log(review[0]);
     return{
     "status": "success",
     "data": currentListing
@@ -65,6 +64,57 @@ async function getListingDetail(request, reply) {
           "code":500});         
     }
   }  
+}
+
+async function getListingsByUser(request,reply) {
+  const { pg } = request.server;
+  const { userId: sellerId} = request.params;
+  let userId = null;
+  try{
+      await request.jwtVerify();
+      userId = request.user.id;
+  }catch(error)
+  {
+      userId = null;
+  }
+  const selectUserListings = `
+  WITH photo_CTE AS (
+
+    SELECT listing_id , JSON_AGG(JSON_BUILD_OBJECT('photoId', id, 'path' , path, 'position', position) ORDER BY id) AS photos
+    FROM photos
+    GROUP BY listing_id
+  ),
+  review_average AS (
+    SELECT l.user_id , ROUND(AVG(r.stars),1) AS reviewavg
+    from listings AS l
+    LEFT JOIN reviews AS r ON l.id = r.listing_id 
+    GROUP BY l.user_id)
+
+ SELECT l.id , title, description, price, state, l.created_at AS "createdAt", 
+      ST_X(location) AS longitude, ST_Y(location) AS  latitude, 
+      lc.categorie_id AS "categoryId" , c.name AS "categoryName" , p.photos AS photos,
+      w.id NOTNULL AS wishlist, a.reviewAvg AS "reviewAvg"
+    FROM listings AS l
+    INNER JOIN listing_categories AS lc ON l.id = lc.listing_id
+    INNER JOIN categories AS c ON lc.categorie_id = c.id
+    LEFT JOIN wishlists AS w ON l.id = w.listing_id AND w.user_id = $2
+    LEFT JOIN photo_CTE p ON l.id = p.listing_id
+    LEFT JOIN review_average AS a ON l.user_id = a.user_id
+    WHERE l.user_id = $1 AND l.state != 'cancelled';
+  `
+  try{
+    const {rows: userListings} = await pg.query(selectUserListings, [sellerId, userId]);
+    return {"status": "success", "data": userListings};
+  }catch(error){
+    console.log(error.message);
+    switch (error.code){
+      default:
+        reply.code(500).send({
+            "status":"error", 
+            "message":"Internal server error", 
+            "code":500});  
+    }
+  }
 }
 
 async function getOwnListings(request, reply) {
@@ -99,9 +149,7 @@ try{
     const { id } = request.user;
     const { rows: ownListings } = await pg.query(selectUserListings,[id]);
     return {"status": "success", "data": ownListings};
-  }catch(error)
-  {
-    console.log(error.message);
+  }catch(error){
     switch (error.code){
       case "FST_JWT_NO_AUTHORIZATION_IN_COOKIE":
       case "FST_JWT_AUTHORIZATION_TOKEN_INVALID":
@@ -145,7 +193,6 @@ async function getOwnListingsBought(request, reply) {
     const { rows: boughtListing } = await pg.query(selectBoughtListing,[id]);
     return {"status": "success", "data": boughtListing};
   }catch(error){
-    console.log(error.message);
     switch (error.code){
       case "FST_JWT_NO_AUTHORIZATION_IN_COOKIE":
         case "FST_JWT_AUTHORIZATION_TOKEN_INVALID":
@@ -232,7 +279,6 @@ async function createListing(request, reply) {
     await client.query('COMMIT');
     return{"status": "success", "message": "Listing created successfully","data": createListing[0]}; 
   }catch(error){
-    console.log("error: ",error.message);
     await client.query('ROLLBACK');
     switch (error.code){
       case "FST_JWT_NO_AUTHORIZATION_IN_COOKIE":
@@ -302,7 +348,6 @@ async function updateListing(request, reply) {
     await client.query('COMMIT');
     return {"status": "success", "message": "Listing updated successfully", "data": updatedListing[0]};
   }catch(error){
-    console.log(error.message);
     switch (error.code){
     case "22P02":
     case "NOT_FOUND":
@@ -380,7 +425,6 @@ async function deleteListing(request, reply) {
     return {"status": "success", "message": "Listing deleted successfully", "data": deleteListing[0]};
   }catch(error)
   {
-    console.log(error.message);
     switch (error.code){
     case "22P02":
     case "NOT_FOUND":
@@ -474,14 +518,12 @@ async function searchListing(request, reply) {
           photosJoins, where, orderBy, offset, userData , reviewsJoins } = await buildSearchQuery(request, query);
   const slqCount = sqlbase + " " + count + " " + joins + " " + where;
   const sqlSelect = sqlbase + ", " + reviewsAvg +  ", " + photos + " " + select + " " +  joins + " " + photosJoins + " " + reviewsJoins + " "   + where + " " + orderBy + " " + offset;
-  console.log(sqlSelect);
   try{
     const { rows: counts } = await pg.query(slqCount,userData.slice(0,userData.length - 1));
     const { rows : listings } = await pg.query(sqlSelect, userData);
     return({"status": "success", "data": {"listings": listings, "total_items": counts}});      
   }catch(error)
   {
-    console.log(error.message);
     reply.status(500).send({
           "status": "error", 
           "message":"Internal Server Error", 
@@ -548,5 +590,5 @@ async function reserveListing(request, reply) {
 
 
 export default {createListing, updateListing, reserveListing,getOwnListingsSold, getOwnListingsBought,
-                getOwnListings, randomListing, getListingDetail, searchListing, deleteListing};
+                getOwnListings, randomListing, getListingDetail, searchListing, deleteListing, getListingsByUser};
  

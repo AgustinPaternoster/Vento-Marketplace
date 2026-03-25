@@ -107,6 +107,31 @@ const objetListingTransactionsSchema = {
     }   
 };
 
+const getListingsByUserSchema = {
+    schema: {
+        params:{
+            type: 'object',
+            required: ['userId'],
+            properties: {
+            userId : {type: 'string' , format: 'uuid'}
+        }
+    },
+    response: {
+        200: {
+            type: 'object',
+            required: ['status', 'data'],
+            properties: {
+                status: {type: 'string', const: 'success'},
+                data:{
+                    type: 'array',
+                    items: objetListingSchema
+                }
+            }
+        },
+        500: errorResponseSchema
+        }
+    }
+}
 
 const getOwnListingsSchema = {
     schema:{
@@ -411,4 +436,4 @@ const reserveListingSchema = {
 };
 
 export {getOwnListingsSchema, getListingDetailSchema, createListingSchema, updateListingSchema, deleteListingSchema, randomLisitingSchema,
-        searchListingSchema, reserveListingSchema, getOwnListingsSoldSchema, getOwnListingsBoughtSchema};
+        searchListingSchema, reserveListingSchema, getOwnListingsSoldSchema, getOwnListingsBoughtSchema, getListingsByUserSchema};
