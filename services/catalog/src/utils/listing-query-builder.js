@@ -90,7 +90,8 @@ function buildWhereClause(query, state, sqlData){
         "lastWeek": 7,
         "lastMonth": 30
     };
-    filterArr.push("l.state != 'cancelled' AND l.state !='sold'");
+    filterArr.push("l.state NOT IN ('cancelled', 'sold') AND ($1::uuid IS NULL OR l.user_id <> $1)");
+    // filterArr.push("l.state != 'cancelled' AND l.state !='sold'");
     for (const value in filterMap)
         {
             if(Object.hasOwn(query,value))
@@ -149,7 +150,6 @@ function buildOffsetClause(query, state, sqlData)
 
 function buildGeoFilter(query , state ,sqlData)
 {
-    // CHECK econtrolar a traves de fastify si recive long y lat usando 'dependentRequired'
     const parameters = [];
     const geodata= 
     {

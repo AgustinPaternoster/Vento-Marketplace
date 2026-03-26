@@ -4,5 +4,5 @@ VALUES
 ('7b11d33c-1d0c-4c6e-8e8e-c90a2334f55a', 'Elena', 'Soto Vargas', 'esoto@email.com', '$2b$12$9L2k3j4h5g6f7d8s9a', ST_SetSRID(ST_Point(-70.6601, -33.4620), 4326)),
 ('f47ac10b-58cc-4372-a567-0e02b2c3d479', 'Marcos', 'Peña Duarte', 'mpena@email.com', '$2b$12$2P4k5j6h7g8f9d0s1a', ST_SetSRID(ST_Point(-70.6350, -33.4412), 4326)),
 ('2d931510-3970-47ff-8c3b-2c1f62e666a2', 'Lucía', 'Gómez Pardo', 'lgomez@email.com', '$2b$12$Q1wk2j3h4g5f6d7s8a', ST_SetSRID(ST_Point(-70.6525, -33.4378), 4326)),
-('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'Javier', 'Rivas Luna', 'jrivas@email.com', '$2b$12$X5rk6j7h8g9f0d1s2a', ST_SetSRID(ST_Point(-70.6710, -33.4505), 4326))
+('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'Javier', 'Rivas Luna', 'jrivas@email.com', '$2b$10$CAfdhI4GnyUAbbcxtWEe5OdtaA2Kiusrslvgn76R3aOurOtVn9DJi', ST_SetSRID(ST_Point(41.409605, 2.1711319), 4326))
 ON CONFLICT (id) DO NOTHING;
