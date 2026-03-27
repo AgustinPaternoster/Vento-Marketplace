@@ -4,6 +4,7 @@ import { SliderNext } from './assets/SliderNext';
 import { FavoriteIcon } from './assets/FavoriteIcon';
 import { getProductImages } from './utils';
 import { type ProductCardProps } from './types';
+import { formatCurrency } from '../../utils/formatCurrency';
 
 export const ProductCard = ({ product, isFavorite = false, onToggleFavorite }: ProductCardProps) => {
   const { title, price, description, photos } = product;
@@ -87,7 +88,7 @@ export const ProductCard = ({ product, isFavorite = false, onToggleFavorite }: P
       </div>
 
       <div className="p-2">
-        <div className="text-base font-bold text-gray-900 leading-tight">{price} €</div>
+        <div className="text-base font-bold text-gray-900 leading-tight">{formatCurrency(price)}</div>
         <h2 className="text-[14px] font-semibold text-gray-900 truncate mt-1">{title}</h2>
         <h3 className="text-[13px] font-normal text-gray-700 line-clamp-2 mt-0.5">{description}</h3>
         <div className="flex items-center justify-between mt-3">

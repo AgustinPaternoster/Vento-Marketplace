@@ -1,4 +1,6 @@
 import placeholderProductImage from "/placeholder-product.webp"
+import { formatCurrency } from "../utils/formatCurrency";
+
 export interface RawProduct {
   id: string;
   userId: string;
@@ -42,13 +44,6 @@ export interface ProductDetail {
   };
   createdAtFormatted: string;
 }
-
-const formatCurrency = (amount: string | number) => {
-  return new Intl.NumberFormat("es-ES", {
-    style: "currency",
-    currency: "EUR",
-  }).format(Number(amount));
-};
 
 const formatDate = (dateString: string) => {
   const date = new Date(dateString);
