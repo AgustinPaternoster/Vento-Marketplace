@@ -11,7 +11,7 @@ import { Login } from './pages/Login';
 import { loginAction } from './pages/Login.action';
 import { Register } from './pages/Register/Register';
 import { registerAction } from './pages/Register/Register.action';
-import { MyProducts } from './pages/MyProducts';
+import { MyProducts, myProductsLoader } from './pages/MyProducts';
 import { Favorites, favoritesLoader } from './pages/Favorites';
 import { Profile } from './pages/Profile';
 import { CreateProduct } from './pages/CreateProduct';
@@ -97,6 +97,7 @@ export const router = createBrowserRouter([
           {
             path: 'my-products',
             element: <MyProducts />,
+            loader: myProductsLoader,
           },
           {
             path: 'favorites',
