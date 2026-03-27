@@ -1,6 +1,6 @@
 import type { ActionFunctionArgs } from "react-router";
 import axios from "axios";
-import httpClient from "../utils/httpClient";
+import httpClient from "../../utils/httpClient";
 
 type ProductActionError = {
   status: "error";

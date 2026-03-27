@@ -1,57 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Form, useActionData, useSubmit } from "react-router";
-import { ButtonPrimary } from "../components/ButtonPrimary";
-import httpClient from "../utils/httpClient";
-import { useGeolocation } from "../hooks/useGeolocation";
-
-type ProductActionResult =
-  | {
-      status: "error";
-      message: string;
-      code: number;
-    }
-  | {
-      status: "success";
-    }
-  | undefined;
-
-type CategoryNode = {
-  id: number;
-  name: string;
-  subcategories?: CategoryNode[];
-};
+import { ButtonPrimary } from "../../components/ButtonPrimary";
+import { useGeolocation } from "../../hooks/useGeolocation";
+import { useCategories } from "./hooks/useCategories";
+import type { ProductActionResult } from "./types";
 
 export const CreateProduct = () => {
   const actionData = useActionData() as ProductActionResult;
-  const [categories, setCategories] = useState<CategoryNode[]>([]);
-  const [isLoadingCategories, setIsLoadingCategories] = useState(true);
-  const [categoriesError, setCategoriesError] = useState<string | null>(null);
+  const { categories, isLoadingCategories, categoriesError } = useCategories();
+  const { coordinates, geoStatus, geoError } = useGeolocation();
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState("");
   const [selectedThirdLevelCategoryId, setSelectedThirdLevelCategoryId] = useState("");
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
-  const { coordinates, geoStatus, geoError } = useGeolocation();
   const imageInputRef = useRef<HTMLInputElement | null>(null);
   const submit = useSubmit();
-
-  useEffect(() => {
-    const loadCategories = async () => {
-      try {
-        const response = await httpClient.get("/catalog/categories/tree");
-        const payload = response.data;
-        setCategories(Array.isArray(payload.data) ? payload.data : []);
-      } catch {
-        setCategoriesError("No se pudieron cargar las categorías");
-      } finally {
-        setIsLoadingCategories(false);
-      }
-    };
-
-    void loadCategories();
-  }, []);
-
-
 
   const selectedCategory = categories.find((category) => String(category.id) === selectedCategoryId) ?? null;
   const availableSubcategories = selectedCategory?.subcategories ?? [];
