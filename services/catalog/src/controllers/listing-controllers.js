@@ -400,7 +400,9 @@ async function updateListing(request, reply) {
 async function deleteListing(request, reply) {
   const { pg } = request.server;
   const { id: idListing } = request.params;
-  const findListing = "SELECT id AS listing , user_id AS user FROM listings WHERE id = $1 AND state != 'cancelled' AND state != 'sold' ";
+  const findListing = `
+  SELECT id AS listing , user_id AS user 
+  FROM listings WHERE id = $1 AND state != 'cancelled' AND state != 'sold' `;
   const findTransactions = `
     SELECT * 
     FROM transactions
@@ -410,6 +412,10 @@ async function deleteListing(request, reply) {
   SET state = 'cancelled'
   WHERE id = $1
   RETURNING *`;
+  const deleteWishlist = `
+  DELETE FROM wishlists
+  WHERE listing_id = $1
+  `
   try{
     await request.jwtVerify();
     const { id } = request.user; 
@@ -422,6 +428,7 @@ async function deleteListing(request, reply) {
     if(transactions.length > 0)
       throw new AppError(`${idListing} has pending transactions`, "TRANSACTIONS" );
     const { rows: deleteListing} = await pg.query(slqupdate,[idListing]);
+    await pg.query(deleteWishlist,[idListing]);
     return {"status": "success", "message": "Listing deleted successfully", "data": deleteListing[0]};
   }catch(error)
   {

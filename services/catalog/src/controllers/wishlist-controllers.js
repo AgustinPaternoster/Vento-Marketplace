@@ -6,7 +6,7 @@ async function addToWishList(request, reply) {
     const findListing = `
         SELECT EXISTS(SELECT 1 FROM listings 
         WHERE id = $1 
-        AND state != 'sold' AND state != 'cancelled') 
+    AND state != 'sold' AND state != 'cancelled') 
     `;
     const insertToWishlist = `
         INSERT INTO wishlists (listing_id, user_id) 
