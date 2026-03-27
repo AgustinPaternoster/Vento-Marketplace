@@ -1,6 +1,6 @@
 import { Form, useActionData, Link } from "react-router";
-import type { AuthActionError } from "../utils/authActionErrors";
-import { ButtonPrimary as Button } from "../components/ButtonPrimary";
+import type { AuthActionError } from "../../utils/authActionErrors";
+import { ButtonPrimary as Button } from "../../components/ButtonPrimary";
 
 export const Login = () => {
   const actionData = useActionData() as AuthActionError | undefined;

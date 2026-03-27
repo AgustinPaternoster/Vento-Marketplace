@@ -1,7 +1,7 @@
-import httpClient from "../utils/httpClient";
+import httpClient from "../../utils/httpClient";
 import { redirect, type ActionFunctionArgs } from "react-router";
-import { mapAuthActionError } from "../utils/authActionErrors";
-import { notifyAuthStateChanged } from "../utils/authEvents";
+import { mapAuthActionError } from "../../utils/authActionErrors";
+import { notifyAuthStateChanged } from "../../utils/authEvents";
 
 export const loginAction = async ({ request }: ActionFunctionArgs) => {
   const formData = await request.formData();
