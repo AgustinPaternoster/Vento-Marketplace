@@ -4,7 +4,7 @@ import type { RegisterFormValues } from '../utils/formUtils';
 import { validateForm } from '../utils/validateForm';
 import type { FieldErrorKey } from '../errorDefinitions';
 import { useFieldValidation } from './useFieldValidation';
-import { useGeolocation } from './useGeolocation';
+import { useGeolocation } from '../../../hooks/useGeolocation';
 
 export const useRegisterForm = () => {
   const [formErrors, setFormErrors] = useState<FieldErrorKey[]>([]);

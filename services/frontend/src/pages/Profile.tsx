@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import httpClient from "../utils/httpClient";
+import { useGeolocation } from "../hooks/useGeolocation";
 
 export const Profile = () => {
   const { user, isLoading, refreshSession } = useAuth();
@@ -11,9 +12,7 @@ export const Profile = () => {
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [coordinates, setCoordinates] = useState<{ lat: number; lng: number } | null>(null);
-  const [geoStatus, setGeoStatus] = useState<"loading" | "success" | "error">("loading");
-  const [geoError, setGeoError] = useState<string>("");
+  const { coordinates, geoStatus, geoError } = useGeolocation();
 
   const apiBaseUrl = useMemo(
     () => (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, ""),
@@ -24,44 +23,10 @@ export const Profile = () => {
     if (user) {
       setName(user.name ?? "");
       setLastNames(user.lastNames ?? "");
-      setCoordinates({
-        lat: user.coordinates.lat ?? 0,
-        lng: user.coordinates.lng ?? 0,
-      });
     }
   }, [user]);
 
-  useEffect(() => {
-    // Request geolocation automatically when loading the profile.
-    if (!navigator.geolocation) {
-      setGeoStatus("error");
-      setGeoError("Tu navegador no soporta geolocalización");
-      return;
-    }
 
-    setGeoStatus("loading");
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const coords = {
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-        };
-        setCoordinates(coords);
-        setGeoStatus("success");
-        setGeoError("");
-      },
-      (error) => {
-        setGeoStatus("error");
-        if (error.code === error.PERMISSION_DENIED) {
-          setGeoError("Debes permitir la geolocalización para actualizar tu perfil");
-        } else if (error.code === error.POSITION_UNAVAILABLE) {
-          setGeoError("Tu ubicación no está disponible");
-        } else {
-          setGeoError("Error al obtener tu ubicación");
-        }
-      }
-    );
-  }, []);
 
   const currentAvatarUrl = user?.avatarUrl ? `${apiBaseUrl}/media/${user.avatarUrl}` : null;
 

@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { Form, useActionData, useSubmit } from "react-router";
 import { ButtonPrimary } from "../components/ButtonPrimary";
 import httpClient from "../utils/httpClient";
+import { useGeolocation } from "../hooks/useGeolocation";
 
 type ProductActionResult =
   | {
@@ -30,9 +31,7 @@ export const CreateProduct = () => {
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState("");
   const [selectedThirdLevelCategoryId, setSelectedThirdLevelCategoryId] = useState("");
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
-  const [coordinates, setCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
-  const [geoStatus, setGeoStatus] = useState<"loading" | "success" | "error">("loading");
-  const [geoError, setGeoError] = useState<string>("");
+  const { coordinates, geoStatus, geoError } = useGeolocation();
   const imageInputRef = useRef<HTMLInputElement | null>(null);
   const submit = useSubmit();
 
@@ -52,35 +51,7 @@ export const CreateProduct = () => {
     void loadCategories();
   }, []);
 
-  useEffect(() => {
-    if (!navigator.geolocation) {
-      setGeoStatus("error");
-      setGeoError("Tu navegador no soporta geolocalización");
-      return;
-    }
 
-    setGeoStatus("loading");
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setCoordinates({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-        });
-        setGeoStatus("success");
-        setGeoError("");
-      },
-      (error) => {
-        setGeoStatus("error");
-        if (error.code === error.PERMISSION_DENIED) {
-          setGeoError("Debes permitir la geolocalización para publicar");
-        } else if (error.code === error.POSITION_UNAVAILABLE) {
-          setGeoError("Tu ubicación no está disponible");
-        } else {
-          setGeoError("Error al obtener tu ubicación");
-        }
-      }
-    );
-  }, []);
 
   const selectedCategory = categories.find((category) => String(category.id) === selectedCategoryId) ?? null;
   const availableSubcategories = selectedCategory?.subcategories ?? [];
@@ -337,8 +308,8 @@ export const CreateProduct = () => {
 
         {coordinates ? (
           <>
-            <input type="hidden" name="latitude" value={coordinates.latitude} />
-            <input type="hidden" name="longitude" value={coordinates.longitude} />
+            <input type="hidden" name="latitude" value={coordinates.lat} />
+            <input type="hidden" name="longitude" value={coordinates.lng} />
           </>
         ) : null}
 

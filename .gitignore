@@ -71,8 +71,4 @@ testListings.http
 # --- Vento Specific ---
 # If you use the WIP commit convention, you might want to ignore 
 # specific dump files, but usually WIP is handled via git branches.
-.github/copilot-instructions.md
 secrets/
-GEMINI.md
-.gitignore
-CONTRIBUTING.MD
