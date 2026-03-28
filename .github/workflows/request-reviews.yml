@@ -1,0 +1,31 @@
+name: Request Reviews
+
+on:
+  pull_request:
+    types: [opened, reopened]
+
+jobs:
+  request_reviews:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request Reviews - Exclude PR Author
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const reviewers = ['samuelhm', 'AgustinPaternoster', 'Fefeco', 'Yeryalex'];
+            const prAuthor = context.payload.pull_request.user.login;
+            
+            // Filtra al autor del PR
+            const filteredReviewers = reviewers.filter(r => r !== prAuthor);
+            
+            if (filteredReviewers.length > 0) {
+              await github.rest.pulls.requestReviewers({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: context.issue.number,
+                reviewers: filteredReviewers
+              });
+              
+              console.log('✅ Review requests sent to:', filteredReviewers.join(', '));
+            }
