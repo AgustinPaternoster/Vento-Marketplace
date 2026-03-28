@@ -1,26 +1,36 @@
-import { redirect } from "react-router";
+import { redirect, type LoaderFunctionArgs } from "react-router";
 import httpClient from "../utils/httpClient";
 import { formatProductPageData, type RawProduct, type RawUser } from "./productUtils";
 
-export const productLoader = async () => {
+export const productLoader = async ({ params }: LoaderFunctionArgs) => {
   try {
-    const productResponse = await httpClient.get("/catalog/listings/random");
-    const product: RawProduct = productResponse.data.data;
+    const { id } = params;
+
+    if (!id) {
+      console.warn("No product ID provided");
+      return redirect("/404");
+    }
+
+    const listingResponse = await httpClient.get(`/catalog/listings/${id}`);
+    const product: RawProduct = listingResponse.data.data;
 
     if (!product || !product.id) {
+      console.warn(`Product ${id} not found in database.`);
       return redirect("/404");
     }
 
-    if (!product.photos || product.photos.length === 0) {
-      console.warn(`Product ${product.id} has no photos, redirecting.`);
+    const userId = product.userId || product.user_id;
+    
+    if (!userId) {
+      console.warn(`Product ${product.id} has no assigned user.`);
       return redirect("/404");
     }
 
-    const userResponse = await httpClient.get(`/auth/users/${product.userId}`);
-    const user: RawUser = userResponse.data.data;
+    const userResponse = await httpClient.get(`/auth/user/${userId}`);
+    const user: RawUser = userResponse.data.user || userResponse.data.data || userResponse.data;
 
     if (!user) {
-      console.warn(`User ${product.userId} not found for product ${product.id}, redirecting.`);
+      console.warn(`User ${userId} not found for product ${product.id}, redirecting.`);
       return redirect("/404");
     }
 

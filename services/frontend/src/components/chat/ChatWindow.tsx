@@ -9,24 +9,43 @@ export interface Message {
   status: StatusType;
 }
 
-interface Props {
+interface ChatWindowProps {
   messages: Message[];
   currentUserId: string;
   contactName: string;
+  contactAvatar?: string;
 }
 
-export const ChatWindow = ({ messages, currentUserId, contactName }: Props) => {
-  const bottomRef = useRef<HTMLDivElement>(null);
+export const ChatWindow = ({ messages, currentUserId, contactName, contactAvatar }: ChatWindowProps) => {
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  //scroll
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    scrollToBottom();
   }, [messages]);
 
   return (
-    <div className="flex flex-1 flex-col bg-background-soft">
-      <div className="flex items-center gap-3 border-b border-slate-200 bg-white p-4 shadow-sm z-10">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-200 font-bold text-slate-600">
-          {contactName.charAt(0)}
+    <div className="flex-1 overflow-y-auto bg-slate-50 flex flex-col">
+      <div className="sticky top-0 z-20 bg-white border-b border-slate-200 px-6 py-4 flex items-center gap-4 shadow-sm">
+        <div className="w-10 h-10 rounded-full bg-slate-200 flex-shrink-0 overflow-hidden flex items-center justify-center relative border border-slate-100">
+           <span className="text-slate-500 font-bold absolute">
+            {contactName.charAt(0).toUpperCase()}
+          </span>
+          {contactAvatar && (
+            <img 
+              src={contactAvatar} 
+              alt={contactName} 
+              className="w-full h-full object-cover relative z-10" 
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          )}
+
         </div>
         <h3 className="font-semibold text-slate-800">{contactName}</h3>
       </div>
@@ -52,7 +71,7 @@ export const ChatWindow = ({ messages, currentUserId, contactName }: Props) => {
             </div>
           );
         })}
-        <div ref={bottomRef} />
+        <div ref={messagesEndRef} />
       </div>
     </div>
   );

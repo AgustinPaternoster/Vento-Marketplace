@@ -5,6 +5,7 @@ import { PrismaClient } from '@prisma/client';   // New database
 import dotenv from 'dotenv';
 import chatRoutes from './routes/chat-routes.js';
 import cors from '@fastify/cors';
+import fastifyCookie from '@fastify/cookie';
 import cookie from 'cookie';
 import { z } from 'zod';
 import healthRoutes from './routes/health.js';
@@ -23,6 +24,8 @@ const MessageSchema = z.object({
   offerAmount: z.number().positive().nullable().optional()
 });
 
+await fastify.register(fastifyCookie);
+
 //Register cors to frontend
 await fastify.register(cors, {
   origin: true, //we can change to url
@@ -32,7 +35,11 @@ await fastify.register(cors, {
 
 //Configurating JWT
 await fastify.register(jwt, {
-  secret: process.env.JWT_SECRET || 'super_secret_potatos_321'
+  secret: process.env.JWT_SECRET || 'super_secret_potatos_321',
+  cookie: {
+    cookieName: 'token',
+    signed: false,
+  }
 });
 
 // Configurate Socket.io
@@ -45,11 +52,10 @@ await fastify.register(fastifySocketIO, {
 });
 
 //register routes HTTP (REST)
-fastify.register(chatRoutes, { prefix: 'api/'});
+fastify.register(chatRoutes);
 
 const start = async () => {
   try {
-
     await fastify.register(healthRoutes);
 
     const PORT = process.env.PORT || 3004;

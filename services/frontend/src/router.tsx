@@ -24,6 +24,8 @@ import { ScrollToTop } from './components/ScrollToTop';
 import { Help } from './pages/Help';
 import { Rules } from './pages/Rules';
 import { SafetyTips } from './pages/SafetyTips';
+import { sellerLoader } from './pages/sellerLoader';
+import { SellerProfile } from './pages/SellerProfile';
 
 const GlobalScrollWrapper = () => (
   <>
@@ -54,6 +56,11 @@ export const router = createBrowserRouter([
         path: 'search',
         element: <Search />,
         loader: searchLoader,
+      },
+      {
+          path: "user/:id",
+          element: <SellerProfile />,
+          loader: sellerLoader,
       },
     ],
   },
