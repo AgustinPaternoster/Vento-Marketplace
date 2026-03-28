@@ -7,7 +7,7 @@ interface PasswordInputProps {
 const PasswordInput = ({ error, onChange, onBlur }: PasswordInputProps) => (
   <div className="space-y-2">
     <label htmlFor="password" className="text-sm font-medium text-slate-700">
-      Password
+      Contraseña
     </label>
     <input
       type="password"

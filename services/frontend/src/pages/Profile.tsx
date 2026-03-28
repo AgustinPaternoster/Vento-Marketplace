@@ -92,7 +92,7 @@ export const Profile = () => {
   };
 
   if (isLoading || !user) {
-    return <p className="text-sm text-slate-500">Loading profile...</p>;
+    return <p className="text-sm text-slate-500">Cargando perfil...</p>;
   }
 
   return (
@@ -121,7 +121,7 @@ export const Profile = () => {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <label htmlFor="name" className="text-sm font-medium text-slate-700">
-              Name
+              Nombre
             </label>
             <input
               id="name"
@@ -137,7 +137,7 @@ export const Profile = () => {
 
           <div className="space-y-2">
             <label htmlFor="lastNames" className="text-sm font-medium text-slate-700">
-              Last names
+              Apellidos
             </label>
             <input
               id="lastNames"
@@ -172,7 +172,7 @@ export const Profile = () => {
             {currentAvatarUrl ? (
               <img
                 src={currentAvatarUrl}
-                alt="Current avatar"
+                alt="Avatar actual"
                 className="h-16 w-16 rounded-full object-cover"
               />
             ) : (

@@ -93,7 +93,7 @@ export const Footer = () => {
           className="w-4 h-4"
         />
         </a>
-        <div className="text-gray-400 text-xs">© 2026 Vento. All right reserved</div>
+        <div className="text-gray-400 text-xs">© 2026 Vento. Todos los derechos reservados</div>
       </div>
     </footer>
   );

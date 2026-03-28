@@ -7,7 +7,7 @@ interface NameInputProps {
 const NameInput = ({ error, onChange, onBlur }: NameInputProps) => (
   <div className="space-y-2">
     <label htmlFor="name" className="text-sm font-medium text-slate-700">
-      Name
+      Nombre
     </label>
     <input
       type="text"

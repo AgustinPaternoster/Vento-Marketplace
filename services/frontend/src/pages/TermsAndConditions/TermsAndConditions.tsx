@@ -21,7 +21,7 @@ export const TermsAndConditions = () => {
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <img 
             src={logo} 
-            alt="Vento Logo" 
+            alt="Logo de Vento" 
             className="h-10 cursor-pointer" 
             onClick={() => navigate('/')} 
           />
@@ -32,7 +32,7 @@ export const TermsAndConditions = () => {
             <svg className="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
-            Volver a la Home
+            Volver al inicio
           </button>
         </div>
       </header>

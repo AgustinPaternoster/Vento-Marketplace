@@ -127,19 +127,19 @@ export const ChatPage = () => {
   };
 
   if (isLoading)
-    return  <div className="flex h-[calc(100vh-64px)] items-center justify-center bg-slate-50"><p className="text-slate-500">Loading user...</p></div>;
+    return  <div className="flex h-[calc(100vh-64px)] items-center justify-center bg-slate-50"><p className="text-slate-500">Cargando usuario...</p></div>;
   if (!isAuthenticated || !currentUserId)
-    return <div className="flex h-[calc(100vh-64px)] items-center justify-center bg-slate-50"><p className="text-rose-500">You need sign up</p></div>;
+    return <div className="flex h-[calc(100vh-64px)] items-center justify-center bg-slate-50"><p className="text-rose-500">Debes registrarte</p></div>;
 
   return (
     <div className="flex h-[calc(100vh-64px)] w-full overflow-hidden bg-white text-slate-800">
 
       {/* Inbox */}
       <div className="hidden w-1/3 max-w-sm flex-col border-r border-slate-200 md:flex">
-        <div className="p-4 border-b border-slate-200"><h2 className="font-semibold">Inbox</h2></div>
+        <div className="p-4 border-b border-slate-200"><h2 className="font-semibold">Bandeja</h2></div>
         <div className="flex-1 overflow-y-auto">
           {inbox.length === 0 ? (
-            <p className="p-4 text-sm text-slate-400 text-center mt-4">Don't have any conversation</p>
+            <p className="p-4 text-sm text-slate-400 text-center mt-4">No tienes ninguna conversación</p>
           ): (inbox.map((chat) => (
             <div
               key={chat.id}
@@ -165,13 +165,13 @@ export const ChatPage = () => {
             <ChatWindow
             messages={messages}
             currentUserId="currentUserId"
-            contactName={inbox.find(c => c.id === activeChatId)?.contactName || "User"}
+            contactName={inbox.find(c => c.id === activeChatId)?.contactName || "Usuario"}
             />
             <ChatInput onSendMessage={handleSendMessage} />
           </>
         ) : (
           <div className="flex flex-1 items-center justify-center text-slate-400">
-            Select one conversation </div>
+            Selecciona una conversación </div>
         )}
       </div>
 
@@ -184,7 +184,7 @@ export const ChatPage = () => {
             </div>
           <div className="p-4">
             <h4 className="font-semibold text-slate-800">
-              {inbox.find(c => c.id === activeChatId)?.productName || "product"}
+              {inbox.find(c => c.id === activeChatId)?.productName || "producto"}
             </h4>
             </div>
           </div>

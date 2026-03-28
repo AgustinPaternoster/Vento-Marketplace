@@ -7,7 +7,7 @@ interface LastNamesInputProps {
 const LastNamesInput = ({ error, onChange, onBlur }: LastNamesInputProps) => (
   <div className="space-y-2">
     <label htmlFor="lastNames" className="text-sm font-medium text-slate-700">
-      Last names
+      Apellidos
     </label>
     <input
       type="text"

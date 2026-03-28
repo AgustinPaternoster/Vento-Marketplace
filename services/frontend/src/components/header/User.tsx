@@ -10,7 +10,7 @@ export const User = () => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const apiBaseUrl = (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, "");
   const avatarUrl = user?.avatarUrl ? `${apiBaseUrl}/media/${user.avatarUrl}` : null;
-  const fullName = `${user?.name ?? ""} ${user?.lastNames ?? ""}`.trim() || "User";
+  const fullName = `${user?.name ?? ""} ${user?.lastNames ?? ""}`.trim() || "Usuario";
 
   const handleLogin = () => {
     navigate("/login");
@@ -36,7 +36,7 @@ export const User = () => {
         disabled
         className="rounded-md border border-slate-200 px-3 py-1.5 text-sm text-slate-500"
       >
-        Loading...
+        Cargando...
       </button>
     );
   }
@@ -60,7 +60,7 @@ export const User = () => {
         </button>
         
         <div className="md:hidden">
-          <Link to="/login" aria-label="Go to home">
+          <Link to="/login" aria-label="Ir a iniciar sesión">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="size-6 w-14 h-10 text-[var(--color-primary)]">
         <path fill-rule="evenodd" d="M18.685 19.097A9.723 9.723 0 0 0 21.75 12c0-5.385-4.365-9.75-9.75-9.75S2.25 6.615 2.25 12a9.723 9.723 0 0 0 3.065 7.097A9.716 9.716 0 0 0 12 21.75a9.716 9.716 0 0 0 6.685-2.653Zm-12.54-1.285A7.486 7.486 0 0 1 12 15a7.486 7.486 0 0 1 5.855 2.812A8.224 8.224 0 0 1 12 20.25a8.224 8.224 0 0 1-5.855-2.438ZM15.75 9a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" clip-rule="evenodd" />
          </svg>
@@ -76,14 +76,14 @@ export const User = () => {
         {avatarUrl ? (
           <img
             src={avatarUrl}
-            alt={`${user?.name ?? "User"} avatar`}
+            alt={`Avatar de ${user?.name ?? "Usuario"}`}
             className="h-9 w-9 rounded-full object-cover"
           />
         ) : (
           <AvatarInitials name={fullName} size={36} />
         )}
         <span className="hidden text-sm font-medium text-slate-700 sm:inline">
-          {user?.name ?? "User"}
+          {user?.name ?? "Usuario"}
         </span>
       </Link>
       <button
@@ -92,7 +92,7 @@ export const User = () => {
         disabled={isLoggingOut}
         className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {isLoggingOut ? "Cerrando..." : "Logout"}
+        {isLoggingOut ? "Cerrando..." : "Cerrar sesión"}
       </button>
     </div>
   );

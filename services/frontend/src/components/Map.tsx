@@ -134,7 +134,7 @@ export const Map = ({
 
         setError(null);
       } catch {
-        setError("Unable to load Google Maps.");
+        setError("No se pudo cargar Google Maps.");
       } finally {
         if (!isCancelled) {
           setIsLoading(false);
@@ -154,7 +154,7 @@ export const Map = ({
       <div ref={mapContainerRef} className="w-full h-full min-h-[220px]" />
       {isLoading && (
         <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-600 bg-gray-100/70">
-          Loading map...
+          Cargando mapa...
         </div>
       )}
       {error && (

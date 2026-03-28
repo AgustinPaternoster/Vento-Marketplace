@@ -6,7 +6,7 @@ export const Help = () => {
   const categories = [
     { title: "Compra", icon: "🛍️", desc: "Dudas sobre cómo hacer ofertas o pagos." },
     { title: "Venta", icon: "💰", desc: "Cómo gestionar tus anuncios y ventas." },
-    { title: "Cuenta", icon: "👤", desc: "Problemas con el login o tu perfil." },
+    { title: "Cuenta", icon: "👤", desc: "Problemas con el inicio de sesión o tu perfil." },
     { title: "Envíos", icon: "📦", desc: "Seguimiento y logística de paquetes." },
   ];
 
@@ -15,7 +15,7 @@ export const Help = () => {
       <header className="bg-white border-b border-gray-100 h-20 flex items-center">
         <div className="max-w-7xl mx-auto px-6 w-full flex justify-between">
           <img src={logo} className="h-10 cursor-pointer" onClick={() => navigate('/')} />
-          <button onClick={() => navigate('/')} className="text-sm font-bold text-gray-600 hover:text-[var(--color-primary)] transition-colors">Volver a Home</button>
+          <button onClick={() => navigate('/')} className="text-sm font-bold text-gray-600 hover:text-[var(--color-primary)] transition-colors">Volver al inicio</button>
         </div>
       </header>
 
