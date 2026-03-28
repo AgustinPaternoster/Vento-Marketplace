@@ -19,7 +19,7 @@ export const Favorites = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-3xl space-y-6">
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Guardado</p>
         <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">Favoritos</h1>

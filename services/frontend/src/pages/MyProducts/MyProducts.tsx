@@ -9,7 +9,7 @@ export const MyProducts = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-3xl space-y-6">
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Ventas</p>
         <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">Mis productos</h1>
