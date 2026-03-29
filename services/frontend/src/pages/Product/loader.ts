@@ -1,6 +1,7 @@
 import { redirect, type LoaderFunctionArgs } from "react-router";
-import httpClient from "../utils/httpClient";
-import { formatProductPageData, type RawProduct, type RawUser } from "./productUtils";
+import httpClient from "../../utils/httpClient";
+import type { RawProduct, RawUser } from "./types";
+import { formatProductPageData } from "./utils";
 
 export const productLoader = async ({ params }: LoaderFunctionArgs) => {
   try {
@@ -20,7 +21,7 @@ export const productLoader = async ({ params }: LoaderFunctionArgs) => {
     }
 
     const userId = product.userId || product.user_id;
-    
+
     if (!userId) {
       console.warn(`Product ${product.id} has no assigned user.`);
       return redirect("/404");
@@ -35,7 +36,6 @@ export const productLoader = async ({ params }: LoaderFunctionArgs) => {
     }
 
     return formatProductPageData(product, user);
-
   } catch (error) {
     console.error("Failed to load product page data:", error);
     return redirect("/404");
