@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import httpClient from "../utils/httpClient";
 import { useGeolocation } from "../hooks/useGeolocation";
+import { Map } from "../components/Map";
 
 export const Profile = () => {
   const { user, isLoading, refreshSession } = useAuth();
@@ -29,6 +30,14 @@ export const Profile = () => {
 
 
   const currentAvatarUrl = user?.avatarUrl ? `${apiBaseUrl}/media/${user.avatarUrl}` : null;
+  const savedCoordinates = user?.coordinates;
+  const mapCoordinates = coordinates
+    ?? (savedCoordinates && savedCoordinates.lat !== null && savedCoordinates.lng !== null
+      ? {
+        lat: savedCoordinates.lat,
+        lng: savedCoordinates.lng,
+      }
+      : null);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -118,6 +127,36 @@ export const Profile = () => {
         </p>
       ) : null}
       <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="rounded-xl border border-slate-200 p-4">
+          <p className="text-sm font-medium text-slate-700">Avatar actual</p>
+          <div className="mt-3 flex items-center gap-3">
+            {currentAvatarUrl ? (
+              <img
+                src={currentAvatarUrl}
+                alt="Avatar actual"
+                className="h-16 w-16 rounded-full object-cover"
+              />
+            ) : (
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-xs text-slate-500">
+                Sin avatar
+              </div>
+            )}
+            <div className="space-y-2">
+              <label htmlFor="avatar" className="text-sm font-medium text-slate-700">
+                Nuevo avatar
+              </label>
+              <input
+                id="avatar"
+                name="avatar"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(event) => setAvatarFile(event.target.files?.[0] ?? null)}
+                className="w-full rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600"
+              />
+            </div>
+          </div>
+        </div>
+
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <label htmlFor="name" className="text-sm font-medium text-slate-700">
@@ -167,32 +206,23 @@ export const Profile = () => {
         </div>
 
         <div className="rounded-xl border border-slate-200 p-4">
-          <p className="text-sm font-medium text-slate-700">Avatar actual</p>
-          <div className="mt-3 flex items-center gap-3">
-            {currentAvatarUrl ? (
-              <img
-                src={currentAvatarUrl}
-                alt="Avatar actual"
-                className="h-16 w-16 rounded-full object-cover"
+          <p className="text-sm font-medium text-slate-700">Tu ubicacion</p>
+          <p className="mt-1 text-xs text-slate-500">
+            Se usa para mostrar tu zona al resto de usuarios.
+          </p>
+          <div className="mt-3">
+            {mapCoordinates ? (
+              <Map
+                latitude={mapCoordinates.lat}
+                longitude={mapCoordinates.lng}
+                height={260}
+                className="border border-slate-200"
               />
             ) : (
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-xs text-slate-500">
-                Sin avatar
-              </div>
+              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">
+                Todavia no hay ubicacion disponible para mostrar en el mapa.
+              </p>
             )}
-            <div className="space-y-2">
-              <label htmlFor="avatar" className="text-sm font-medium text-slate-700">
-                Nuevo avatar
-              </label>
-              <input
-                id="avatar"
-                name="avatar"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={(event) => setAvatarFile(event.target.files?.[0] ?? null)}
-                className="w-full rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600"
-              />
-            </div>
           </div>
         </div>
 
