@@ -5,9 +5,11 @@ import { Footer } from "../components/footer/Footer";
 
 export const MainLayout = () => {
   return (
-    <div>
+    <div className="flex min-h-screen flex-col">
       <Header />
-      <Outlet />
+      <main className="flex-1 pb-6 sm:pb-8">
+        <Outlet />
+      </main>
       <Footer />
     </div>
   );
