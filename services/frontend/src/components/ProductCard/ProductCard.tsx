@@ -8,7 +8,7 @@ import { type ProductCardProps } from './types';
 import { formatCurrency } from '../../utils/formatCurrency';
 
 export const ProductCard = ({ product, isFavorite = false, onToggleFavorite }: ProductCardProps) => {
-  const { title, price, description, photos } = product;
+  const { title, price, description, photos, city } = product;
   const images = getProductImages(photos);
 
   const [activeThumb, setActiveThumb] = useState(0);
@@ -93,11 +93,12 @@ export const ProductCard = ({ product, isFavorite = false, onToggleFavorite }: P
         <div className="text-base font-bold text-gray-900 leading-tight">{formatCurrency(price)}</div>
         <h2 className="text-[14px] font-semibold text-gray-900 truncate mt-1">{title}</h2>
         <h3 className="text-[13px] font-normal text-gray-700 line-clamp-2 mt-0.5">{description}</h3>
-        <div className="flex items-center justify-between mt-3">
-          <div className="flex items-center space-x-1">
-            <span className="text-[11px] font-bold text-gray-600">★ 4.8</span>
+        <div className="mt-3 flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1 whitespace-nowrap">
+            <span aria-hidden className="text-[11px] font-bold text-gray-600">★</span>
+            <span className="text-[11px] font-bold text-gray-600">4.8</span>
           </div>
-          <span className="text-[10px] text-gray-400">Barcelona</span>
+          <span className="min-w-0 flex-1 truncate text-right text-[10px] text-gray-400">{city ?? 'Ubicacion no disponible'}</span>
         </div>
       </Link>
     </div>

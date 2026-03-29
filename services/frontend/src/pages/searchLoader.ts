@@ -1,6 +1,7 @@
 import httpClient from "../utils/httpClient";
 import type { LoaderFunctionArgs } from "react-router";
 import type { SearchParams, SearchLoaderData, Product } from "../types/searchTypes";
+import { enrichProductsWithCity } from "../utils/productLocation";
 
 export const searchLoader = async ({ request }: LoaderFunctionArgs): Promise<SearchLoaderData> => {
   const url = new URL(request.url);
@@ -34,7 +35,8 @@ export const searchLoader = async ({ request }: LoaderFunctionArgs): Promise<Sea
 
     const response = await httpClient.get(`/catalog/listings/search?${queryString.toString()}`);
     
-    const products: Product[] = response.data.data?.listings ?? [];
+    const rawProducts: Product[] = response.data.data?.listings ?? [];
+    const products = await enrichProductsWithCity(rawProducts);
     const totalItems = parseInt(response.data.data?.total_items?.[0]?.count ?? '0', 10);
     const currentPage = parseInt(searchParams.page || '0', 10);
 

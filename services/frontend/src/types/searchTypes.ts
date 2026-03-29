@@ -28,6 +28,7 @@ export type Product = {
   createdAt: string;
   latitude: number;
   longitude: number;
+  city?: string;
   categoryId?: number;
   categoryName?: string;
   photos: ProductPhoto[] | null;

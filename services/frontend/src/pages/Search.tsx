@@ -7,6 +7,7 @@ import httpClient from '../utils/httpClient';
 import type { Product } from '../types/searchTypes';
 import { useAuth } from '../contexts/AuthContext';
 import { usePendingAction } from '../hooks/usePendingAction';
+import { enrichProductsWithCity } from '../utils/productLocation';
 
 const MADRID_CENTER = {
   lat: '40.4168',
@@ -199,7 +200,8 @@ export const Search = () => {
 
       const response = await httpClient.get(`/catalog/listings/search?${queryString.toString()}`);
       
-      const newProducts: Product[] = response.data.data?.listings ?? [];
+      const fetchedProducts: Product[] = response.data.data?.listings ?? [];
+      const newProducts = await enrichProductsWithCity(fetchedProducts);
       const newTotalItems = parseInt(response.data.data?.total_items?.[0]?.count ?? '0', 10);
 
       setAllProducts((prev) => {
