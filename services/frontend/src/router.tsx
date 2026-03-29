@@ -16,7 +16,7 @@ import { Profile } from './pages/Profile';
 import { CreateProduct, createProductAction } from './pages/CreateProduct';
 import { ProtectedLayout } from './layouts/ProtectedLayout';
 import { Dashboard } from './pages/Dashboard';
-import { ChatPage } from './pages/ChatPage';
+import { Chat } from './pages/Chat';
 import { TermsAndConditions } from './pages/TermsAndConditions/TermsAndConditions';
 import { About } from './pages/About/About';
 import { HowItWorks } from './pages/HowItWorks/HowItWorks';
@@ -120,7 +120,7 @@ export const router = createBrowserRouter([
           },
           {
             path: "chat",
-            element: <ChatPage />,
+            element: <Chat />,
           },
         ],
       },
