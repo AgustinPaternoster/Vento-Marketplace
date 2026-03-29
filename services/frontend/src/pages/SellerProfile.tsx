@@ -90,7 +90,7 @@ export const SellerProfile = () => {
             {sellerData.products.map((product) => (
               <Link 
                 key={product.id} 
-                to={`/products/${product.id}`} // O /product/${product.id} según tus rutas
+                to={`/product/${product.id}`} // O /product/${product.id} según tus rutas
                 className="group bg-white rounded-xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-md transition-all flex flex-col relative"
               >
                 {/* Product Image */}
