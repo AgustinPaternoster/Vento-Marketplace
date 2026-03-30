@@ -2,6 +2,7 @@ import { useLoaderData, useNavigate } from 'react-router';
 import { ProductCard } from '../../components/ProductCard';
 import type { Product } from '../../types/searchTypes';
 import { useState } from 'react';
+import { ButtonPrimary } from '../../components/ButtonPrimary';
 
 export const MyProducts = () => {
   const initialProducts = useLoaderData() as Product[];
@@ -10,10 +11,21 @@ export const MyProducts = () => {
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
-      <div className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Ventas</p>
-        <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">Mis productos</h1>
-        <p className="text-sm text-slate-500">Gestiona los productos que tienes a la venta</p>
+      <div className="flex items-start justify-between gap-4">
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Ventas</p>
+          <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">Mis productos</h1>
+          <p className="text-sm text-slate-500">Gestiona los productos que tienes a la venta</p>
+        </div>
+
+        {products.length > 0 && (
+          <ButtonPrimary
+            onClick={() => navigate('/my-products/new')}
+            className="rounded-full bg-primary px-5 py-2 text-sm font-bold text-white shadow-lg shadow-primary/20 transition-all hover:scale-105 hover:bg-primary-dark active:scale-95"
+          >
+            Agregar producto
+          </ButtonPrimary>
+        )}
       </div>
       
       {products.length === 0 ? (
