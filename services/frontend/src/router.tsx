@@ -23,8 +23,7 @@ import { ScrollToTop } from './components/ScrollToTop';
 import { Help } from './pages/Help';
 import { Rules } from './pages/Rules';
 import { SafetyTips } from './pages/SafetyTips';
-import { sellerLoader } from './pages/sellerLoader';
-import { SellerProfile } from './pages/SellerProfile';
+import { SellerProfile, sellerLoader } from './pages/SellerProfile';
 
 const GlobalScrollWrapper = () => (
   <>
