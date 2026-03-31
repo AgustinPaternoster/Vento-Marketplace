@@ -7,18 +7,31 @@ import { getProductImages } from './utils';
 import { type ProductCardProps } from './types';
 import { formatCurrency } from '../../utils/formatCurrency';
 import { useFavorites } from '../../contexts/FavoritesContext';
+import { useAuth } from '../../contexts/AuthContext';
 
 export const ProductCard = ({ 
   product, 
   isFavorite: isFavoriteProp, 
   onToggleFavorite: onToggleFavoriteProp 
 }: ProductCardProps) => {
-  const { title, price, description, photos, city } = product;
+  const { title, price, description, photos, city, userId } = product;
   const images = getProductImages(photos);
   
+  const { user } = useAuth();
+  const isOwner = user?.id === userId;
+
   const { isFavorite: isFavoriteContext, toggleFavorite } = useFavorites();
   const isFavorite = isFavoriteProp ?? isFavoriteContext(product.id);
-  const onToggleFavorite = onToggleFavoriteProp ?? (() => toggleFavorite(product.id));
+  
+  const handleToggleFavorite = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (onToggleFavoriteProp) {
+      onToggleFavoriteProp(product.id);
+    } else {
+      toggleFavorite(product.id);
+    }
+  };
 
   const [activeThumb, setActiveThumb] = useState(0);
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -88,14 +101,19 @@ export const ProductCard = ({
           )}
         </div>
 
-        <button 
-          onClick={() => {
-            onToggleFavorite?.(product.id);
-          }}
-          className="absolute top-1.5 right-1.5 p-1.5 bg-white/70 backdrop-blur-md rounded-full shadow-sm hover:scale-110 transition-transform z-10"
-        >
-          <FavoriteIcon className="w-4 h-4" isFavorite={isFavorite} />
-        </button>
+        {isOwner ? (
+          <div className="absolute top-1.5 right-1.5 px-2 py-1 bg-primary-dark/90 backdrop-blur-sm rounded-md shadow-sm z-10">
+            <span className="text-[10px] font-bold text-white uppercase tracking-wider">Tu anuncio</span>
+          </div>
+        ) : (
+          <button 
+            onClick={handleToggleFavorite}
+            className="absolute top-1.5 right-1.5 p-1.5 bg-white/70 backdrop-blur-md rounded-full shadow-sm hover:scale-110 transition-transform z-10"
+          >
+            <FavoriteIcon className="w-4 h-4" isFavorite={isFavorite} />
+          </button>
+        )}
+        {/* TODO: Implement favorites/views counter for product owners once backend provides metrics. */}
       </div>
 
       <Link to={`/product/${product.id}`} className="block p-2">
