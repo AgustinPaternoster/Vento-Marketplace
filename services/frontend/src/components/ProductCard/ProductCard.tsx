@@ -6,10 +6,19 @@ import { FavoriteIcon } from './assets/FavoriteIcon';
 import { getProductImages } from './utils';
 import { type ProductCardProps } from './types';
 import { formatCurrency } from '../../utils/formatCurrency';
+import { useFavorites } from '../../contexts/FavoritesContext';
 
-export const ProductCard = ({ product, isFavorite = false, onToggleFavorite }: ProductCardProps) => {
+export const ProductCard = ({ 
+  product, 
+  isFavorite: isFavoriteProp, 
+  onToggleFavorite: onToggleFavoriteProp 
+}: ProductCardProps) => {
   const { title, price, description, photos, city } = product;
   const images = getProductImages(photos);
+  
+  const { isFavorite: isFavoriteContext, toggleFavorite } = useFavorites();
+  const isFavorite = isFavoriteProp ?? isFavoriteContext(product.id);
+  const onToggleFavorite = onToggleFavoriteProp ?? (() => toggleFavorite(product.id));
 
   const [activeThumb, setActiveThumb] = useState(0);
   const scrollRef = useRef<HTMLDivElement | null>(null);

@@ -24,12 +24,13 @@ import { Help } from './pages/Help';
 import { Rules } from './pages/Rules';
 import { SafetyTips } from './pages/SafetyTips';
 import { SellerProfile, sellerLoader } from './pages/SellerProfile';
+import { FavoritesProvider } from './contexts/FavoritesContext';
 
 const GlobalScrollWrapper = () => (
-  <>
+  <FavoritesProvider>
     <ScrollToTop />
     <Outlet />
-  </>
+  </FavoritesProvider>
 );
 
 export const router = createBrowserRouter([

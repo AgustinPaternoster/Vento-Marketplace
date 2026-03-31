@@ -1,22 +1,20 @@
 import { useLoaderData, useNavigate } from 'react-router';
 import { ProductCard } from '../../components/ProductCard';
 import type { Product } from '../../types/searchTypes';
-import httpClient from '../../utils/httpClient';
-import { useState } from 'react';
+import { useFavorites } from '../../contexts/FavoritesContext';
+import { useEffect, useState } from 'react';
 
 export const Favorites = () => {
   const initialFavorites = useLoaderData() as Product[];
-  const [favorites, setFavorites] = useState<Product[]>(initialFavorites);
   const navigate = useNavigate();
+  const { favoriteIds } = useFavorites();
+  const [favorites, setFavorites] = useState<Product[]>(initialFavorites);
 
-  const handleToggleFavorite = async (productId: string) => {
-    try {
-      await httpClient.delete(`/catalog/wishlist/${productId}`);
-      setFavorites(prev => prev.filter(p => p.id !== productId));
-    } catch (error) {
-      console.error('Failed to remove from wishlist:', error);
-    }
-  };
+  // Sync local list with global favorites context
+  // This handles the case where a product is removed via its card
+  useEffect(() => {
+    setFavorites(prev => prev.filter(p => favoriteIds.has(p.id)));
+  }, [favoriteIds]);
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
@@ -48,8 +46,6 @@ export const Favorites = () => {
             <ProductCard 
               key={product.id} 
               product={product} 
-              isFavorite={true}
-              onToggleFavorite={handleToggleFavorite}
             />
           ))}
         </div>
