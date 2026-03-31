@@ -49,20 +49,7 @@ async function getListingDetail(request, reply) {
     "data": currentListing
     };
   }catch(error){
-    switch(error.code){
-      case 'NOT_FOUND':
-        reply.code(404).send({
-          "status": "error",
-          "message": "The requested listing does not exist.",
-          "code": 404
-          });
-        break;
-      default:
-        reply.code(500).send({
-          "status":"error", 
-          "message":"Internal server error", 
-          "code":500});         
-    }
+    throw error
   }  
 }
 
@@ -106,14 +93,7 @@ async function getListingsByUser(request,reply) {
     const {rows: userListings} = await pg.query(selectUserListings, [sellerId, userId]);
     return {"status": "success", "data": userListings};
   }catch(error){
-    console.log(error.message);
-    switch (error.code){
-      default:
-        reply.code(500).send({
-            "status":"error", 
-            "message":"Internal server error", 
-            "code":500});  
-    }
+    throw error;
   }
 }
 
@@ -150,20 +130,7 @@ try{
     const { rows: ownListings } = await pg.query(selectUserListings,[id]);
     return {"status": "success", "data": ownListings};
   }catch(error){
-    switch (error.code){
-      case "FST_JWT_NO_AUTHORIZATION_IN_COOKIE":
-      case "FST_JWT_AUTHORIZATION_TOKEN_INVALID":
-        reply.code(401).send({
-          "status":"error",
-          "message": "Unauthorized: Invalid or expired token",
-          "code" : 401});
-      break;
-      default:
-        reply.code(500).send({
-            "status":"error", 
-            "message":"Internal server error", 
-            "code":500});  
-    }
+    throw error;
   }
 }
 
@@ -193,20 +160,7 @@ async function getOwnListingsBought(request, reply) {
     const { rows: boughtListing } = await pg.query(selectBoughtListing,[id]);
     return {"status": "success", "data": boughtListing};
   }catch(error){
-    switch (error.code){
-      case "FST_JWT_NO_AUTHORIZATION_IN_COOKIE":
-        case "FST_JWT_AUTHORIZATION_TOKEN_INVALID":
-        reply.code(401).send({
-          "status":"error",
-          "message": "Unauthorized: Invalid or expired token",
-          "code" : 401});
-      break;
-      default:
-        reply.code(500).send({
-            "status":"error", 
-            "message":"Internal server error", 
-            "code":500});  
-    }
+    throw error;
   }
 }
 
@@ -234,20 +188,7 @@ async function getOwnListingsSold(request, reply) {
     const { rows: soldListing } = await pg.query(selectSoldListing,[id]);
     return {"status": "success", "data": soldListing};
   }catch(error){
-    switch (error.code){
-      case "FST_JWT_NO_AUTHORIZATION_IN_COOKIE":
-        case "FST_JWT_AUTHORIZATION_TOKEN_INVALID":
-        reply.code(401).send({
-          "status":"error",
-          "message": "Unauthorized: Invalid or expired token",
-          "code" : 401});
-      break;
-      default:
-        reply.code(500).send({
-            "status":"error", 
-            "message":"Internal server error", 
-            "code":500});  
-    }
+    throw error;
   }
 }
 
@@ -280,39 +221,14 @@ async function createListing(request, reply) {
     return{"status": "success", "message": "Listing created successfully","data": createListing[0]}; 
   }catch(error){
     await client.query('ROLLBACK');
-    switch (error.code){
-      case "FST_JWT_NO_AUTHORIZATION_IN_COOKIE":
-      case "FST_JWT_AUTHORIZATION_TOKEN_INVALID":
-        reply.code(401).send({
-          "status":"error",
-          "message": "Unauthorized: Invalid or expired token",
-          "code" : 401});
-      break;
-      case "23505":
-        if(error.constraint === 'unique_listing_photo_order')
-        {
-          reply.status(409).send({
-            "status": "error", 
-            "message":"The position specified for this photo is already taken.", 
-            "code": 409});
-        }
-        else
-        {
-          reply.status(409).send({
-            "status": "error", 
-            "message":"A record with this information already exists.", 
-            "code": 409});
-        }        
-      break;
-      default:
-        reply.code(500).send({
-          "status":"error", 
-          "message":"Internal server error", 
-          "code":500});      
-      }  
-    }finally{
+    if(error.code === '23505'){
+      const ErrorCode = error.constraint === 'unique_listing_photo_order' ? 'PHOTO_POSITION_TAKEN':'DUPLICATE_RECORD';
+      throw new AppError('',ErrorCode);
+    }
+    throw error;
+  }finally{
       client.release();
-    }    
+  }    
 }
 
 async function updateListing(request, reply) {
@@ -339,7 +255,7 @@ async function updateListing(request, reply) {
     if(currentListing.length === 0)
       throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND');
     if(currentListing[0].user !== id)
-      throw new AppError(`${id} not allow`, 'FORBIDDEN' );
+      throw new AppError(`You are not allow to modify ${idListing}`, 'FORBIDDEN' );
     const { rows: updatedListing } = await client.query(updateListing,[title, description, price, longitude ,latitude, idListing]);
     const { rows: updateCatefories } = await client.query(updateCategories,[idCategory, idListing]);
     const listing = updatedListing[0];
@@ -348,50 +264,14 @@ async function updateListing(request, reply) {
     await client.query('COMMIT');
     return {"status": "success", "message": "Listing updated successfully", "data": updatedListing[0]};
   }catch(error){
-    switch (error.code){
-    case "22P02":
-    case "NOT_FOUND":
-      reply.code(404).send({
-        "status": "error",
-        "message": "The requested listing does not exist.",
-        "code": 404
-        });
-      break;
-    case "FST_JWT_NO_AUTHORIZATION_IN_COOKIE":
-    case "FST_JWT_AUTHORIZATION_TOKEN_INVALID":
-      reply.code(401).send({
-        "status":"error",
-        "message": "Unauthorized: Invalid or expired token",
-        "code" : 401});
-      break;
-    case "FORBIDDEN":
-      reply.code(403).send({
-        "status":"error",
-        "message": "You do not have permission to modify this listing",
-        "code" : 403});
-      break;
-      case "23505":
-        if(error.constraint === 'unique_listing_photo_order')
-        {
-          reply.status(409).send({
-            "status": "error", 
-            "message":"The position specified for this photo is already taken.", 
-            "code": 409});
-        }
-        else
-        {
-          reply.status(409).send({
-            "status": "error", 
-            "message":"A record with this information already exists.", 
-            "code": 409});
-        }        
-      break;
-    default:
-      reply.status(500).send({
-        "status": "error", 
-        "message":"Internal Server Error", 
-        "code": 500});
+    await client.query('ROLLBACK');
+    if(error.code === "22P02")
+      throw new AppError('The requested listing does not exist.', 'NOT_FOUND');
+    if(error.code === '23505'){
+      const ErrorCode = error.constraint === 'unique_listing_photo_order' ? 'PHOTO_POSITION_TAKEN':'DUPLICATE_RECORD';
+      throw new AppError('',ErrorCode);
     }
+    throw error;
   }finally{
     client.release();
   }
@@ -423,7 +303,7 @@ async function deleteListing(request, reply) {
     if(currentListing.length === 0)
       throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND');
     if(currentListing[0].user !== id)
-      throw new AppError(`${id} not allow`, 'FORBIDDEN' );
+      throw new AppError(`You are not allow to modify ${idListing}`, 'FORBIDDEN' );
     const { rows: transactions } = await pg.query(findTransactions,[idListing]);
     if(transactions.length > 0)
       throw new AppError(`${idListing} has pending transactions`, "TRANSACTIONS" );
@@ -432,40 +312,9 @@ async function deleteListing(request, reply) {
     return {"status": "success", "message": "Listing deleted successfully", "data": deleteListing[0]};
   }catch(error)
   {
-    switch (error.code){
-    case "22P02":
-    case "NOT_FOUND":
-      reply.code(404).send({
-        "status": "error",
-        "message": "The requested listing does not exist.",
-        "code": 404
-        });
-      break;
-    case "FST_JWT_NO_AUTHORIZATION_IN_COOKIE":
-    case "FST_JWT_AUTHORIZATION_TOKEN_INVALID":
-      reply.code(401).send({
-        "status":"error",
-        "message": "Unauthorized: Invalid or expired token",
-        "code" : 401});
-      break;
-    case "FORBIDDEN":
-      reply.code(403).send({
-        "status":"error",
-        "message": "You do not have permission to modify this listing",
-        "code" : 403});
-      break;
-    case "TRANSACTIONS":
-      reply.code(401).send({
-        "status":"error",
-        "message": "Unauthorized: listing has pending transactions",
-        "code" : 401});
-      break;
-    default:
-      reply.status(500).send({
-        "status": "error", 
-        "message":"Internal Server Error", 
-        "code": 500});
-      }
+    if(error.code === "22P02")
+      throw new AppError('The requested listing does not exist.', 'NOT_FOUND');
+    throw error;
   }
 }
 
@@ -510,10 +359,7 @@ async function randomListing(request, reply) {
       listing.photos = await utils.getListingPhotos(pg, randomListing[0].id);      
       return({"status": "success","data": listing});      
     }catch(error){
-       reply.status(500).send({
-          "status": "error", 
-          "message":"Internal Server Error", 
-          "code": 500});
+      throw error;
     }
 }
 
@@ -531,10 +377,7 @@ async function searchListing(request, reply) {
     return({"status": "success", "data": {"listings": listings, "total_items": counts}});      
   }catch(error)
   {
-    reply.status(500).send({
-          "status": "error", 
-          "message":"Internal Server Error", 
-          "code": 500});
+    throw error;
   }
 }
 
@@ -558,40 +401,14 @@ async function reserveListing(request, reply) {
     const { id } = request.user;
     const { rows : listing} = await pg.query(selectListing, [idListing]);
     if(listing.length === 0)
-      throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND');
+      throw new AppError(`${idListing} has been deleted or sold.`, 'NOT_FOUND');
     if(listing[0].user !== id)
-      throw new AppError(`${id} not allow`, 'FORBIDDEN' );
+      throw new AppError(`You are not allow to modify ${idListing}`, 'FORBIDDEN' );
     const listingState = listing[0].state === 'pending' ? 'reserved': 'pending';
     const { rows : updated} = await pg.query(updateListings,[listingState, listing[0].id]);
     return {"status": "success", "message": "Listing update state successfully", "data": updated[0]};
   }catch(error){
-    switch (error.code){
-      case "NOT_FOUND":
-        reply.code(404).send({
-          "status": "error",
-          "message": "The requested listing has been deleted or sold.",
-          "code": 404
-          });
-        break;
-      case "FST_JWT_NO_AUTHORIZATION_IN_COOKIE":
-      case "FST_JWT_AUTHORIZATION_TOKEN_INVALID":
-        reply.code(401).send({
-          "status":"error",
-          "message": "Unauthorized: Invalid or expired token",
-          "code" : 401});
-        break;
-      case "FORBIDDEN":
-        reply.code(403).send({
-          "status":"error",
-          "message": "You do not have permission to modify this listing",
-          "code" : 403});
-        break;
-      default:
-        reply.status(500).send({
-          "status": "error", 
-          "message":"Internal Server Error", 
-          "code": 500});
-    }
+    throw  error;
   }
 }
 

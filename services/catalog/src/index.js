@@ -10,6 +10,7 @@ import {fastifyPostgres} from '@fastify/postgres';
 import fastifyJwt from '@fastify/jwt';
 import fastifyCookie from '@fastify/cookie';
 import healthRoutes from './routes/health.js';
+import {errorHandler} from './utils/errorHandler.js'
 
 
 const fastify = Fastify({logger:true});
@@ -19,6 +20,7 @@ const PORT = process.env.PORT;
 const HOST = process.env.HOST;
 const JWT_SECRET = process.env.JWT_SECRET;
 
+await fastify.setErrorHandler(errorHandler);
 await fastify.addSchema(categoryNodeSchema);
 await fastify.register(listingRoutes);
 await fastify.register(categoryRoutes);

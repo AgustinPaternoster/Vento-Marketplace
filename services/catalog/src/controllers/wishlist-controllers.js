@@ -23,35 +23,11 @@ async function addToWishList(request, reply) {
         const { rows: wishlist} = await pg.query(insertToWishlist, [listingId, userId]);
         return {"status": "success","message": `listing added to wishlist`, "data": wishlist[0] };
     }catch(error){
-        switch(error.code){
-        case "22P02":
-        case "NOT_FOUND":
-            reply.code(404).send({
-            "status": "error",
-            "message": error.message,
-            "code": 404
-            });
-        break;
-        case '23505':
-            reply.code(400).send({
-            "status": "error",
-            "message": error.message,
-            "code": 400
-            });
-        break;
-        case "FST_JWT_NO_AUTHORIZATION_IN_COOKIE":
-        case "FST_JWT_AUTHORIZATION_TOKEN_INVALID":
-            reply.code(401).send({
-            "status":"error",
-            "message": "Unauthorized: Invalid or expired token",
-            "code" : 401});
-        break;
-        default:
-            reply.status(500).send({
-            "status": "error", 
-            "message":"Internal Server Error", 
-            "code": 500});
-        }
+        if ( error.code === "22P02")
+            throw new AppError('','NOT_FOUND');
+        if( error.code === '23505' )
+            throw new AppError(error.message, 'DUPLICATE_RECORD');
+        throw error;
     }
 }
 
@@ -77,41 +53,15 @@ async function removeFromWishlist(request, reply) {
         if( wishlist.length === 0 )
             throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND');
         if( wishlist[0].userId !== userId)
-            throw new AppError(`not allow`, 'FORBIDDEN' );
+            throw new AppError(`You do not have permission to remove from wishlist`, 'FORBIDDEN' );
         console.log('ok');
         const { rows: deleteWishlist} = await pg.query(deletewishlist,[idListing]);
         return {"status": "success", "message": "Listing removed from wishlist", "data": deleteWishlist[0]};
     }catch(error){
-        console.log(error.message);
-        switch(error.code){
-        case "22P02":
-        case "NOT_FOUND":
-            reply.code(404).send({
-            "status": "error",
-            "message": error.message,
-            "code": 404
-            });
-        break;
-        case "FST_JWT_NO_AUTHORIZATION_IN_COOKIE":
-        case "FST_JWT_AUTHORIZATION_TOKEN_INVALID":
-            reply.code(401).send({
-            "status":"error",
-            "message": "Unauthorized: Invalid or expired token",
-            "code" : 401});
-        break;
-        case "FORBIDDEN":
-            reply.code(403).send({
-            "status":"error",
-            "message": "You do not have permission to modify this listing",
-            "code" : 403});
-        break;
-        default:
-            reply.status(500).send({
-            "status": "error", 
-            "message":"Internal Server Error", 
-            "code": 500});
-        }
-    }    
+        if ( error.code === "22P02")
+            throw new AppError('','NOT_FOUND');
+        throw error;
+    }
 }
 
 async function getWishlist(request, reply) {
@@ -141,20 +91,7 @@ async function getWishlist(request, reply) {
         return {"status": "success", "data": wishlist};
     }catch(error)
     {
-        switch (error.code){
-            case "FST_JWT_NO_AUTHORIZATION_IN_COOKIE":
-            case "FST_JWT_AUTHORIZATION_TOKEN_INVALID":
-                reply.code(401).send({
-                "status":"error",
-                "message": "Unauthorized: Invalid or expired token",
-                "code" : 401});
-            break;
-            default:
-                reply.code(500).send({
-                    "status":"error", 
-                    "message":"Internal server error", 
-                    "code":500});  
-        }
+       throw error;
     }
 }
 
