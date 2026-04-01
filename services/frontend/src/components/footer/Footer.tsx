@@ -53,6 +53,7 @@ export const Footer = () => {
     navigate(path);
   }
 
+
   const displayLists = footerValues.map(element => {
     return (
       <div key={element.id} className="flex flex-col gap-3">
