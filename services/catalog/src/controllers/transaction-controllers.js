@@ -22,7 +22,7 @@ async function createTransaction(request, reply) {
         await request.jwtVerify();
         const { id: userId } = request.user;
         if (userId !== sellerId)
-            throw new AppError('User and seller must be the same', 'BAD_REQUEST')
+            throw new AppError('User and seller must be the same', 'BAD_REQUEST');
         if ( buyerId === sellerId)
             throw new AppError(`Seller and buyer cannot be the same`, 'BAD_REQUEST');
         await client.query('BEGIN');

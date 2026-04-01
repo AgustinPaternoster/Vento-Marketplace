@@ -10,7 +10,7 @@ import {fastifyPostgres} from '@fastify/postgres';
 import fastifyJwt from '@fastify/jwt';
 import fastifyCookie from '@fastify/cookie';
 import healthRoutes from './routes/health.js';
-import {errorHandler} from './utils/errorHandler.js'
+import {errorHandler} from './utils/error-handler.js';
 
 
 const fastify = Fastify({logger:true});

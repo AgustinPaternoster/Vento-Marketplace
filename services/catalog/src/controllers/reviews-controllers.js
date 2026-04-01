@@ -45,13 +45,9 @@ async function getReviewsByUser(request, reply) {
     INNER JOIN photos AS p ON l.id = p.listing_id AND p.position = 1
     where l.user_id = $1
   `;
-  try{
-    const { userId } = request.params;
-    const { rows: ownReviews } = await pg.query(getReviews, [userId]);
-    return {"status": "success", "data": ownReviews};
-  }catch(error){
-    throw error;
-  }
+  const { userId } = request.params;
+  const { rows: ownReviews } = await pg.query(getReviews, [userId]);
+  return {"status": "success", "data": ownReviews};
 };
 
 async function getReviewStatsByUser(request, reply) {
@@ -64,14 +60,10 @@ async function getReviewStatsByUser(request, reply) {
     WHERE l.user_id = $1
     GROUP BY l.user_id
   `;
-  try{
-    const { rows: reviewStats} = await pg.query(getReviewStats,[userId]);
-    if (reviewStats.length === 0)
-      return{"status": "success", "data": {"user_id":userId ,"totalReviews": 0, "reviewAvg": 0 }};  
-    return{"status": "success", "data": reviewStats[0]};
-  }catch(error){
-    throw error;
-  }
+  const { rows: reviewStats} = await pg.query(getReviewStats,[userId]);
+  if (reviewStats.length === 0)
+    return{"status": "success", "data": {"user_id":userId ,"totalReviews": 0, "reviewAvg": 0 }};  
+  return{"status": "success", "data": reviewStats[0]};
 }
 
 export default {createReviews, getReviewsByUser, getReviewStatsByUser};

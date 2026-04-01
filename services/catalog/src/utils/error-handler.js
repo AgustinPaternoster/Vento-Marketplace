@@ -43,7 +43,7 @@ const errorMap = {
         'code': 500,
         'message':'An unexpected error occurred on the server.'
     }
-}
+};
 
 
 export async function errorHandler(error, request, reply) {
@@ -61,6 +61,5 @@ export async function errorHandler(error, request, reply) {
         "status": "error",
         "message": finalMessage,
         "code": config.code
-    })
-
+    });
 }

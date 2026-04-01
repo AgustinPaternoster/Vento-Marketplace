@@ -23,12 +23,8 @@ async function getAllCategories(request, reply)
     GROUP BY c.base_category_id
     ORDER BY name;
     `;
-    try{
-        const { rows } = await pg.query(sqlStatement);
-        return ({"status": "success", "data": rows});
-    }catch(error){
-       throw error;
-    }   
+    const { rows } = await pg.query(sqlStatement);
+    return ({"status": "success", "data": rows});
 }
 
 async function getCategoryTree(response, reply) {
@@ -50,14 +46,9 @@ async function getCategoryTree(response, reply) {
     LEFT JOIN listings AS p ON l.listing_id = p.id AND p.state != 'cancelled' AND p.state != 'sold'
     GROUP BY h.id, h.name, parent, h.path
     ORDER BY h.id`;
-    try{
-        const { rows } = await pg.query(sqlStatement);
-        const categoryTree = buildCategoryHierarchy(rows);
-        return({"status": "success", "data": categoryTree});
-    }
-    catch(error){
-       throw error;
-    }
+    const { rows } = await pg.query(sqlStatement);
+    const categoryTree = buildCategoryHierarchy(rows);
+    return({"status": "success", "data": categoryTree});
 }
 
 function buildCategoryHierarchy(result){

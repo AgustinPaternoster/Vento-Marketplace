@@ -84,15 +84,10 @@ async function getWishlist(request, reply) {
         LEFT JOIN photo_CTE p ON l.id = p.listing_id
         WHERE w.user_id = $1 AND l.state != 'cancelled' AND l.state != 'sold';
     `;
-    try{
-        await request.jwtVerify();
-        const { id: userId } = request.user;
-        const { rows: wishlist} = await pg.query(selectUserwishlist,[userId]);
-        return {"status": "success", "data": wishlist};
-    }catch(error)
-    {
-       throw error;
-    }
+    await request.jwtVerify();
+    const { id: userId } = request.user;
+    const { rows: wishlist} = await pg.query(selectUserwishlist,[userId]);
+    return {"status": "success", "data": wishlist};
 }
 
 export default {addToWishList, removeFromWishlist, getWishlist};

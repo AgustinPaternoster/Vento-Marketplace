@@ -37,7 +37,6 @@ async function getListingDetail(request, reply) {
     LEFT JOIN photo_CTE p ON l.id = p.listing_id
     WHERE l.id = $1 AND l.state != 'cancelled'
   `;
-  try{
     const { rows: listing} = await pg.query(selectListing,[idListing, userId]);
     if(listing.length === 0)
         throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND');
@@ -48,10 +47,7 @@ async function getListingDetail(request, reply) {
     "status": "success",
     "data": currentListing
     };
-  }catch(error){
-    throw error
-  }  
-}
+  }
 
 async function getListingsByUser(request,reply) {
   const { pg } = request.server;
@@ -89,12 +85,8 @@ async function getListingsByUser(request,reply) {
     LEFT JOIN review_average AS a ON l.user_id = a.user_id
     WHERE l.user_id = $1 AND l.state != 'cancelled';
   `;
-  try{
     const {rows: userListings} = await pg.query(selectUserListings, [sellerId, userId]);
     return {"status": "success", "data": userListings};
-  }catch(error){
-    throw error;
-  }
 }
 
 async function getOwnListings(request, reply) {
@@ -124,14 +116,10 @@ async function getOwnListings(request, reply) {
     LEFT JOIN review_average AS a ON l.user_id = a.user_id
     WHERE l.user_id = $1 AND l.state != 'cancelled';
   `;
-try{
     await request.jwtVerify();
     const { id } = request.user;
     const { rows: ownListings } = await pg.query(selectUserListings,[id]);
     return {"status": "success", "data": ownListings};
-  }catch(error){
-    throw error;
-  }
 }
 
 async function getOwnListingsBought(request, reply) {
@@ -153,15 +141,10 @@ async function getOwnListingsBought(request, reply) {
     LEFT JOIN photo_CTE p ON l.id = p.listing_id
     WHERE t.buyer_id = $1;
   `;
-
-  try{
-    await request.jwtVerify();
-    const { id } = request.user;
-    const { rows: boughtListing } = await pg.query(selectBoughtListing,[id]);
-    return {"status": "success", "data": boughtListing};
-  }catch(error){
-    throw error;
-  }
+  await request.jwtVerify();
+  const { id } = request.user;
+  const { rows: boughtListing } = await pg.query(selectBoughtListing,[id]);
+  return {"status": "success", "data": boughtListing};
 }
 
 async function getOwnListingsSold(request, reply) {
@@ -181,15 +164,10 @@ async function getOwnListingsSold(request, reply) {
     LEFT JOIN photo_CTE p ON l.id = p.listing_id
     WHERE t.seller_id = $1;
    `;
-
-  try{
-    await request.jwtVerify();
-    const { id } = request.user;
-    const { rows: soldListing } = await pg.query(selectSoldListing,[id]);
-    return {"status": "success", "data": soldListing};
-  }catch(error){
-    throw error;
-  }
+  await request.jwtVerify();
+  const { id } = request.user;
+  const { rows: soldListing } = await pg.query(selectSoldListing,[id]);
+  return {"status": "success", "data": soldListing};
 }
 
 
@@ -288,14 +266,14 @@ async function deleteListing(request, reply) {
     FROM transactions
     WHERE listing_id =  $1`;
   const slqupdate = `
-  UPDATE listings
-  SET state = 'cancelled'
-  WHERE id = $1
-  RETURNING *`;
+    UPDATE listings
+    SET state = 'cancelled'
+    WHERE id = $1
+    RETURNING *`;
   const deleteWishlist = `
-  DELETE FROM wishlists
-  WHERE listing_id = $1
-  `
+    DELETE FROM wishlists
+    WHERE listing_id = $1
+    `;
   try{
     await request.jwtVerify();
     const { id } = request.user; 
@@ -350,17 +328,13 @@ async function randomListing(request, reply) {
     WHERE l.state = 'pending'
     LIMIT 1 OFFSET $1 ;
     `;
-    try{
-      const { rows: listngNumbers} = await pg.query(countlistings);
-      const { count } = listngNumbers[0];
-      const randomNumber = Math.floor(Math.random() * (count - 1));
-      const { rows: randomListing } = await pg.query(selectRandomListing, [randomNumber]);
-      const listing =  randomListing[0];
-      listing.photos = await utils.getListingPhotos(pg, randomListing[0].id);      
-      return({"status": "success","data": listing});      
-    }catch(error){
-      throw error;
-    }
+  const { rows: listngNumbers} = await pg.query(countlistings);
+  const { count } = listngNumbers[0];
+  const randomNumber = Math.floor(Math.random() * (count - 1));
+  const { rows: randomListing } = await pg.query(selectRandomListing, [randomNumber]);
+  const listing =  randomListing[0];
+  listing.photos = await utils.getListingPhotos(pg, randomListing[0].id);      
+  return({"status": "success","data": listing});      
 }
 
 async function searchListing(request, reply) {
@@ -371,14 +345,9 @@ async function searchListing(request, reply) {
           photosJoins, where, orderBy, offset, userData , reviewsJoins } = await buildSearchQuery(request, query);
   const slqCount = sqlbase + " " + count + " " + joins + " " + where;
   const sqlSelect = sqlbase + ", " + reviewsAvg +  ", " + photos + " " + select + " " +  joins + " " + photosJoins + " " + reviewsJoins + " "   + where + " " + orderBy + " " + offset;
-  try{
-    const { rows: counts } = await pg.query(slqCount,userData.slice(0,userData.length - 1));
-    const { rows : listings } = await pg.query(sqlSelect, userData);
-    return({"status": "success", "data": {"listings": listings, "total_items": counts}});      
-  }catch(error)
-  {
-    throw error;
-  }
+  const { rows: counts } = await pg.query(slqCount,userData.slice(0,userData.length - 1));
+  const { rows : listings } = await pg.query(sqlSelect, userData);
+  return({"status": "success", "data": {"listings": listings, "total_items": counts}});      
 }
 
 async function reserveListing(request, reply) {
@@ -396,20 +365,16 @@ async function reserveListing(request, reply) {
     WHERE id = $1 
     AND state != 'sold' AND state != 'cancelled';
   `;
-  try{
-    await request.jwtVerify();
-    const { id } = request.user;
-    const { rows : listing} = await pg.query(selectListing, [idListing]);
-    if(listing.length === 0)
-      throw new AppError(`${idListing} has been deleted or sold.`, 'NOT_FOUND');
-    if(listing[0].user !== id)
-      throw new AppError(`You are not allow to modify ${idListing}`, 'FORBIDDEN' );
-    const listingState = listing[0].state === 'pending' ? 'reserved': 'pending';
-    const { rows : updated} = await pg.query(updateListings,[listingState, listing[0].id]);
-    return {"status": "success", "message": "Listing update state successfully", "data": updated[0]};
-  }catch(error){
-    throw  error;
-  }
+  await request.jwtVerify();
+  const { id } = request.user;
+  const { rows : listing} = await pg.query(selectListing, [idListing]);
+  if(listing.length === 0)
+    throw new AppError(`${idListing} has been deleted or sold.`, 'NOT_FOUND');
+  if(listing[0].user !== id)
+    throw new AppError(`You are not allow to modify ${idListing}`, 'FORBIDDEN' );
+  const listingState = listing[0].state === 'pending' ? 'reserved': 'pending';
+  const { rows : updated} = await pg.query(updateListings,[listingState, listing[0].id]);
+  return {"status": "success", "message": "Listing update state successfully", "data": updated[0]};
 }
 
 
