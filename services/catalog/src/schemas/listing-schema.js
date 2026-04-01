@@ -284,7 +284,7 @@ const createListingSchema = {
                 title: {type: 'string', minLength: 5, maxLength: 200},
                 description : {type: 'string', maxLength: 700},
                 price: {type: 'number', minimum: 0},
-                categoryId: {type: 'integer'},
+                idCategory: {type: 'integer' , minimum: 1 , maximum: 376},
                 latitude: {type: 'number'},
                 longitude: {type: 'number'},
                 photos: {

@@ -48,7 +48,7 @@ const errorMap = {
 
 export async function errorHandler(error, request, reply) {
     
-    // console.error(error);
+    console.error(error);
     const config = errorMap[error.code] || errorMap.INTERNAL_SERVER_ERROR;
     let finalMessage = (error instanceof AppError) ? (error.message || config.message): config.message;
     if(error.validation)

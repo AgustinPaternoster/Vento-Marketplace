@@ -20,14 +20,16 @@ async function createTransaction(request, reply) {
     `;
     try{
         await request.jwtVerify();
-        const { id } = request.user;
+        const { id: userId } = request.user;
+        if (userId !== sellerId)
+            throw new AppError('User and seller must be the same', 'BAD_REQUEST')
         if ( buyerId === sellerId)
             throw new AppError(`Seller and buyer cannot be the same`, 'BAD_REQUEST');
         await client.query('BEGIN');
         const { rows: listing} = await client.query(findListing,[listingId]);
         if(listing.length === 0)
             throw new AppError(`${listingId} not founded in db`, 'NOT_FOUND');
-        if(id !== listing[0].user)
+        if(userId !== listing[0].user)
                   throw new AppError(`You do not have permission to create this transaction`, 'FORBIDDEN' );
         const { rows: transaction} = await client.query(createTransaction,[listingId, buyerId, sellerId, price]);
         client.query(updateListing,[listingId]);
