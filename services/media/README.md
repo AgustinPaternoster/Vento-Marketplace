@@ -231,12 +231,64 @@ docker exec tr_media ls -lh /uploads/
 
 ## 🔄 Mejoras Futuras
 
-- [ ] Endpoint `DELETE /:filename` para borrar imágenes
-- [ ] Job de limpieza de imágenes huérfanas (cron diario)
+- [x] Endpoint `DELETE /:filename` para borrar imágenes
+- [x] Job de limpieza de imágenes huérfanas (cron diario)
 - [ ] Generación de thumbnails automática (100x100px)
 - [ ] Múltiples tamaños (small, medium, large)
 - [ ] CDN integration para mejor performance
 - [ ] Compresión adaptativa según tipo de imagen
+
+---
+
+## 🧹 Limpieza de Imágenes Huérfanas
+
+El servicio incluye un **job cron automático** que detecta y elimina imágenes que ya no están en uso.
+
+### ¿Cómo funciona?
+
+**Frecuencia:** Todos los días a las **3:00 AM (hora española)**
+- Usa la zona horaria `Europe/Madrid` (automáticamente ajusta CET/CEST)
+
+**Proceso:**
+1. Obtiene todas las imágenes del directorio `/uploads`
+2. Consulta al servicio **auth**: lista de avatares en uso
+3. Consulta al servicio **catalog**: lista de fotos de productos en uso
+4. Calcula la diferencia (imágenes huérfanas)
+5. Elimina automáticamente las imágenes no referenciadas
+
+### Seguridad
+
+- **Fail-safe:** Si falla alguna consulta a auth/catalog, no se elimina ninguna imagen
+- **Logging completo:** Se registra cada operación (archivos encontrados, eliminados, errores)
+- **Autenticación:** Las consultas internas usan `X-Service-Secret` para validación
+
+### Variables de Entorno
+
+| Variable | Descripción | Default |
+|----------|-------------|---------|
+| `AUTH_URL` | URL interna del servicio auth | `http://auth:3001` |
+| `CATALOG_URL` | URL interna del servicio catalog | `http://catalog:3002` |
+| `SERVICE_SECRET` | Secret compartido entre servicios | - |
+
+### Logs Esperados
+
+```
+[OrphanCleanup] Scheduled job: daily at 3:00 AM (Europe/Madrid)
+[OrphanCleanup] Starting daily cleanup job at 2024-01-15T03:00:00+01:00
+[OrphanCleanup] Files on disk: 152
+[OrphanCleanup] Avatars in use: 45
+[OrphanCleanup] Photos in use: 98
+[OrphanCleanup] Orphan files found: 9
+[OrphanCleanup] Deleted: old-file-1.webp
+[OrphanCleanup] Deleted: old-file-2.webp
+...
+[OrphanCleanup] Job completed: 9 orphans removed, 0 errors
+```
+
+### Requisitos de Implementación en Otros Servicios
+
+- **Auth:** Debe exponer `GET /internal/avatars` (ver implementación en `services/auth/src/routes/auth-routes.js`)
+- **Catalog:** Debe exponer `GET /internal/photos` (ver documentación en `services/catalog/CATALOG_ENDPOINT_REQUIREMENTS.md`)
 
 ---
 

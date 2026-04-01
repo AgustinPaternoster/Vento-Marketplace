@@ -1,8 +1,54 @@
 import { authController } from '../controllers/auth-controller.js';
 import { signupSchema, signinSchema, userResponseSchema, updateUserSchema, deleteUserSchema, meResponseSchema, forgotPasswordSchema, forgotPasswordResponseSchema, resetPasswordSchema, resetPasswordResponseSchema } from '../schemas/auth-schemas.js';
 
+const SERVICE_SECRET = process.env.SERVICE_SECRET;
+
+/**
+ * Middleware to validate internal service authentication
+ */
+async function validateServiceSecret(request, reply) {
+  const serviceSecret = request.headers['x-service-secret'];
+
+  if (!serviceSecret || serviceSecret !== SERVICE_SECRET) {
+    return reply.code(403).send({
+      status: 'error',
+      message: 'Forbidden: Invalid service credentials',
+      code: 403
+    });
+  }
+}
+
 async function authRoutes(fastify) {
-  
+
+  // Internal endpoint: Get all avatar URLs (for media service orphan cleanup)
+  fastify.get('/internal/avatars', {
+    preHandler: validateServiceSecret,
+    handler: async (request, reply) => {
+      try {
+        const { rows } = await fastify.pg.query(
+          'SELECT DISTINCT avatar_url FROM users WHERE avatar_url IS NOT NULL'
+        );
+
+        const avatars = rows.map(row => row.avatar_url);
+
+        return {
+          status: 'success',
+          data: {
+            avatars,
+            count: avatars.length
+          }
+        };
+      } catch (error) {
+        request.log.error(error);
+        return reply.code(500).send({
+          status: 'error',
+          message: 'Failed to fetch avatars',
+          code: 500
+        });
+      }
+    }
+  });
+
   // Registro
 fastify.post('/signup', { 
     schema: { 

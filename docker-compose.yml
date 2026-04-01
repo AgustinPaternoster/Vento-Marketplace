@@ -188,6 +188,8 @@ services:
       SERVICE_NAME: "Media Service"
       UPLOAD_DIR: /uploads
       SERVICE_SECRET: ${SERVICE_SECRET}
+      AUTH_URL: http://auth:${AUTH_PORT}
+      CATALOG_URL: http://catalog:${CATALOG_PORT}
     healthcheck:
       test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:3003/health || exit 1"]
       interval: 30s

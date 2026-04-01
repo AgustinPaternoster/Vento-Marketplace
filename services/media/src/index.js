@@ -5,6 +5,7 @@ import { mkdir } from 'fs/promises';
 
 import mediaRoutes from './routes/media-routes.js';
 import healthRoutes from './routes/health.js';
+import { initOrphanCleanupJob } from './jobs/orphan-cleanup-job.js';
 
 const SERVICE_NAME = process.env.SERVICE_NAME || 'Media Service';
 const PORT = parseInt(process.env.PORT) || 3003;
@@ -45,6 +46,9 @@ const start = async () => {
     await fastify.listen({ port: PORT, host: HOST });
     console.log(`🚀 ${SERVICE_NAME} running on http://${HOST}:${PORT}`);
     console.log(`📁 Upload directory: ${UPLOAD_DIR}`);
+
+    // Initialize the orphan cleanup cron job
+    initOrphanCleanupJob();
   } catch (err) {
     fastify.log.error(err);
     process.exit(1);
