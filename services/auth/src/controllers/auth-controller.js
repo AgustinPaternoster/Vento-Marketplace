@@ -1,4 +1,5 @@
 import bcrypt from 'bcrypt';
+import { sendPasswordResetEmail } from '../utils/email-service.js';
 
 const SERVICE_SECRET = process.env.SERVICE_SECRET;
 const MEDIA_URL = process.env.MEDIA_URL || 'http://media:3003';
@@ -319,5 +320,97 @@ export const authController = {
         }
       }
     };
+  },
+
+  // --- SOLICITUD DE RECUPERACIÓN DE CONTRASEÑA ---
+  requestPasswordReset: async (request, reply) => {
+    const { email } = request.body;
+    const { pg, jwt } = request.server;
+
+    try {
+      const { rows } = await pg.query('SELECT id, email FROM users WHERE email = $1', [email]);
+
+      if (rows.length === 0) {
+        return reply.code(200).send({
+          message: 'Si el email está registrado, recibirás un enlace de recuperación'
+        });
+      }
+
+      const user = rows[0];
+
+      const resetToken = jwt.sign(
+        { 
+          id: user.id, 
+          email: user.email,
+          type: 'password_reset'
+        },
+        { expiresIn: '30m' }
+      );
+
+      await sendPasswordResetEmail(user.email, resetToken);
+
+      return reply.code(200).send({
+        message: 'Si el email está registrado, recibirás un enlace de recuperación'
+      });
+
+    } catch (err) {
+      request.log.error(err);
+
+      if (err.message.includes('SMTP')) {
+        return reply.code(500).send({
+          message: 'Error al enviar el email. Inténtalo más tarde.'
+        });
+      }
+
+      return reply.code(500).send({
+        message: 'Error interno del servidor'
+      });
+    }
+  },
+
+  // --- RESTABLECER CONTRASEÑA ---
+  resetPassword: async (request, reply) => {
+    const { token, newPassword } = request.body;
+    const { pg, jwt } = request.server;
+
+    try {
+      let decoded;
+      try {
+        decoded = jwt.verify(token);
+      } catch (err) {
+        return reply.code(400).send({
+          message: 'Token inválido o expirado'
+        });
+      }
+
+      if (decoded.type !== 'password_reset') {
+        return reply.code(400).send({
+          message: 'Token inválido para recuperación de contraseña'
+        });
+      }
+
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+      const { rows } = await pg.query(
+        'UPDATE users SET password = $1 WHERE id = $2 RETURNING id',
+        [hashedPassword, decoded.id]
+      );
+
+      if (rows.length === 0) {
+        return reply.code(404).send({
+          message: 'Usuario no encontrado'
+        });
+      }
+
+      return reply.code(200).send({
+        message: 'Contraseña actualizada exitosamente'
+      });
+
+    } catch (err) {
+      request.log.error(err);
+      return reply.code(500).send({
+        message: 'Error interno del servidor'
+      });
+    }
   }
 };

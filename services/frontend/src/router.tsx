@@ -9,6 +9,8 @@ import { searchLoader } from './pages/searchLoader';
 import { Login, loginAction } from './pages/Login';
 import { Register } from './pages/Register/Register';
 import { registerAction } from './pages/Register/Register.action';
+import { ForgotPassword, forgotPasswordAction } from './pages/ForgotPassword';
+import { ResetPassword, resetPasswordAction } from './pages/ResetPassword';
 import { MyProducts, myProductsLoader } from './pages/MyProducts';
 import { Favorites, favoritesLoader } from './pages/Favorites';
 import { Profile } from './pages/Profile';
@@ -137,6 +139,16 @@ export const router = createBrowserRouter([
         path: 'register',
         element: <Register />,
         action: registerAction,
+      },
+      {
+        path: 'forgot-password',
+        element: <ForgotPassword />,
+        action: forgotPasswordAction,
+      },
+      {
+        path: 'reset-password',
+        element: <ResetPassword />,
+        action: resetPasswordAction,
       },
     ]
   }

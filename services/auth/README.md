@@ -10,7 +10,9 @@ Microservicio de autenticación y gestión de usuarios. Maneja registro, login, 
 |----------|--------|-------------|---------------|
 | `/signup` | POST | Registrar nuevo usuario | ❌ |
 | `/signin` | POST | Iniciar sesión | ❌ |
-| `/logout` | POST | Cerrar sesión |  ✅ JWTI |
+| `/logout` | POST | Cerrar sesión |  ✅ JWT |
+| `/forgot-password` | POST | Solicitar recuperación de contraseña | ❌ |
+| `/reset-password` | POST | Restablecer contraseña con token | ❌ |
 | `/user/:id` | GET | Obtener perfil público | ✅ JWT en Datos sensibles |
 | `/user/:id` | PUT | Actualizar perfil | ✅ JWT |
 | `/user/:id` | DELETE | Eliminar cuenta | ✅ JWT |
@@ -29,6 +31,20 @@ curl -X POST https://localhost/api/auth/signup \
 curl -X POST https://localhost/api/auth/signin \
   -H "Content-Type: application/json" \
   -d '{"email": "user@example.com", "password": "securePass123"}'
+```
+
+**Recuperación de contraseña - Paso 1 (solicitar):**
+```bash
+curl -X POST https://localhost/api/auth/forgot-password \
+  -H "Content-Type: application/json" \
+  -d '{"email": "user@example.com"}'
+```
+
+**Recuperación de contraseña - Paso 2 (restablecer):**
+```bash
+curl -X POST https://localhost/api/auth/reset-password \
+  -H "Content-Type: application/json" \
+  -d '{"token": "eyJhbGciOiJIUzI1NiIs...", "newPassword": "nuevaContraseña123"}'
 ```
 
 **Response:** Cookie JWT + datos del usuario
@@ -141,7 +157,21 @@ SERVICE_NAME=Auth Service
 PORT=3001
 DATABASE_URL=postgres://user:pass@postgres:5432/auth_db
 JWT_SECRET=your-secret-key
+
+# SMTP Configuration (para recuperación de contraseña)
+SMTP_HOST=smtp.hostinger.com
+SMTP_PORT=465
+SMTP_USER=admin@ventomarket.store
+SMTP_FROM=admin@ventomarket.store
+FRONTEND_URL=https://ventomarket.store
 ```
+
+### Secrets (archivos sensibles)
+El password SMTP se carga desde el archivo de secrets:
+- **Archivo:** `secrets/smtp_password.txt`
+- **Montaje:** `/run/secrets/smtp_password.txt` en el contenedor
+
+**Nota:** No incluir `SMTP_PASS` en el archivo `.env`. El servicio primero busca la variable de entorno, y si no existe, lee el archivo de secrets.
 
 ---
 
@@ -150,8 +180,10 @@ JWT_SECRET=your-secret-key
 | Código | Error | Causa |
 |--------|-------|-------|
 | 400 | Validation error | Datos inválidos en request |
+| 400 | Invalid token | Token de recuperación inválido o expirado |
 | 401 | Unauthorized | JWT inválido o expirado |
 | 403 | Forbidden | Usuario no es dueño del recurso |
 | 404 | User not found | Usuario no existe |
 | 409 | Email already exists | Email duplicado |
 | 500 | Internal server error | Error de BD o servidor |
+| 500 | Email error | Error al enviar email de recuperación |

@@ -26,9 +26,17 @@ export const Login = () => {
           />
         </div>
         <div className="space-y-2">
-          <label htmlFor="password" className="text-sm font-medium text-slate-700">
-            Contraseña
-          </label>
+          <div className="flex items-center justify-between">
+            <label htmlFor="password" className="text-sm font-medium text-slate-700">
+              Contraseña
+            </label>
+            <Link
+              to="/forgot-password"
+              className="text-xs font-medium text-slate-900 hover:underline"
+            >
+              ¿Olvidaste tu contraseña?
+            </Link>
+          </div>
           <input
             type="password"
             id="password"

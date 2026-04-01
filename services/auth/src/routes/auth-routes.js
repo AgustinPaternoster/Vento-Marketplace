@@ -1,5 +1,5 @@
 import { authController } from '../controllers/auth-controller.js';
-import { signupSchema, signinSchema, userResponseSchema, updateUserSchema, deleteUserSchema, meResponseSchema } from '../schemas/auth-schemas.js';
+import { signupSchema, signinSchema, userResponseSchema, updateUserSchema, deleteUserSchema, meResponseSchema, forgotPasswordSchema, forgotPasswordResponseSchema, resetPasswordSchema, resetPasswordResponseSchema } from '../schemas/auth-schemas.js';
 
 async function authRoutes(fastify) {
   
@@ -21,6 +21,28 @@ fastify.post('/signup', {
   // Logout
   fastify.post('/logout', {
     handler: authController.logout
+  });
+
+  // Forgot Password
+  fastify.post('/forgot-password', {
+    schema: {
+      body: forgotPasswordSchema.body,
+      response: {
+        200: forgotPasswordResponseSchema
+      }
+    },
+    handler: authController.requestPasswordReset
+  });
+
+  // Reset Password
+  fastify.post('/reset-password', {
+    schema: {
+      body: resetPasswordSchema.body,
+      response: {
+        200: resetPasswordResponseSchema
+      }
+    },
+    handler: authController.resetPassword
   });
 
   // Current session

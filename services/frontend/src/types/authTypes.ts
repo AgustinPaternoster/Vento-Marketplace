@@ -18,3 +18,34 @@ export interface AuthContextValue {
   refreshSession: () => Promise<void>;
   logout: () => Promise<void>;
 }
+
+// Password Reset Types
+export interface ForgotPasswordActionError {
+  status: "error";
+  message: string;
+}
+
+export interface ForgotPasswordActionSuccess {
+  status: "success";
+  message: string;
+}
+
+export interface ResetPasswordActionError {
+  status: "error";
+  message: string;
+}
+
+export interface ResetPasswordActionSuccess {
+  status: "success";
+  message: string;
+}
+
+// Axios Error type for catch blocks
+export interface AxiosErrorResponse {
+  response?: {
+    data?: {
+      message?: string;
+    };
+  };
+  message: string;
+}

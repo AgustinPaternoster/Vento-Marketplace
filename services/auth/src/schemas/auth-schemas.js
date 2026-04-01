@@ -95,3 +95,40 @@ export const updateUserSchema = {
 export const deleteUserSchema = {
   params: userIdParamSchema
 };
+
+export const forgotPasswordSchema = {
+  body: {
+    type: 'object',
+    required: ['email'],
+    properties: {
+      email: { type: 'string', format: 'email' }
+    },
+    additionalProperties: false
+  }
+};
+
+export const forgotPasswordResponseSchema = {
+  type: 'object',
+  properties: {
+    message: { type: 'string' }
+  }
+};
+
+export const resetPasswordSchema = {
+  body: {
+    type: 'object',
+    required: ['token', 'newPassword'],
+    properties: {
+      token: { type: 'string' },
+      newPassword: { type: 'string', minLength: 8 }
+    },
+    additionalProperties: false
+  }
+};
+
+export const resetPasswordResponseSchema = {
+  type: 'object',
+  properties: {
+    message: { type: 'string' }
+  }
+};
