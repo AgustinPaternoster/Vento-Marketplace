@@ -129,4 +129,34 @@ const getWishlistSchema = {
         }
     }
 };
-export {addToWishListSchema, removeFromWishlistSchema, getWishlistSchema};
+
+const getWishlistCountSchema =  {
+    schema:{
+        params: {
+            type: 'object',
+            required: ['idListing'],
+            properties: {
+                idListing : {type: 'string' , format: 'uuid'}            
+            }
+        },
+        response:{
+            200:{
+               type: 'object',
+               required: ['status','data'],
+               properties: {
+                   status: {type: 'string', const: 'success'},
+                   data: {
+                        type: 'object',
+                        properties: {
+                            listingId: {type: 'string' , format: 'uuid'},
+                            TotalWishlistCount: {type: 'integer'},
+                        }
+                   }
+               }
+            },
+            401: errorResponseSchema,
+            500: errorResponseSchema
+        }
+    }
+}
+export {addToWishListSchema, removeFromWishlistSchema, getWishlistSchema, getWishlistCountSchema};

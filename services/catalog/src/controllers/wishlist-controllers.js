@@ -90,4 +90,23 @@ async function getWishlist(request, reply) {
     return {"status": "success", "data": wishlist};
 }
 
-export default {addToWishList, removeFromWishlist, getWishlist};
+async function getWishlistCount(request,reply){
+    const { pg } = request.server;
+    const { idListing } = request.params;
+    const wishlistCount = {};
+    const SelectTotalwishlist = `
+        SELECT listing_id AS "listingId",  COUNT(listing_id) AS "TotalWishlistCount" 
+        FROM wishlists
+        WHERE listing_id = $1
+        GROUP BY listing_id;
+    `
+    const { rows } = await pg.query(SelectTotalwishlist,[idListing]);
+    wishlistCount.listingId = idListing;
+    wishlistCount.TotalWishlistCount = rows.length !== 0 ? rows[0].TotalWishlistCount : 0;
+    console.log(wishlistCount);
+    return {"status": "success", "data": wishlistCount};
+}
+
+
+
+export default {addToWishList, removeFromWishlist, getWishlist, getWishlistCount};

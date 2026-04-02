@@ -777,6 +777,23 @@
 }
 ```
 
+### **obtener total wishlist**
+* **Ruta:** `GET /wishlist/count/:idListing`
+* **Descripción:** Retorna el total de veces que el anuncion fue guardado como favorito
+* **Request:**
+* **URL:** `GET https://localhost:8443/api/catalog//wishlist/count/1bb90b48-e80b-4205-a6f6-25088bec0fe8`
+
+* **Response:**
+
+```json
+{
+  "status": "success",
+  "data": {
+    "listingId": "1bb90b48-e80b-4205-a6f6-25088bec0fe8",
+    "TotalWishlistCount": 2
+  }
+}
+```
 
 ### **agregar anuncio al la lista de favoritos**
 * **Ruta:** `POST /wishlist`
