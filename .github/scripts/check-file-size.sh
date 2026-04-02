@@ -1,14 +1,14 @@
 #!/bin/bash
 
-echo "🔍 Verificando tamaños de archivo (Máx 2MB)..."
+printf "🔍 Verificando tamaños de archivo (Máx 2MB)...\n"
 
 FOUND=$(find . -type f \( -name "*.jpg" -o -name "*.png" -o -name "*.webp" \) -size +2M)
 
 if [ -n "$FOUND" ]; then
-  echo "❌ Error: Se encontraron archivos que superan los 2MB:"
-  echo "$FOUND"
+  printf "❌ Error: Se encontraron archivos que superan los 2MB:\n"
+  printf "$FOUND\n"
   exit 1
 else
-  echo "✅ Todas las imágenes cumplen el límite de tamaño."
+  printf "✅ Todas las imágenes cumplen el límite de tamaño.\n"
   exit 0
 fi

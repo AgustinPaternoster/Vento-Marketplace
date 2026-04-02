@@ -98,36 +98,39 @@ ps:
 	@$(DOCKER) ps
 
 test:
-	@echo "\n$(BOLD)$(BLUE)Running GitHub pipeline checks locally...$(RESET)"
-	@$(MAKE) test-filenames
-	@$(MAKE) test-filesize
-	@$(MAKE) test-code-style
-	@$(MAKE) test-commits
-	@echo "$(GREEN)$(ICON_OK) All pipeline checks passed.$(RESET)"
+	@command -v npm >/dev/null 2>&1 || { printf "$(RED)Error: npm is not installed. Please install Node.js.$(RESET)\n"; exit 1; }
+	@command -v npx >/dev/null 2>&1 || { printf "$(RED)Error: npx is not installed. Please install Node.js.$(RESET)\n"; exit 1; }
+	@$(MAKE) --no-print-directory test-filenames
+	@$(MAKE) --no-print-directory test-filesize
+	@$(MAKE) --no-print-directory test-code-style
+	@$(MAKE) --no-print-directory test-commits
+	@printf "\n$(BOLD)$(GREEN)$(ICON_OK) All pipeline checks passed successfully!$(RESET)\n"
 
 test-filenames:
-	@echo "\n$(BOLD)Validating filenames (ls-lint)...$(RESET)"
+	@printf "$(BOLD)Validating filenames (ls-lint)...$(RESET)\n"
 	@npx --yes @ls-lint/ls-lint .
+	@printf "$(GREEN)$(ICON_OK) Filenames are valid.$(RESET)\n"
 
 test-filesize:
-	@echo "\n$(BOLD)Validating file sizes...$(RESET)"
+	@printf "$(BOLD)Validating file sizes...$(RESET)\n"
 	@./.github/scripts/check-file-size.sh
 
 test-code-style:
-	@echo "\n$(BOLD)Installing root dependencies (npm ci)...$(RESET)"
-	@npm ci
-	@echo "\n$(BOLD)Installing frontend dependencies (npm ci)...$(RESET)"
-	@cd services/frontend && npm ci
-	@echo "\n$(BOLD)Running ESLint on tracked root files...$(RESET)"
-	@git ls-files '*.js' '*.mjs' '*.cjs' | xargs -r npx eslint
-	@echo "\n$(BOLD)Running ESLint on tracked frontend files...$(RESET)"
-	@cd services/frontend && git ls-files 'src/**/*.js' 'src/**/*.mjs' 'src/**/*.cjs' 'src/**/*.ts' 'src/**/*.tsx' | xargs -r npx eslint
-	@echo "\n$(BOLD)Running frontend TypeScript check...$(RESET)"
-	@cd services/frontend && npm run typecheck
+	@printf "$(BOLD)Ensuring dependencies...$(RESET)\n"
+	@if [ ! -d "node_modules" ]; then \
+		npm install --silent; \
+	fi
+	@if [ ! -d "services/frontend/node_modules" ]; then \
+		cd services/frontend && npm install --silent; \
+	fi
+	@printf "$(BOLD)Running linters and typechecks...$(RESET)\n"
+	@npm run lint --silent
+	@npm run typecheck:frontend --silent
+	@printf "$(GREEN)$(ICON_OK) Code style and types are correct.$(RESET)\n"
 
 test-commits:
-	@echo "\n$(BOLD)Validating latest commit message (commitlint)...$(RESET)"
-	@npm install --save-dev @commitlint/config-conventional @commitlint/cli
-	@npx commitlint --from HEAD~1 --to HEAD --verbose
+	@printf "$(BOLD)Validating latest commit message (commitlint)...$(RESET)\n"
+	@npx commitlint --from HEAD~1 --to HEAD --quiet
+	@printf "$(GREEN)$(ICON_OK) Commit message follows conventional standards.$(RESET)\n"
 
 .PHONY: all help build up start stop restart down logs ps test test-filenames test-filesize test-code-style test-commits
