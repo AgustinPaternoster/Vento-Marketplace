@@ -1,4 +1,5 @@
 import type { ActionFunctionArgs } from "react-router";
+import { redirect } from "react-router";
 import axios from "axios";
 import httpClient from "../../utils/httpClient";
 
@@ -75,7 +76,7 @@ export const createProductAction = async ({ request }: ActionFunctionArgs) => {
       photos,
     });
 
-    return { status: "success" as const };
+    return redirect("/my-products?created=true");
   } catch (error: unknown) {
     const backendMessage = axios.isAxiosError<{ message?: string }>(error)
       ? error.response?.data?.message

@@ -1,13 +1,32 @@
-import { useLoaderData, useNavigate } from 'react-router';
+import { useLoaderData, useNavigate, useSearchParams } from 'react-router';
 import { ProductCard } from '../../components/ProductCard';
 import type { Product } from '../../types/searchTypes';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ButtonPrimary } from '../../components/ButtonPrimary';
 
 export const MyProducts = () => {
   const initialProducts = useLoaderData() as Product[];
   const [products] = useState<Product[]>(initialProducts);
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [showCreatedBanner, setShowCreatedBanner] = useState(
+    searchParams.get('created') === 'true'
+  );
+
+  useEffect(() => {
+    if (!showCreatedBanner) return;
+
+    setSearchParams(
+      (prev) => {
+        prev.delete('created');
+        return prev;
+      },
+      { replace: true }
+    );
+
+    const timer = setTimeout(() => setShowCreatedBanner(false), 2000);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
@@ -27,9 +46,15 @@ export const MyProducts = () => {
           </ButtonPrimary>
         )}
       </div>
-      
+
+      {showCreatedBanner ? (
+        <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+          Producto publicado correctamente
+        </p>
+      ) : null}
+
       {products.length === 0 ? (
-        <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-100 bg-slate-50/50 p-12 text-center">
+        <div className="flex min-h-75 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-100 bg-slate-50/50 p-12 text-center">
           <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-slate-200/50">
             <span className="text-4xl">📦</span>
           </div>
@@ -37,7 +62,7 @@ export const MyProducts = () => {
           <p className="mt-1 max-w-xs text-sm text-slate-500">
             Sube tu primer producto y empieza a ganar dinero hoy mismo.
           </p>
-          <button 
+          <button
             onClick={() => navigate('/my-products/new')}
             className="mt-6 rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-primary/20 transition-all hover:bg-primary-dark hover:scale-105 active:scale-95"
           >
@@ -47,10 +72,7 @@ export const MyProducts = () => {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {products.map((product) => (
-            <ProductCard 
-              key={product.id} 
-              product={product} 
-            />
+            <ProductCard key={product.id} product={product} />
           ))}
         </div>
       )}
