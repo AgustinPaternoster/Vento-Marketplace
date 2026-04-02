@@ -26,7 +26,7 @@ export const MyProducts = () => {
 
     const timer = setTimeout(() => setShowCreatedBanner(false), 2000);
     return () => clearTimeout(timer);
-  }, []);
+  }, [setSearchParams, showCreatedBanner]);
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
