@@ -46,3 +46,38 @@ export interface ProductDetail {
   };
   createdAtFormatted: string;
 }
+
+// Component Props Interfaces
+export interface ProductGalleryProps {
+  images: string[];
+  title: string;
+}
+
+export interface ProductDescriptionProps {
+  description: string;
+}
+
+export interface ProductLocationProps {
+  latitude: number;
+  longitude: number;
+  hasExactLocation: boolean;
+}
+
+export interface ProductSidebarInfoProps {
+  title: string;
+  priceFormatted: string;
+  categoryName?: string;
+}
+
+export interface ProductActionButtonsProps {
+  onBuy: () => void;
+  onOffer: () => void;
+  onContact: () => void;
+  isCreatingChat: boolean;
+}
+
+export interface SellerPreviewProps {
+  id: string;
+  name: string;
+  memberSince: string;
+}
