@@ -71,8 +71,6 @@ services:
       retries: 10
       start_period: 15s
     environment:
-      VITE_API_URL: https://localhost:8443/api
-      VITE_WS_URL: wss://localhost:8443
       AUTH_URL: http://auth:${AUTH_PORT}
       CATALOG_URL: http://catalog:${CATALOG_PORT}
       MEDIA_URL: http://media:${MEDIA_PORT}

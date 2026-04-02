@@ -14,6 +14,7 @@ interface UseInboxProps {
 export const useInbox = ({ currentUserId }: UseInboxProps) => {
   const [inbox, setInbox] = useState<InboxChat[]>([]);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
+  const apiBaseUrl = (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, "");
 
   const loadInbox = useCallback(async () => {
     if (!currentUserId) return;
@@ -51,12 +52,12 @@ export const useInbox = ({ currentUserId }: UseInboxProps) => {
                   if (rawAvatar.startsWith("http")) {
                     avatar = rawAvatar;
                   } else if (rawAvatar.startsWith("/api/media")) {
-                    avatar = `https://localhost:8443${rawAvatar}`;
+                    avatar = `${apiBaseUrl.replace("/api", "")}${rawAvatar}`;
                   } else {
                     const cleanPath = rawAvatar.startsWith("/")
                       ? rawAvatar.slice(1)
                       : rawAvatar;
-                    avatar = `https://localhost:8443/api/media/${cleanPath}`;
+                    avatar = `${apiBaseUrl}/media/${cleanPath}`;
                   }
                 }
               }
@@ -86,12 +87,12 @@ export const useInbox = ({ currentUserId }: UseInboxProps) => {
                   if (rawPath.startsWith("http")) {
                     productImage = rawPath;
                   } else if (rawPath.startsWith("/api/media")) {
-                    productImage = `https://localhost:8443${rawPath}`;
+                    productImage = `${apiBaseUrl.replace("/api", "")}${rawPath}`;
                   } else {
                     const cleanPath = rawPath.startsWith("/")
                       ? rawPath.slice(1)
                       : rawPath;
-                    productImage = `https://localhost:8443/api/media/${cleanPath}`;
+                    productImage = `${apiBaseUrl}/media/${cleanPath}`;
                   }
                 }
               }
@@ -122,7 +123,7 @@ export const useInbox = ({ currentUserId }: UseInboxProps) => {
     } catch (err) {
       console.error("Error fetching inbox data:", err);
     }
-  }, [currentUserId, activeChatId]);
+  }, [currentUserId, activeChatId, apiBaseUrl]);
 
   useEffect(() => {
     loadInbox();
