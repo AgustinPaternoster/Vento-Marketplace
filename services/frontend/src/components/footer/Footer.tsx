@@ -81,12 +81,12 @@ export const Footer = () => {
             className="w-32 m-8 md:w-32 lg:48 h-auto text-white"
           />
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-12">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-12">
           {displayLists}
         </div>
       </div>
       <hr className="border-gray-200" />
-      <div className="flex justify-center gap-12  p-4">
+      <div className="flex justify-center items-center gap-8 p-4 m-full">
         <div className="text-gray-400 text-xs">Barcelona, Campus 42</div>
        <a href="https://github.com/sneymz00/ft_Vento" target="_blank"> <img
           src={logoGithub}

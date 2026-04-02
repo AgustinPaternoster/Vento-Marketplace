@@ -31,6 +31,8 @@ export type Product = {
   city?: string;
   categoryId?: number;
   categoryName?: string;
+  wishlist: boolean;
+  reviewAvg: number;
   photos: ProductPhoto[] | null;
 };
 

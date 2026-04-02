@@ -4,114 +4,138 @@ import logo from "../../../assets/images/logo/vento-name-small.webp";
 export const About = () => {
   const navigate = useNavigate();
 
+  const stats = [
+    { label: "Proyecto", value: "Campus 42" },
+    { label: "Ubicación", value: "Barcelona" },
+    { label: "Visión", value: "Circular" },
+    { label: "Estado", value: "Beta 2026" },
+  ];
+
   return (
-    <div className="bg-white min-h-screen">
-      {/* --- HEADER MINIMALISTA --- */}
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
+    <div className="bg-white min-h-screen font-sans text-slate-900">
+      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-100">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <img 
             src={logo} 
             alt="Logo de Vento" 
-            className="h-10 cursor-pointer" 
+            className="h-8 cursor-pointer" 
             onClick={() => navigate('/')} 
           />
           <button 
             onClick={() => navigate('/')}
-            className="text-sm font-bold text-gray-600 hover:text-[var(--color-primary)] transition-colors flex items-center gap-2 group"
+            className="text-sm font-bold text-gray-600 hover:text-[var(--color-primary)] transition-colors flex items-center gap-2 cursor-pointer"
           >
-            <svg className="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
             Volver al inicio
           </button>
         </div>
       </header>
-
-      {/* --- HERO SECTION --- */}
-      <section className="relative h-[60vh] flex items-center justify-center overflow-hidden bg-[var(--color-primary)]">
+      <section className="relative h-[75vh] flex items-center justify-center overflow-hidden bg-slate-900">
         <img 
           src="https://images.unsplash.com/photo-1567113463300-102a7eb3cb26?q=80&w=2070&auto=format&fit=crop" 
           alt="Equipo Vento" 
-          className="absolute inset-0 w-full h-full object-cover opacity-40 mix-blend-overlay"
+          className="absolute inset-0 w-full h-full object-cover opacity-50"
         />
         <div className="relative z-10 text-center px-6">
-          <h1 className="text-5xl md:text-7xl font-black text-white mb-6 tracking-tight">
-            Hola, somos Vento.
+          <h1 className="text-5xl md:text-7xl font-bold text-white mb-8 tracking-tighter">
+            Hola, somos <span className="italic font-light">Vento.</span>
           </h1>
-          <p className="text-xl md:text-2xl text-white/90 max-w-2xl mx-auto font-light leading-relaxed">
-            Redefiniendo el comercio de segunda mano para un futuro más sostenible, humano y circular.
+          <div className="w-12 h-px bg-[var(--color-primary)] mx-auto mb-8"></div>
+          <p className="text-lg md:text-xl text-white/70 max-w-xl mx-auto font-light leading-relaxed">
+            Redefiniendo el intercambio de objetos para un futuro más <span className="text-white">sostenible, humano y circular.</span>
           </p>
         </div>
       </section>
 
-      {/* --- NUESTRA HISTORIA --- */}
-      <section className="max-w-7xl mx-auto px-6 py-24">
-        <div className="grid lg:grid-cols-2 gap-20 items-center">
-          <div className="space-y-8">
-            <div className="inline-block px-4 py-1.5 bg-gray-100 text-[var(--color-primary)] rounded-full text-sm font-bold tracking-wide uppercase">
-              Nuestra Historia
-            </div>
-            <h2 className="text-4xl md:text-5xl font-black text-gray-900 leading-tight">
-              Dando una segunda vida a lo que amas.
-            </h2>
-            <p className="text-xl text-gray-600 leading-relaxed">
-              Vento nació en Barcelona de una idea simple: lo que tú ya no usas es el tesoro de alguien más. Nos dimos cuenta de que el mundo está lleno de objetos olvidados mientras otros buscan exactamente eso, pero a un precio justo.
-            </p>
+      <div className="flex justify-center border-b border-slate-100 bg-white">
+        <div className="mx-auto px-6 py-8">
+          <div className="grid sm:grid-cols-4 grid-cols-2 gap-8">
+            {stats.map((stat, i) => (
+              <div key={i} className="text-center md:text-left">
+                <p className="text-[10px] uppercase tracking-widest text-slate-400 mb-1">{stat.label}</p>
+                <p className="text-sm font-bold text-slate-900 uppercase tracking-tighter">{stat.value}</p>
+              </div>
+            ))}
           </div>
-          <div className="relative">
-            <div className="absolute -inset-4 bg-gray-100 rounded-[3rem] -rotate-3"></div>
-            <div className="relative rounded-[2.5rem] overflow-hidden shadow-2xl transform hover:rotate-0 transition-transform duration-500">
+        </div>
+      </div>
+
+      <section className="max-w-3xl mx-auto px-6 py-32">
+        <div className="grid lg:grid-cols-2 gap-24 items-center">
+          <div className="space-y-10">
+            <h2 className="text-4xl md:text-5xl font-bold text-slate-900 leading-[1.1] tracking-tight">
+              Dando una segunda vida <br /> 
+              <span className="text-slate-400 font-light italic">a lo que amas.</span>
+            </h2>
+            <div className="space-y-6 text-slate-500 leading-relaxed text-lg border-l-2 border-slate-100 pl-8">
+              <p>
+                Vento nació en Barcelona bajo una premisa técnica y social: lo que tú ya no utilizas es el recurso de alguien más. 
+              </p>
+              <p>
+                Desarrollado en el ecosistema de <strong>Campus 42</strong>, este proyecto busca optimizar el flujo de bienes entre particulares, eliminando las fricciones del comercio tradicional y fomentando la reutilización consciente.
+              </p>
+            </div>
+          </div>
+          <div className="relative group">
+            <div className="absolute -inset-2 border border-slate-100 rounded-2xl translate-x-4 translate-y-4 group-hover:translate-x-2 group-hover:translate-y-2 transition-transform duration-500"></div>
+            <div className="relative rounded-xl overflow-hidden shadow-sm">
               <img 
                 src="https://images.unsplash.com/photo-1699898016940-ac6892b79171?q=80&w=2071&auto=format&fit=crop" 
-                alt="Reunión de equipo" 
-                className="w-full h-[500px] object-cover"
+                alt="Proceso creativo" 
+                className="w-full h-[550px] object-cover grayscale group-hover:grayscale-0 transition-all duration-700"
               />
             </div>
           </div>
         </div>
       </section>
 
-      {/* --- MISIÓN Y VISIÓN --- */}
-      <section className="bg-gray-50 py-24 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-12">
-            <div className="bg-white p-12 rounded-[2.5rem] shadow-sm border border-gray-100 hover:shadow-xl transition-all duration-300">
-              <div className="w-16 h-16 bg-gray-100 text-[var(--color-primary)] rounded-2xl flex items-center justify-center mb-8 rotate-3">
-                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-              </div>
-              <h3 className="text-3xl font-bold text-gray-900 mb-6">Nuestra Misión</h3>
-              <p className="text-gray-600 text-lg leading-relaxed">
-                Facilitar el intercambio de bienes de manera sencilla y segura, eliminando las barreras del comercio tradicional para construir un futuro circular.
+      <section className="bg-slate-50 py-32 px-6 border-y border-slate-100">
+        <div className="max-w-3xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-20">
+            <div className="group">
+              <h3 className="text-xs font-bold uppercase tracking-[0.3em] text-[var(--color-primary)] mb-8">
+                01 / Nuestra Misión
+              </h3>
+              <p className="text-2xl text-slate-800 leading-tight font-medium mb-6">
+                Construir la infraestructura tecnológica para una economía circular sin fricciones.
+              </p>
+              <p className="text-slate-500 text-base leading-relaxed">
+                Facilitamos el intercambio de bienes de manera segura, eliminando las barreras del comercio tradicional y promoviendo el consumo local dentro de la comunidad.
               </p>
             </div>
-            <div className="bg-white p-12 rounded-[2.5rem] shadow-sm border border-gray-100 hover:shadow-xl transition-all duration-300">
-              <div className="w-16 h-16 bg-gray-100 text-blue-600 rounded-2xl flex items-center justify-center mb-8 -rotate-3">
-                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-              </div>
-              <h3 className="text-3xl font-bold text-gray-900 mb-6">Nuestra Visión</h3>
-              <p className="text-gray-600 text-lg leading-relaxed">
-                Ser la plataforma líder donde reutilizar sea la primera opción de consumo, transformando positivamente la economía y el planeta.
+            <div className="group">
+              <h3 className="text-xs font-bold uppercase tracking-[0.3em] text-[var(--color-primary)] mb-8">
+                02 / Nuestra Visión
+              </h3>
+              <p className="text-2xl text-slate-800 leading-tight font-medium mb-6">
+                Transformar la reutilización en la primera opción de consumo global.
+              </p>
+              <p className="text-slate-500 text-base leading-relaxed">
+                Aspiramos a liderar un cambio de paradigma donde cada objeto sea valorado por su utilidad potencial, impactando positivamente en el planeta y en la economía de las personas.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* --- CTA FINAL --- */}
-      <section className="bg-[var(--color-primary)] py-20 text-center">
+      <section className="py-32 text-center bg-white">
         <div className="max-w-3xl mx-auto px-6">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-8">¿Listo para unirte al cambio?</h2>
+          <h2 className="text-4xl font-bold text-slate-900 mb-10 tracking-tight">
+            Únete a la evolución <br/> del <span className="text-[var(--color-primary)]">comercio local.</span>
+          </h2>
           <button 
             onClick={() => navigate('/register')}
-            className="px-12 py-5 bg-white text-[var(--color-primary)] font-black rounded-full hover:shadow-2xl transition-all transform hover:-translate-y-1"
+            className="cursor-pointer px-12 py-4 bg-slate-900 text-white text-xs font-bold uppercase tracking-widest rounded-full hover:bg-[var(--color-primary-dark)] transition-all shadow-xl shadow-slate-200"
           >
-            Únete a Vento ahora
+            Crear cuenta gratuita
           </button>
         </div>
       </section>
 
-      <footer className="py-12 text-center text-gray-400 text-sm bg-white border-t border-gray-100">
-        © 2026 Vento Marketplace - Campus 42 Barcelona
+      <footer className="py-6 text-center text-slate-400 text-[10px] uppercase tracking-[0.4em] bg-white border-t border-slate-50">
+        © 2026 Vento - Campus 42 Barcelona
       </footer>
     </div>
   );

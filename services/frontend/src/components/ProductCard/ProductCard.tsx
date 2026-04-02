@@ -16,7 +16,6 @@ export const ProductCard = ({
 }: ProductCardProps) => {
   const { title, price, description, photos, city, userId } = product;
   const images = getProductImages(photos);
-  
   const { user } = useAuth();
   const isOwner = user?.id === userId;
 
@@ -123,7 +122,7 @@ export const ProductCard = ({
         <div className="mt-3 flex items-center gap-2">
           <div className="flex shrink-0 items-center gap-1 whitespace-nowrap">
             <span aria-hidden className="text-[11px] font-bold text-gray-600">★</span>
-            <span className="text-[11px] font-bold text-gray-600">4.8</span>
+            <span className="text-[11px] font-bold text-gray-600">{product.reviewAvg}</span>
           </div>
           <span className="min-w-0 flex-1 truncate text-right text-[10px] text-gray-400">{city ?? 'Ubicacion no disponible'}</span>
         </div>
