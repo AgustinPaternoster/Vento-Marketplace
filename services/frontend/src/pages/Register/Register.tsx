@@ -99,7 +99,7 @@ export const Register = () => {
           disabled={!coordinates}
           className="w-full bg-slate-900 text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Register
+          Crear cuenta
         </Button>
       </Form>
     </div>

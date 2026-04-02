@@ -1,33 +1,44 @@
-import { useRef, useState } from "react";
-import type { FormEvent } from "react";
-import { Form, useActionData, useSubmit } from "react-router";
-import { ButtonPrimary } from "../../components/ButtonPrimary";
-import { useGeolocation } from "../../hooks/useGeolocation";
-import { useCategories } from "./hooks/useCategories";
-import type { ProductActionResult } from "./types";
+import { useRef, useState } from 'react';
+import type { FormEvent } from 'react';
+import { Form, useActionData, useSubmit } from 'react-router';
+import { ButtonPrimary } from '../../components/ButtonPrimary';
+import { useGeolocation } from '../../hooks/useGeolocation';
+import { useCategories } from './hooks/useCategories';
+import type { ProductActionResult } from './types';
+import { InputText } from '../../components/InputText';
+import { InputTextarea } from '../../components/InputTextarea/InputTextarea';
+import { InputSelect } from '../../components/InputSelect/InputSelect';
 
 export const CreateProduct = () => {
   const actionData = useActionData() as ProductActionResult;
   const { categories, isLoadingCategories, categoriesError } = useCategories();
   const { coordinates, geoStatus, geoError } = useGeolocation();
-  const [selectedCategoryId, setSelectedCategoryId] = useState("");
-  const [selectedSubcategoryId, setSelectedSubcategoryId] = useState("");
-  const [selectedThirdLevelCategoryId, setSelectedThirdLevelCategoryId] = useState("");
+  const [selectedCategoryId, setSelectedCategoryId] = useState('');
+  const [selectedSubcategoryId, setSelectedSubcategoryId] = useState('');
+  const [selectedThirdLevelCategoryId, setSelectedThirdLevelCategoryId] = useState('');
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
   const imageInputRef = useRef<HTMLInputElement | null>(null);
   const submit = useSubmit();
 
-  const selectedCategory = categories.find((category) => String(category.id) === selectedCategoryId) ?? null;
+  const selectedCategory =
+    categories.find((category) => String(category.id) === selectedCategoryId) ?? null;
   const availableSubcategories = selectedCategory?.subcategories ?? [];
   const selectedSubcategory =
-    availableSubcategories.find((subcategory) => String(subcategory.id) === selectedSubcategoryId) ?? null;
+    availableSubcategories.find(
+      (subcategory) => String(subcategory.id) === selectedSubcategoryId
+    ) ?? null;
   const availableThirdLevelCategories = selectedSubcategory?.subcategories ?? [];
   const hasSubcategories = availableSubcategories.length > 0;
   const hasThirdLevelCategories = availableThirdLevelCategories.length > 0;
-  const finalCategoryId = selectedThirdLevelCategoryId || selectedSubcategoryId || selectedCategoryId;
+  const finalCategoryId =
+    selectedThirdLevelCategoryId || selectedSubcategoryId || selectedCategoryId;
   const hasValidCategorySelection = Boolean(selectedCategoryId);
-  const hasValidLocation = geoStatus === "success";
-  const canSubmit = geoStatus === "success" && !isLoadingCategories && !categoriesError && hasValidCategorySelection;
+  const hasValidLocation = geoStatus === 'success';
+  const canSubmit =
+    geoStatus === 'success' &&
+    !isLoadingCategories &&
+    !categoriesError &&
+    hasValidCategorySelection;
 
   const handleImagesChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const incomingFiles = Array.from(event.target.files ?? []);
@@ -37,7 +48,7 @@ export const CreateProduct = () => {
     }
 
     setSelectedImages((currentFiles) => [...currentFiles, ...incomingFiles]);
-    event.target.value = "";
+    event.target.value = '';
   };
 
   const handleRemoveImage = (indexToRemove: number) => {
@@ -48,15 +59,15 @@ export const CreateProduct = () => {
     event.preventDefault();
 
     const formData = new FormData(event.currentTarget);
-    formData.delete("images");
+    formData.delete('images');
 
     selectedImages.forEach((file) => {
-      formData.append("images", file);
+      formData.append('images', file);
     });
 
     submit(formData, {
-      method: "post",
-      encType: "multipart/form-data",
+      method: 'post',
+      encType: 'multipart/form-data',
     });
   };
 
@@ -68,13 +79,15 @@ export const CreateProduct = () => {
         <p className="text-sm text-slate-500">Completa los datos para crear tu anuncio</p>
       </div>
 
-      {geoStatus === "loading" ? (
+      {geoStatus === 'loading' ? (
         <p className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           Obteniendo tu ubicación...
         </p>
       ) : null}
-      {geoStatus === "error" ? (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{geoError}</p>
+      {geoStatus === 'error' ? (
+        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {geoError}
+        </p>
       ) : null}
 
       {isLoadingCategories ? (
@@ -94,129 +107,82 @@ export const CreateProduct = () => {
         onSubmit={handleSubmit}
         className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
       >
-        <div className="space-y-2">
-          <label htmlFor="title" className="text-sm font-medium text-slate-700">
-            Título
-          </label>
-          <input
-            id="title"
-            name="title"
-            type="text"
-            minLength={3}
-            required
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
-          />
-        </div>
+        <InputText id="title" name="title" label="Título" minLength={3} required />
 
-        <div className="space-y-2">
-          <label htmlFor="description" className="text-sm font-medium text-slate-700">
-            Descripción
-          </label>
-          <textarea
-            id="description"
-            name="description"
-            required
-            rows={4}
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
-          />
-        </div>
+        <InputTextarea id="description" name="description" label="Descripción" required rows={4} />
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
-            <label htmlFor="price" className="text-sm font-medium text-slate-700">
-              Precio (€)
-            </label>
-            <input
-              id="price"
-              name="price"
-              type="number"
-              min={1}
-              step="0.01"
-              required
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
-            />
-          </div>
+          <InputText
+            id="price"
+            name="price"
+            type="number"
+            label="Precio (€)"
+            min={1}
+            step="0.01"
+            required
+          />
 
-          <div className="space-y-2">
-            <label htmlFor="category" className="text-sm font-medium text-slate-700">
-              Categoría
-            </label>
-            <select
-              id="category"
-              name="category"
-              required
-              disabled={isLoadingCategories || Boolean(categoriesError)}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 disabled:cursor-not-allowed disabled:bg-slate-100"
-              value={selectedCategoryId}
-              onChange={(event) => {
-                setSelectedCategoryId(event.target.value);
-                setSelectedSubcategoryId("");
-                setSelectedThirdLevelCategoryId("");
-              }}
-            >
-              <option value="" disabled>
-                Selecciona una categoría
+          <InputSelect
+            id="category"
+            name="category"
+            label="Categoría"
+            required
+            disabled={isLoadingCategories || Boolean(categoriesError)}
+            value={selectedCategoryId}
+            onChange={(event) => {
+              setSelectedCategoryId(event.target.value);
+              setSelectedSubcategoryId('');
+              setSelectedThirdLevelCategoryId('');
+            }}
+          >
+            <option value="" disabled>
+              Selecciona una categoría
+            </option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
               </option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </select>
-          </div>
+            ))}
+          </InputSelect>
         </div>
 
         {selectedCategoryId && hasSubcategories ? (
-          <div className="space-y-2">
-            <label htmlFor="subcategory" className="text-sm font-medium text-slate-700">
-              Subcategoría (opcional)
-            </label>
-            <select
-              id="subcategory"
-              name="subcategory"
-              value={selectedSubcategoryId}
-              onChange={(event) => {
-                setSelectedSubcategoryId(event.target.value);
-                setSelectedThirdLevelCategoryId("");
-              }}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
-            >
-              <option value="">
-                Sin subcategoría
+          <InputSelect
+            id="subcategory"
+            name="subcategory"
+            label="Subcategoría (opcional)"
+            value={selectedSubcategoryId}
+            onChange={(event) => {
+              setSelectedSubcategoryId(event.target.value);
+              setSelectedThirdLevelCategoryId('');
+            }}
+          >
+            <option value="">Sin subcategoría</option>
+            {availableSubcategories.map((subcategory) => (
+              <option key={subcategory.id} value={subcategory.id}>
+                {subcategory.name}
               </option>
-              {availableSubcategories.map((subcategory) => (
-                <option key={subcategory.id} value={subcategory.id}>
-                  {subcategory.name}
-                </option>
-              ))}
-            </select>
-          </div>
+            ))}
+          </InputSelect>
         ) : null}
 
         {selectedSubcategoryId && hasThirdLevelCategories ? (
-          <div className="space-y-2">
-            <label htmlFor="thirdLevelCategory" className="text-sm font-medium text-slate-700">
-              Sub-subcategoría (opcional)
-            </label>
-            <select
-              id="thirdLevelCategory"
-              name="thirdLevelCategory"
-              value={selectedThirdLevelCategoryId}
-              onChange={(event) => {
-                setSelectedThirdLevelCategoryId(event.target.value);
-              }}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
-            >
-              <option value="">
-                Sin sub-subcategoría
+          <InputSelect
+            id="thirdLevelCategory"
+            name="thirdLevelCategory"
+            label="Sub-subcategoría (opcional)"
+            value={selectedThirdLevelCategoryId}
+            onChange={(event) => {
+              setSelectedThirdLevelCategoryId(event.target.value);
+            }}
+          >
+            <option value="">Sin sub-subcategoría</option>
+            {availableThirdLevelCategories.map((thirdLevelCategory) => (
+              <option key={thirdLevelCategory.id} value={thirdLevelCategory.id}>
+                {thirdLevelCategory.name}
               </option>
-              {availableThirdLevelCategories.map((thirdLevelCategory) => (
-                <option key={thirdLevelCategory.id} value={thirdLevelCategory.id}>
-                  {thirdLevelCategory.name}
-                </option>
-              ))}
-            </select>
-          </div>
+            ))}
+          </InputSelect>
         ) : null}
 
         <input type="hidden" name="idCategory" value={finalCategoryId} />
@@ -244,7 +210,9 @@ export const CreateProduct = () => {
             onChange={handleImagesChange}
             className="sr-only"
           />
-          <p className="text-xs text-slate-500">Formatos permitidos: JPG, PNG o WEBP. Máximo 2MB por archivo.</p>
+          <p className="text-xs text-slate-500">
+            Formatos permitidos: JPG, PNG o WEBP. Máximo 2MB por archivo.
+          </p>
 
           {selectedImages.length > 0 ? (
             <ul className="space-y-2">
@@ -298,10 +266,12 @@ export const CreateProduct = () => {
         </ButtonPrimary>
       </Form>
 
-      {actionData?.status === "error" ? (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionData.message}</p>
+      {actionData?.status === 'error' ? (
+        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {actionData.message}
+        </p>
       ) : null}
-      {actionData?.status === "success" ? (
+      {actionData?.status === 'success' ? (
         <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
           Producto publicado correctamente
         </p>

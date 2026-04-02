@@ -1,42 +1,39 @@
-import { useEffect, useMemo, useState } from "react";
-import type { FormEvent } from "react";
-import { useAuth } from "../contexts/AuthContext";
-import httpClient from "../utils/httpClient";
-import { useGeolocation } from "../hooks/useGeolocation";
-import { Map } from "../components/Map";
+import { useEffect, useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
+import { useAuth } from '../contexts/AuthContext';
+import httpClient from '../utils/httpClient';
+import { useGeolocation } from '../hooks/useGeolocation';
+import { Map } from '../components/Map';
+import { InputText } from '../components/InputText';
 
 export const Profile = () => {
   const { user, isLoading, refreshSession } = useAuth();
 
-  const [name, setName] = useState("");
-  const [lastNames, setLastNames] = useState("");
+  const [name, setName] = useState('');
+  const [lastNames, setLastNames] = useState('');
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const { coordinates, geoStatus, geoError } = useGeolocation();
 
-  const apiBaseUrl = useMemo(
-    () => (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, ""),
-    []
-  );
+  const apiBaseUrl = useMemo(() => (import.meta.env.VITE_API_URL ?? '/api').replace(/\/$/, ''), []);
 
   useEffect(() => {
     if (user) {
-      setName(user.name ?? "");
-      setLastNames(user.lastNames ?? "");
+      setName(user.name ?? '');
+      setLastNames(user.lastNames ?? '');
     }
   }, [user]);
 
-
-
   const currentAvatarUrl = user?.avatarUrl ? `${apiBaseUrl}/media/${user.avatarUrl}` : null;
   const savedCoordinates = user?.coordinates;
-  const mapCoordinates = coordinates
-    ?? (savedCoordinates && savedCoordinates.lat !== null && savedCoordinates.lng !== null
+  const mapCoordinates =
+    coordinates ??
+    (savedCoordinates && savedCoordinates.lat !== null && savedCoordinates.lng !== null
       ? {
-        lat: savedCoordinates.lat,
-        lng: savedCoordinates.lng,
-      }
+          lat: savedCoordinates.lat,
+          lng: savedCoordinates.lng,
+        }
       : null);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -46,7 +43,7 @@ export const Profile = () => {
     }
 
     if (!coordinates) {
-      setStatusMessage("La geolocalización es obligatoria para actualizar el perfil");
+      setStatusMessage('La geolocalización es obligatoria para actualizar el perfil');
       return;
     }
 
@@ -59,12 +56,12 @@ export const Profile = () => {
       if (avatarFile) {
         const avatarFilename = `img_${crypto.randomUUID()}.webp`;
         const mediaFormData = new FormData();
-        mediaFormData.append("names", avatarFilename);
-        mediaFormData.append("avatar", avatarFile);
+        mediaFormData.append('names', avatarFilename);
+        mediaFormData.append('avatar', avatarFile);
 
-        const mediaResponse = await httpClient.post("/media/upload", mediaFormData, {
+        const mediaResponse = await httpClient.post('/media/upload', mediaFormData, {
           headers: {
-            "Content-Type": "multipart/form-data",
+            'Content-Type': 'multipart/form-data',
           },
         });
 
@@ -92,9 +89,9 @@ export const Profile = () => {
 
       await refreshSession();
       setAvatarFile(null);
-      setStatusMessage("Perfil actualizado correctamente");
+      setStatusMessage('Perfil actualizado correctamente');
     } catch {
-      setStatusMessage("No se pudo actualizar el perfil");
+      setStatusMessage('No se pudo actualizar el perfil');
     } finally {
       setIsSaving(false);
     }
@@ -111,17 +108,17 @@ export const Profile = () => {
         <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">Perfil</h1>
         <p className="text-sm text-slate-500">Actualiza tus datos y ubicacion</p>
       </div>
-      {geoStatus === "loading" ? (
+      {geoStatus === 'loading' ? (
         <p className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           Obteniendo tu ubicación...
         </p>
       ) : null}
-      {geoStatus === "error" ? (
+      {geoStatus === 'error' ? (
         <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {geoError}
         </p>
       ) : null}
-      {geoStatus === "success" ? (
+      {geoStatus === 'success' ? (
         <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
           ✓ Ubicación obtenida
         </p>
@@ -158,52 +155,27 @@ export const Profile = () => {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
-            <label htmlFor="name" className="text-sm font-medium text-slate-700">
-              Nombre
-            </label>
-            <input
-              id="name"
-              name="name"
-              type="text"
-              minLength={2}
-              required
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="lastNames" className="text-sm font-medium text-slate-700">
-              Apellidos
-            </label>
-            <input
-              id="lastNames"
-              name="lastNames"
-              type="text"
-              minLength={2}
-              required
-              value={lastNames}
-              onChange={(event) => setLastNames(event.target.value)}
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
-            />
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <label htmlFor="email" className="text-sm font-medium text-slate-700">
-            Email
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            value={user.email}
-            disabled
-            className="w-full rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-sm text-slate-500"
+          <InputText
+            id="name"
+            name="name"
+            label="Nombre"
+            minLength={2}
+            required
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+          <InputText
+            id="lastNames"
+            name="lastNames"
+            label="Apellidos"
+            minLength={2}
+            required
+            value={lastNames}
+            onChange={(event) => setLastNames(event.target.value)}
           />
         </div>
+
+        <InputText id="email" name="email" type="email" label="Email" value={user.email} disabled />
 
         <div className="rounded-xl border border-slate-200 p-4">
           <p className="text-sm font-medium text-slate-700">Tu ubicacion</p>
@@ -226,7 +198,7 @@ export const Profile = () => {
           </div>
         </div>
 
-        {geoStatus !== "success" ? (
+        {geoStatus !== 'success' ? (
           <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-700">
             Debes permitir el acceso a tu ubicación para continuar
           </p>
@@ -237,7 +209,7 @@ export const Profile = () => {
           disabled={isSaving || !coordinates}
           className="w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isSaving ? "Guardando..." : "Actualizar perfil"}
+          {isSaving ? 'Guardando...' : 'Actualizar perfil'}
         </button>
       </form>
 
