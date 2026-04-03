@@ -1,23 +1,3 @@
-export type SearchParams = {
-  categoryId?: string;
-  minPrice?: string;
-  maxPrice?: string;
-  timeFilter?: 'today' | 'lastWeek' | 'lastMonth';
-  keywords?: string;
-  radius?: string;
-  lat?: string;
-  lng?: string;
-  orderBy?: 'price_low_to_high' | 'price_high_to_low' | 'newest' | 'closest';
-  page?: string;
-};
-
-export type SearchLoaderData = {
-  products: Product[];
-  totalItems: number;
-  currentPage: number;
-  filters: SearchParams;
-};
-
 export type Product = {
   id: string;
   userId: string;
