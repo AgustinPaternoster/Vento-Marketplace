@@ -90,8 +90,8 @@ function buildWhereClause(query, state, sqlData){
         "lastWeek": 7,
         "lastMonth": 30
     };
-    filterArr.push("l.state NOT IN ('cancelled', 'sold') AND ($1::uuid IS NULL OR l.user_id <> $1)");
-    // filterArr.push("l.state != 'cancelled' AND l.state !='sold'");
+    filterArr.push("l.state NOT IN ('cancelled', 'sold')");
+
     for (const value in filterMap)
         {
             if(Object.hasOwn(query,value))
@@ -111,10 +111,6 @@ function buildWhereClause(query, state, sqlData){
 
 function buildOrderByClause(query)
 {   
-    //40.41680711317895, -3.703429994493817
-    // CHECK UTILIZAR LA FUNCION ENUM PARA SECURIZAR LOS VALORES QUE ME PASARAN POR ORDERBY Y EL VALOR POR DEFOULT
-    // se pueden hacer todos los cheques desde schema 
-    // chequear en schema que incluya ambas (lat y lng)
     const lng = Object.hasOwn(query,"lng") ? query.lng: 40.41680711317895;
     const lat = Object.hasOwn(query,"lat") ? query.lat: -3.703429994493817;
     let orderBy = "ORDER BY ";
