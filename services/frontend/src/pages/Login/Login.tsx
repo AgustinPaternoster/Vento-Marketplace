@@ -1,11 +1,26 @@
-import { Form, useActionData, Link } from 'react-router';
+import { useEffect } from 'react';
+import { Form, useActionData, Link, useLocation } from 'react-router';
 import type { AuthActionError } from '../../utils/authActionErrors';
 import { ButtonPrimary as Button } from '../../components/ButtonPrimary';
 import { InputText } from '../../components/InputText';
 import { InputPassword } from '../../components/InputPassword';
+import { usePendingAction } from '../../hooks/usePendingAction';
 
 export const Login = () => {
   const actionData = useActionData() as AuthActionError | undefined;
+  const location = useLocation();
+  const { getPendingAction, setPendingAction } = usePendingAction();
+
+  useEffect(() => {
+    const from = location.state?.from;
+    if (from) {
+      const currentAction = getPendingAction();
+      setPendingAction({
+        ...(currentAction || { type: 'REDIRECT_ONLY' }),
+        redirectTo: from,
+      });
+    }
+  }, [location.state, getPendingAction, setPendingAction]);
 
   return (
     <div className="space-y-6">

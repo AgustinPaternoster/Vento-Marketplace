@@ -1,11 +1,12 @@
 import { useState } from "react";
 import AvatarInitials from "../AvtarCss";
-import { useNavigate, Link } from "react-router";
+import { useNavigate, Link, useLocation } from "react-router";
 import { useAuth } from "../../contexts/AuthContext";
 
 
 export const User = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, isAuthenticated, isLoading, logout } = useAuth();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const apiBaseUrl = (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, "");
@@ -13,11 +14,11 @@ export const User = () => {
   const fullName = `${user?.name ?? ""} ${user?.lastNames ?? ""}`.trim() || "Usuario";
 
   const handleLogin = () => {
-    navigate("/login");
+    navigate("/login", { state: { from: location.pathname + location.search } });
   };
 
   const handleRegister = () => {
-    navigate("/register");
+    navigate("/register", { state: { from: location.pathname + location.search } });
   };
 
   const handleLogout = async () => {
@@ -60,7 +61,11 @@ export const User = () => {
         </button>
         
         <div className="md:hidden">
-          <Link to="/login" aria-label="Ir a iniciar sesión">
+          <Link 
+            to="/login" 
+            state={{ from: location.pathname + location.search }}
+            aria-label="Ir a iniciar sesión"
+          >
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="size-6 w-14 h-10 text-[var(--color-primary)]">
         <path fill-rule="evenodd" d="M18.685 19.097A9.723 9.723 0 0 0 21.75 12c0-5.385-4.365-9.75-9.75-9.75S2.25 6.615 2.25 12a9.723 9.723 0 0 0 3.065 7.097A9.716 9.716 0 0 0 12 21.75a9.716 9.716 0 0 0 6.685-2.653Zm-12.54-1.285A7.486 7.486 0 0 1 12 15a7.486 7.486 0 0 1 5.855 2.812A8.224 8.224 0 0 1 12 20.25a8.224 8.224 0 0 1-5.855-2.438ZM15.75 9a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" clip-rule="evenodd" />
          </svg>

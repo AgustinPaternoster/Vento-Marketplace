@@ -1,4 +1,5 @@
-import { Form, useActionData } from 'react-router';
+import { useEffect } from 'react';
+import { Form, useActionData, useLocation } from 'react-router';
 import type { AuthActionError } from '../../utils/authActionErrors';
 import { ButtonPrimary as Button } from '../../components/ButtonPrimary';
 import { useRegisterForm } from './hooks/useRegisterForm';
@@ -7,9 +8,23 @@ import NameInput from './components/NameInput/NameInput';
 import PasswordInput from './components/PasswordInput/PasswordInput';
 import EmailInput from './components/EmailInput/EmailInput';
 import LastNamesInput from './components/LastNamesInput/LastNamesInput';
+import { usePendingAction } from '../../hooks/usePendingAction';
 
 export const Register = () => {
   const actionData = useActionData() as AuthActionError | undefined;
+  const location = useLocation();
+  const { getPendingAction, setPendingAction } = usePendingAction();
+
+  useEffect(() => {
+    const from = location.state?.from;
+    if (from) {
+      const currentAction = getPendingAction();
+      setPendingAction({
+        ...(currentAction || { type: 'REDIRECT_ONLY' }),
+        redirectTo: from,
+      });
+    }
+  }, [location.state, getPendingAction, setPendingAction]);
   const {
     coordinates,
     geoStatus,
