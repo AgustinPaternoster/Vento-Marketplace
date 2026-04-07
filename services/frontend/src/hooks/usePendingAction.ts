@@ -2,7 +2,8 @@ import { useCallback } from 'react';
 
 export type PendingAction = {
   type: 'TOGGLE_FAVORITE' | 'REDIRECT_ONLY';
-  payload?: string; // productId
+  payload?: string;
+  ownerId?: string;
   redirectTo: string;
 };
 

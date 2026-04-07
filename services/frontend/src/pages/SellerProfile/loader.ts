@@ -12,6 +12,18 @@ export const sellerLoader = async ({ params }: LoaderFunctionArgs): Promise<Sell
 	  return redirect("/");
 	}
 
+	let currentUser = null;
+	try {
+	  const meResponse = await httpClient.get("/auth/me");
+	  currentUser = meResponse.data?.data;
+	} catch {
+	  // User not authenticated, continue
+	}
+
+	if (currentUser && currentUser.id === id) {
+	  return redirect("/my-products");
+	}
+
 	const userPromise = httpClient.get(`/auth/user/${id}`);
 
     const productsPromise = httpClient.get(`/catalog/listings/user/${id}`).catch((err) => {

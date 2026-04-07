@@ -1,10 +1,20 @@
-import { useLoaderData } from "react-router";
+import { useEffect } from "react";
+import { useLoaderData, useNavigate } from "react-router";
 import { SellerHeader } from "./components/SellerHeader";
 import { SellerProducts } from "./components/SellerProducts";
 import type { SellerProfileLoaderData } from "./types";
+import { useAuth } from "../../contexts/AuthContext";
 
 export const SellerProfile = () => {
   const { seller, products } = useLoaderData() as SellerProfileLoaderData;
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (user && seller && user.id === seller.id) {
+      navigate("/my-products", { replace: true });
+    }
+  }, [user, seller, navigate]);
 
   if (!seller) {
     console.error("No seller data received from loader.");

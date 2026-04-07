@@ -7,12 +7,15 @@ export const loginAction = async ({ request }: ActionFunctionArgs) => {
   const formData = await request.formData();
   
   let redirectTo = "/";
+  let pendingAction = null;
   const pendingActionData = sessionStorage.getItem('vento_pending_action');
+  
   if (pendingActionData) {
     try {
-      const action = JSON.parse(pendingActionData);
-      redirectTo = action.redirectTo || "/";
+      pendingAction = JSON.parse(pendingActionData);
+      redirectTo = pendingAction.redirectTo || "/";
     } catch {
+      // Invalid pending action data, ignore and use default redirect
     }
   }
 
@@ -22,7 +25,24 @@ export const loginAction = async ({ request }: ActionFunctionArgs) => {
       password: String(formData.get("password") ?? ""),
     });
 
+    const userRes = await httpClient.get("/auth/me");
+    const user = userRes.data.data;
+
     notifyAuthStateChanged();
+
+    const isOwnProfile = user && (
+      redirectTo === `/user/${user.id}` || 
+      redirectTo.startsWith(`/user/${user.id}?`) ||
+      redirectTo.startsWith(`/user/${user.id}/`)
+    );
+
+    if (isOwnProfile) {
+      if (pendingAction) {
+        pendingAction.redirectTo = "/my-products";
+        sessionStorage.setItem('vento_pending_action', JSON.stringify(pendingAction));
+      }
+      redirectTo = "/my-products";
+    }
 
     return redirect(redirectTo);
   } catch (error) {

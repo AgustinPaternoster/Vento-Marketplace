@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router';
 import httpClient from '../utils/httpClient';
 import { useAuth } from './AuthContext';
@@ -8,7 +8,7 @@ import type { Product } from '../types/searchTypes';
 interface FavoritesContextType {
   favoriteIds: Set<string>;
   isWishlistLoading: boolean;
-  toggleFavorite: (productId: string) => Promise<void>;
+  toggleFavorite: (product: Product) => Promise<void>;
   isFavorite: (productId: string) => boolean;
   refreshWishlist: () => Promise<void>;
 }
@@ -18,16 +18,16 @@ const FavoritesContext = createContext<FavoritesContextType | undefined>(undefin
 export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
   const [isWishlistLoading, setIsWishlistLoading] = useState(false);
-  const { isAuthenticated } = useAuth();
+  const [isInitialFetchDone, setIsInitialFetchDone] = useState(false);
+  const { user, isAuthenticated } = useAuth();
   const { setPendingAction, getPendingAction, clearPendingAction } = usePendingAction();
   const navigate = useNavigate();
   const location = useLocation();
-  const isInitialFetchDone = useRef(false);
 
   const fetchWishlist = useCallback(async () => {
     if (!isAuthenticated) {
       setFavoriteIds(new Set());
-      isInitialFetchDone.current = false;
+      setIsInitialFetchDone(false);
       return;
     }
 
@@ -37,7 +37,7 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const wishlist: Product[] = response.data.data ?? [];
       const ids = new Set(wishlist.map((p) => p.id));
       setFavoriteIds(ids);
-      isInitialFetchDone.current = true;
+      setIsInitialFetchDone(true);
     } catch (error) {
       console.error('Failed to fetch wishlist:', error);
     } finally {
@@ -46,20 +46,28 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   }, [isAuthenticated]);
 
   useEffect(() => {
+    fetchWishlist();
+  }, [fetchWishlist]);
+
+  useEffect(() => {
     const handlePendingAction = async () => {
-      if (isAuthenticated && isInitialFetchDone.current) {
+      if (isAuthenticated && user && isInitialFetchDone) {
         const pendingAction = getPendingAction();
+
         if (pendingAction?.type === 'TOGGLE_FAVORITE' && pendingAction.payload) {
           const productId = pendingAction.payload;
-          
-          // Only add if it's not already in favorites to avoid duplicates/errors
-          if (!favoriteIds.has(productId)) {
-            try {
-              await httpClient.post('/catalog/wishlist', { listingId: productId });
-              setFavoriteIds((prev) => new Set(prev).add(productId));
-            } catch (error) {
-              console.error('Failed to execute pending favorite action:', error);
-            }
+          const ownerId = pendingAction.ownerId;
+
+          if (ownerId && String(user.id) === String(ownerId)) {
+            clearPendingAction();
+            return;
+          }
+
+          try {
+            await httpClient.post('/catalog/wishlist', { listingId: productId });
+            setFavoriteIds((prev) => new Set(prev).add(productId));
+          } catch (error) {
+            console.error('Failed to execute pending favorite action:', error);
           }
           clearPendingAction();
         }
@@ -67,17 +75,21 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     };
 
     handlePendingAction();
-  }, [isAuthenticated, favoriteIds, getPendingAction, clearPendingAction]);
+  }, [isAuthenticated, user, isInitialFetchDone, getPendingAction, clearPendingAction]);
 
-  useEffect(() => {
-    fetchWishlist();
-  }, [fetchWishlist]);
+  const toggleFavorite = async (product: Product) => {
+    const productId = product.id;
+    const ownerId = product.userId;
 
-  const toggleFavorite = async (productId: string) => {
+    if (isAuthenticated && user && ownerId && user.id === ownerId) {
+      return;
+    }
+
     if (!isAuthenticated) {
       setPendingAction({
         type: 'TOGGLE_FAVORITE',
         payload: productId,
+        ownerId: ownerId,
         redirectTo: location.pathname + location.search,
       });
       navigate('/login');
