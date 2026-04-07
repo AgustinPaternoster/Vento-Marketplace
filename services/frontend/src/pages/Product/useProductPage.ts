@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLoaderData } from "react-router";
 import axios from "axios";
 import httpClient from "../../utils/httpClient";
+import { useAuth } from "../../contexts/AuthContext";
 import type { ProductDetail } from "./types";
 
 export const useProductPage = () => {
@@ -9,6 +10,9 @@ export const useProductPage = () => {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [isCreatingChat, setIsCreatingChat] = useState(false);
   const data = useLoaderData() as ProductDetail;
+  const { user } = useAuth();
+
+  const isOwner = !!user && user.id === data?.seller?.id;
 
   const handleOpenChat = async () => {
     try {
@@ -44,5 +48,6 @@ export const useProductPage = () => {
     conversationId,
     isCreatingChat,
     handleOpenChat,
+    isOwner,
   };
 };

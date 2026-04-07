@@ -1,6 +1,7 @@
 import placeholderProductImage from "/placeholder-product.webp";
 import { formatCurrency } from "../../utils/formatCurrency";
 import type { ProductDetail, RawProduct, RawUser } from "./types";
+import type { Product } from "../../types/searchTypes";
 
 const formatDate = (dateString: string) => {
   const date = new Date(dateString);
@@ -9,6 +10,23 @@ const formatDate = (dateString: string) => {
     month: "long",
     year: "numeric",
   }).format(date);
+};
+
+export const mapProductDetailToProduct = (product: ProductDetail, isFavorite: boolean): Product => {
+  return {
+    id: product.id,
+    userId: product.seller.id,
+    title: product.title,
+    description: product.description,
+    price: product.priceFormatted,
+    state: product.state as "pending" | "active" | "sold" | "inactive",
+    createdAt: product.createdAtFormatted,
+    latitude: product.location.lat,
+    longitude: product.location.lng,
+    wishlist: isFavorite,
+    reviewAvg: product.reviewAvg,
+    photos: product.images.map((img, index) => ({ path: img, position: index })),
+  };
 };
 
 export const formatProductPageData = (product: RawProduct, user: RawUser): ProductDetail => {
@@ -38,6 +56,8 @@ export const formatProductPageData = (product: RawProduct, user: RawUser): Produ
     },
     hasExactLocation,
     images: images.length > 0 ? images : [placeholderProductImage],
+    state: product.state || "active",
+    reviewAvg: product.reviewAvg ?? 0,
     seller: {
       id: user.id,
       name: user.name || "Usuario",

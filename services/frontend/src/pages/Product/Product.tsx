@@ -16,6 +16,7 @@ export const Product = () => {
     conversationId,
     isCreatingChat,
     handleOpenChat,
+    isOwner,
   } = useProductPage();
 
   if (!data) return null;
@@ -56,10 +57,11 @@ export const Product = () => {
           />
           
           <ProductActionButtons 
-            onBuy={() => alert("¡Iniciando pasarela de pago!")}
+            product={data}
             onOffer={() => alert("¡Abriendo negociador de precio!")}
             onContact={handleOpenChat}
             isCreatingChat={isCreatingChat}
+            isOwner={isOwner}
           />
 
           <SellerPreview 

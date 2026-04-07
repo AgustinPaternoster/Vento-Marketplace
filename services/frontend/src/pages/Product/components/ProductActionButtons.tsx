@@ -1,28 +1,65 @@
-import { ButtonPrimary } from "../../../components/ButtonPrimary";
+import { useFavorites } from "../../../contexts/FavoritesContext";
+import { ActionButton } from "./ActionButton";
+import { FavoriteIcon } from "../../../components/ProductCard/assets/FavoriteIcon";
+import { mapProductDetailToProduct } from "../utils";
 import type { ProductActionButtonsProps } from "../types";
 
-export const ProductActionButtons = ({ onBuy, onOffer, onContact, isCreatingChat }: ProductActionButtonsProps) => (
-  <div className="flex flex-col gap-3 mb-12">
-    <ButtonPrimary
-      className="w-full !rounded-full py-4 text-lg shadow-md hover:shadow-lg transition-all active:scale-95"
-      onClick={onBuy}
-    >
-      Comprar
-    </ButtonPrimary>
+export const ProductActionButtons = ({
+  product,
+  onOffer,
+  onContact,
+  onEdit,
+  onDelete,
+  isCreatingChat,
+  isOwner,
+  favoritesCount = 0,
+}: ProductActionButtonsProps) => {
+  const { isFavorite: isFavoriteContext, toggleFavorite } = useFavorites();
+  const isFavorite = isFavoriteContext(product.id);
 
-    <ButtonPrimary
-      onClick={onOffer}
-      className="w-full !rounded-full py-3.5 !bg-white !text-blue-600 border-2 border-blue-600 transition-all hover:!bg-blue-50"
-    >
-      Hacer oferta
-    </ButtonPrimary>
+  const handleToggleFavorite = () => {
+    const productForFavorites = mapProductDetailToProduct(product, isFavorite);
+    toggleFavorite(productForFavorites);
+  };
 
-    <ButtonPrimary
-      onClick={onContact}
-      disabled={isCreatingChat}
-      className="w-full !rounded-full py-3.5 !bg-gray-100 !text-gray-800 border-2 border-gray-300 hover:!bg-gray-200 transition-all active:scale-[0.98] mt-2"
-    >
-      {isCreatingChat ? "Cargando..." : "Contactar al vendedor"}
-    </ButtonPrimary>
-  </div>
-);
+  if (isOwner) {
+    return (
+      <div className="flex flex-col gap-3 mb-12">
+        <ActionButton onClick={onEdit} variant="primary">
+          Editar anuncio
+        </ActionButton>
+        <ActionButton onClick={onDelete} variant="danger">
+          Eliminar anuncio
+        </ActionButton>
+        <ActionButton variant="static" className="mt-2">
+          Favoritos: {favoritesCount}
+        </ActionButton>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-3 mb-12">
+      <ActionButton onClick={onOffer} variant="primary">
+        Hacer oferta
+      </ActionButton>
+      
+      <ActionButton 
+        onClick={onContact} 
+        disabled={isCreatingChat} 
+        variant="outline"
+      >
+        {isCreatingChat ? "Cargando..." : "Contactar al vendedor"}
+      </ActionButton>
+
+      <ActionButton
+        onClick={handleToggleFavorite}
+        variant="ghost"
+        icon={<FavoriteIcon isFavorite={isFavorite} className="w-5 h-5" />}
+        className="mt-2"
+      >
+        {isFavorite ? "Quitar de favoritos" : "Añadir a favoritos"}
+      </ActionButton>
+    </div>
+  );
+};

@@ -6,6 +6,7 @@ export interface RawProduct {
   description: string;
   price: string | number;
   state: string;
+  reviewAvg?: number;
   createdAt?: string;
   created_at?: string;
   latitude?: number;
@@ -39,6 +40,8 @@ export interface ProductDetail {
   };
   hasExactLocation: boolean;
   images: string[];
+  state: string;
+  reviewAvg: number;
   seller: {
     id: string;
     name: string;
@@ -70,10 +73,14 @@ export interface ProductSidebarInfoProps {
 }
 
 export interface ProductActionButtonsProps {
-  onBuy: () => void;
+  product: ProductDetail;
   onOffer: () => void;
   onContact: () => void;
+  onEdit?: () => void;
+  onDelete?: () => void;
   isCreatingChat: boolean;
+  isOwner?: boolean;
+  favoritesCount?: number;
 }
 
 export interface SellerPreviewProps {
