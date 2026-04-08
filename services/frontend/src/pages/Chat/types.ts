@@ -2,8 +2,6 @@ import type { Message } from "../../components/chat/ChatWindow";
 
 export interface InboxChat {
   id: string;
-  productId: string;
-  sellerId: string;
   contactName: string;
   avatar?: string;
   productName: string;
@@ -56,9 +54,6 @@ export interface ChatMessageApi {
   senderId: string;
   createdAt: string;
   read?: boolean;
-  type?: "TEXT" | "IMAGE" | "OFFER" | "SYSTEM";
-  offerAmount?: number | null;
-  offerStatus?: "PENDING" | "ACCEPTED" | "REJECTED" | null;
 }
 
 export interface IncomingSocketMessage {
@@ -66,9 +61,6 @@ export interface IncomingSocketMessage {
   content: string;
   senderId: string;
   createdAt: string;
-  type?: "TEXT" | "IMAGE" | "OFFER" | "SYSTEM";
-  offerAmount?: number | null;
-  offerStatus?: "PENDING" | "ACCEPTED" | "REJECTED" | null;
 }
 
 export interface UseInboxReturn {

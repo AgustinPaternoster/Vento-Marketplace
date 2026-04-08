@@ -29,56 +29,13 @@ export const useProductPage = () => {
         ? error.response?.data?.message || error.response?.data?.error || error.message
         : error instanceof Error
           ? error.message
-          : "Unknown error";
+          : "Error desconocido";
 
       console.error(
-        "Detailed error opening conversation:",
+        "Error DETALLADO al iniciar conversación:",
         axios.isAxiosError(error) ? error.response?.data || error : error,
       );
-      alert(`Server error: ${errorMessage}`);
-    } finally {
-      setIsCreatingChat(false);
-    }
-  };
-
-  const handleSendOffer = async (amount: number) => {
-    try {
-      setIsCreatingChat(true);
-      let currentConversationId = conversationId;
-
-      // 1. Get or create the conversation if it doesn't exist in local state yet
-      if (!currentConversationId) {
-        const chatResponse = await httpClient.post("/chats", {
-          productId: data.id,
-          productOwner: data.seller.id,
-        });
-        currentConversationId = chatResponse.data.id;
-        setConversationId(currentConversationId);
-      }
-
-      // 2. Send the offer message to the conversation
-      if (currentConversationId) {
-        await httpClient.post(`/chats/${currentConversationId}/messages`, {
-          content: `Oferta enviada: ${amount}€`, // Fallback text for old clients or notifications
-          type: "OFFER",
-          offerAmount: amount,
-        });
-        
-        // 3. Open the chat modal to show the sent offer
-        setIsChatOpen(true);
-      }
-    } catch (error: unknown) {
-      const errorMessage = axios.isAxiosError<{ message?: string; error?: string }>(error)
-        ? error.response?.data?.message || error.response?.data?.error || error.message
-        : error instanceof Error
-          ? error.message
-          : "Unknown error";
-
-      console.error(
-        "Detailed error sending offer:",
-        axios.isAxiosError(error) ? error.response?.data || error : error,
-      );
-      alert(`Server error while sending offer: ${errorMessage}`);
+      alert(`Fallo en el servidor: ${errorMessage}`);
     } finally {
       setIsCreatingChat(false);
     }
@@ -92,6 +49,5 @@ export const useProductPage = () => {
     isCreatingChat,
     handleOpenChat,
     isOwner,
-    handleSendOffer,
   };
 };

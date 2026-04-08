@@ -45,7 +45,6 @@ model Message {
   type            String      @default("TEXT") // type: text, img, sales, system
 
   // if It is an offer, we save the amount
-  offerStatus     String?
   offerAmount     Decimal?     @db.Decimal(10, 2)
 
   read            Boolean     @default(false) // double check

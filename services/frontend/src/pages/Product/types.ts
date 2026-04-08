@@ -74,9 +74,7 @@ export interface ProductSidebarInfoProps {
 
 export interface ProductActionButtonsProps {
   product: ProductDetail;
-  onBuy?: () => void;
   onOffer: () => void;
-  onReserve: () => void;
   onContact: () => void;
   onEdit?: () => void;
   onDelete?: () => void;

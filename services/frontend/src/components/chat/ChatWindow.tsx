@@ -7,9 +7,6 @@ export interface Message {
   senderId: string;
   time: string;
   status: StatusType;
-  type?: "TEXT" | "IMAGE" | "OFFER" | "SYSTEM";
-  offerAmount?: number | null;
-  offerStatus?: "PENDING" | "ACCEPTED" | "REJECTED" | null;
 }
 
 interface ChatWindowProps {
@@ -22,7 +19,7 @@ interface ChatWindowProps {
 export const ChatWindow = ({ messages, currentUserId, contactName, contactAvatar }: ChatWindowProps) => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Scroll to bottom functionality
+  //scroll
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
@@ -66,14 +63,6 @@ export const ChatWindow = ({ messages, currentUserId, contactName, contactAvatar
                   }`}
               >
                 <p>{msg.text}</p>
-                
-                {/* Visual indicator if the message is an offer */}
-                {msg.type === "OFFER" && msg.offerAmount && (
-                  <div className={`mt-2 rounded-lg p-2 text-center font-bold border ${isMine ? 'bg-white/60 border-teal-200 text-teal-800' : 'bg-slate-50 border-slate-200 text-slate-700'}`}>
-                    Oferta: {msg.offerAmount}€
-                  </div>
-                )}
-
                 <div className={`mt-1 flex items-center gap-1 text-[10px] ${isMine ? "justify-end text-teal-600" : "justify-end text-slate-400"}`}>
                   <span>{msg.time}</span>
                   {isMine && <MessageStatus status={msg.status} />}

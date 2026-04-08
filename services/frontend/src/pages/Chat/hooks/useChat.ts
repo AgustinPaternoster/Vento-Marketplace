@@ -13,7 +13,6 @@ export const useChat = ({ currentUserId, activeChatId }: UseChatProps) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const socketRef = useRef<Socket | null>(null);
 
-  // Load chat history from API
   const loadHistory = useCallback(async () => {
     if (!currentUserId || !activeChatId) return;
 
@@ -31,9 +30,6 @@ export const useChat = ({ currentUserId, activeChatId }: UseChatProps) => {
             minute: "2-digit",
           }),
           status: msg.read ? "read" : "sent",
-          type: msg.type,
-          offerAmount: msg.offerAmount,
-          offerStatus: msg.offerStatus,
         })
       );
       setMessages(formattedMessages);
@@ -66,7 +62,6 @@ export const useChat = ({ currentUserId, activeChatId }: UseChatProps) => {
       console.error("WebSocket error received:", err)
     );
 
-    // Receive message via Socket.io
     socket.on("new_message", (incomingMsg: IncomingSocketMessage) => {
       const formattedMsg: Message = {
         id: incomingMsg.id,
@@ -77,16 +72,12 @@ export const useChat = ({ currentUserId, activeChatId }: UseChatProps) => {
           minute: "2-digit",
         }),
         status: "sent",
-        type: incomingMsg.type,
-        offerAmount: incomingMsg.offerAmount,
-        offerStatus: incomingMsg.offerStatus,
       };
 
       setMessages((prev) => {
-        // Optimistic UI update check
         if (formattedMsg.senderId === currentUserId) {
           const isOptimisticMessage = prev.find(
-            (m) => m.text === formattedMsg.text && m.id.length > 15 // Check if ID is not a timestamp
+            (m) => m.text === formattedMsg.text && m.id !== formattedMsg.id
           );
 
           if (isOptimisticMessage) {
@@ -118,13 +109,11 @@ export const useChat = ({ currentUserId, activeChatId }: UseChatProps) => {
     };
   }, [activeChatId, currentUserId, loadHistory]);
 
-  // Updated to support Offers and System messages
   const handleSendMessage = useCallback(
-    (text: string, type: "TEXT" | "SYSTEM" | "OFFER" = "TEXT", amount?: number) => {
+    (text: string) => {
       if (!currentUserId || !activeChatId) return;
 
-      // Local optimistic message
-      const localMessage: Message = {
+      const localMessages: Message = {
         id: Date.now().toString(),
         text,
         senderId: currentUserId,
@@ -133,20 +122,15 @@ export const useChat = ({ currentUserId, activeChatId }: UseChatProps) => {
           minute: "2-digit",
         }),
         status: "sent",
-        type: type,
-        offerAmount: amount,
-        offerStatus: type === "OFFER" ? "PENDING" : undefined
       };
 
-      setMessages((prev) => [...prev, localMessage]);
+      setMessages((prev) => [...prev, localMessages]);
 
       if (socketRef.current) {
-        // SEND ALL DATA TO SOCKET
         socketRef.current.emit("send_message", {
           conversationId: activeChatId,
           content: text,
-          type: type,
-          offerAmount: amount,
+          type: "TEXT",
         });
       } else {
         console.error("Socket is not connected. Message dispatch failed.");

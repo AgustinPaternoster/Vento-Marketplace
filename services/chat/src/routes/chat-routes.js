@@ -1,24 +1,14 @@
-import { getUserConversation, createConversation, getChatHistory, sendMessage, updateOfferStatus } from "../chat-controller.js";
+import { getUserConversation, createConversation, getChatHistory, sendMessage } from "../chat-controller.js";
 
 async function chatRoutes(fastify, options) {
-    const sendMessageSchema = {
-        body: {
-            type: 'object',
-            required: ['content'],
-            properties: {
-                content: { type: 'string' },
-                type: { type: 'string' },
-                offerAmount: { type: ['number', 'null'] }
-            }
-        }
-    };
-
-    fastify.get('/chats', getUserConversation);
-    fastify.get('/chats/:conversationId/messages', getChatHistory);
-    fastify.post('/chats', createConversation);
-    fastify.patch('/chats/:conversationId/messages/:messageId/status', updateOfferStatus);
-    
-    fastify.post('/chats/:conversationId/messages', { schema: sendMessageSchema }, sendMessage);
+	//Get API/chats, my chats
+	fastify.get('/chats', getUserConversation);
+	//Get API/chats history
+	fastify.get('/chats/:conversationId/messages', getChatHistory);
+	//Post API/chats, create chat
+	fastify.post('/chats', createConversation);
+	//Post API/chats/messages, send message
+	fastify.post('/chats/:conversationId/messages', sendMessage);
 }
 
 export default chatRoutes;
