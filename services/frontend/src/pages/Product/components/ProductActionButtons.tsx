@@ -6,6 +6,8 @@ import type { ProductActionButtonsProps } from "../types";
 
 export const ProductActionButtons = ({
   product,
+  onBuy,
+  onReserve,
   onOffer,
   onContact,
   onEdit,
@@ -22,6 +24,7 @@ export const ProductActionButtons = ({
     toggleFavorite(productForFavorites);
   };
 
+  // VISTA PARA EL DUEÑO DEL PRODUCTO (Editar/Eliminar)
   if (isOwner) {
     return (
       <div className="flex flex-col gap-3 mb-12">
@@ -38,9 +41,24 @@ export const ProductActionButtons = ({
     );
   }
 
+  // VISTA PARA EL COMPRADOR (Comprar/Reservar/Oferta/Contacto)
   return (
     <div className="flex flex-col gap-3 mb-12">
-      <ActionButton onClick={onOffer} variant="primary">
+      {onBuy && (
+        <ActionButton onClick={onBuy} variant="primary">
+          Comprar
+        </ActionButton>
+      )}
+
+      <ActionButton
+        onClick={onReserve}
+        variant="outline"
+        className="!bg-white !text-slate-800 border-2 border-slate-800 hover:!bg-slate-50"
+      >
+        Reservar
+      </ActionButton>
+
+      <ActionButton onClick={onOffer} variant="outline">
         Hacer oferta
       </ActionButton>
       
@@ -48,6 +66,7 @@ export const ProductActionButtons = ({
         onClick={onContact} 
         disabled={isCreatingChat} 
         variant="outline"
+        className="!bg-gray-100 !text-gray-800 border-2 border-gray-300 hover:!bg-gray-200"
       >
         {isCreatingChat ? "Cargando..." : "Contactar al vendedor"}
       </ActionButton>

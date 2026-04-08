@@ -2,6 +2,23 @@ import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
+export const updateConversation = async (req, reply) => {
+	const { conversationId } = req.params;
+	const { status } = req.body;
+
+	try {
+		const updatedConversation = await prisma.conversation.update({
+			where: { id: conversationId },
+			data: { offerStatus: status }
+		});
+		return updatedConversation;
+	}
+	catch (error) {
+		return reply.code(500).send({ error: 'Error updating conversation' });
+	}
+};
+
+
 //check last conversation
 export const getUserConversation = async (req, reply) => {
 	try {
@@ -51,6 +68,22 @@ export const getChatHistory = async (req, reply) => {
 	}
 };
 
+export const updateOfferStatus = async (req, reply) => {
+    const { messageId } = req.params; 
+    const { status } = req.body;
+
+    try {
+        const updatedMessage = await prisma.message.update({
+            where: { id: messageId },
+            data: { offerStatus: status }
+        });
+        return updatedMessage;
+    } catch (error) {
+        req.log.error(error);
+        return reply.code(500).send({ error: "No se pudo actualizar la oferta" });
+    }
+};
+
 //Get history from chats-db
 export const createConversation = async (req, reply) => {
 	const {productId, productOwner } = req.body;
@@ -61,6 +94,10 @@ export const createConversation = async (req, reply) => {
 	try{
 		await req.jwtVerify();
 		const buyerId = req.user.id;
+
+		if (buyerId === productOwner) {
+            return reply.code(400).send({ error: 'Error: You cannot chat with yourself' });
+        }
 
 		let conversation = await prisma.conversation.findFirst({
 			where: {
@@ -89,7 +126,7 @@ export const createConversation = async (req, reply) => {
 
 export const sendMessage = async (req, reply) => {
 	const { conversationId } = req.params;
-	const { content } = req.body;
+	const { content, type, offerAmount, offerStatus } = req.body;
 
 	if (!content) {
 		return reply.code(400).send({ error: 'Message content is required' });
@@ -103,7 +140,10 @@ export const sendMessage = async (req, reply) => {
 			data: {
 				conversationId,
 				senderId: userId,
-				content
+				content,
+				type: type || 'TEXT',
+				offerAmount: offerAmount ? parseFloat(offerAmount) : null,
+				offerStatus: type === 'OFFER' ? (offerStatus || 'PENDING') : null
 			}
 		});
 		return reply.code(201).send(newMessage);

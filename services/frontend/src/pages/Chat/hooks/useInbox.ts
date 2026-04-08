@@ -14,12 +14,14 @@ interface UseInboxProps {
 export const useInbox = ({ currentUserId }: UseInboxProps) => {
   const [inbox, setInbox] = useState<InboxChat[]>([]);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
   const apiBaseUrl = (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, "");
 
-  const loadInbox = useCallback(async () => {
+  const refreshInbox = useCallback(async () => {
     if (!currentUserId) return;
 
     try {
+      setIsLoading(true);
       const res = await httpClient.get("/chats");
       const data = res.data as ChatSummary[];
 
@@ -29,8 +31,7 @@ export const useInbox = ({ currentUserId }: UseInboxProps) => {
             const otherUserId =
               chat.buyerId === currentUserId ? chat.productOwner : chat.buyerId;
 
-            let contactName =
-              chat.buyerId === currentUserId ? "Vendedor" : "Comprador";
+            let contactName = chat.buyerId === currentUserId ? "Vendedor" : "Comprador";
             let avatar = undefined;
             let productName = `Producto ID: ${chat.productId}`;
             let productImage = undefined;
@@ -39,15 +40,14 @@ export const useInbox = ({ currentUserId }: UseInboxProps) => {
             try {
               const userRes = await httpClient.get(`/auth/user/${otherUserId}`);
               const userResponse = userRes.data as UserProfileResponse;
-              const userData =
-                userResponse.user || userResponse.data || userResponse;
+              const userData = userResponse.user || userResponse.data || userResponse;
 
               if (userData) {
                 contactName = userData.name
                   ? `${userData.name} ${userData.last_names || ""}`.trim()
                   : contactName;
-                const rawAvatar =
-                  userData.avatar_url || userData.avatarUrl || userData.avatar;
+
+                const rawAvatar = userData.avatar_url || userData.avatarUrl || userData.avatar;
                 if (rawAvatar) {
                   if (rawAvatar.startsWith("http")) {
                     avatar = rawAvatar;
@@ -102,6 +102,8 @@ export const useInbox = ({ currentUserId }: UseInboxProps) => {
 
             return {
               id: chat.id,
+              productId: chat.productId,
+              sellerId: chat.productOwner,
               contactName,
               avatar,
               productName,
@@ -123,15 +125,17 @@ export const useInbox = ({ currentUserId }: UseInboxProps) => {
     } catch (err) {
       console.error("Error fetching inbox data:", err);
     }
-  }, [currentUserId, activeChatId, apiBaseUrl]);
+  }, [currentUserId, apiBaseUrl, activeChatId]);
 
   useEffect(() => {
-    loadInbox();
-  }, [loadInbox]);
+    refreshInbox();
+  }, [refreshInbox]);
 
   return {
     inbox,
     activeChatId,
     setActiveChatId,
+    isLoading,
+    refreshInbox,
   };
 };
