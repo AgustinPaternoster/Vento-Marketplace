@@ -57,7 +57,8 @@ export async function sendPasswordResetEmail(to, token) {
         .container { max-width: 600px; margin: 0 auto; padding: 20px; }
         .header { background-color: #4F46E5; color: white; padding: 20px; text-align: center; }
         .content { background-color: #f9fafb; padding: 30px; border-radius: 8px; margin-top: 20px; }
-        .button { display: inline-block; background-color: #4F46E5; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 20px 0; }
+        .button { display: inline-block; background-color: #4F46E5; color: #ffffff !important; padding: 15px 30px; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 20px 0; }
+        a.button, a.button:visited, a.button:hover, a.button:active { color: #ffffff !important; text-decoration: none !important; }
         .button:hover { background-color: #4338ca; }
         .token-box { background-color: #fff; border: 1px solid #e5e7eb; padding: 15px; margin: 20px 0; border-radius: 8px; word-break: break-all; font-size: 12px; color: #6b7280; }
         .footer { margin-top: 30px; text-align: center; color: #6b7280; font-size: 14px; }
@@ -76,7 +77,7 @@ export async function sendPasswordResetEmail(to, token) {
           <p>Hemos recibido una solicitud para restablecer tu contraseña. Haz clic en el siguiente botón para crear una nueva contraseña:</p>
           
           <div class="text-center">
-            <a href="${resetUrl}" class="button">Restablecer contraseña</a>
+            <a href="${resetUrl}" class="button" style="display:inline-block;background-color:#4F46E5;color:#ffffff !important;padding:15px 30px;text-decoration:none;border-radius:8px;font-weight:bold;margin:20px 0;-webkit-text-fill-color:#ffffff;">Restablecer contraseña</a>
           </div>
           
           <p class="warning">Este enlace expirará en 30 minutos.</p>
