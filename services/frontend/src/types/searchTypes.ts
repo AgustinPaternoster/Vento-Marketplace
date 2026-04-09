@@ -13,6 +13,7 @@ export type Product = {
   categoryName?: string;
   wishlist: boolean;
   reviewAvg: number;
+  favoritesCount?: number;
   photos: ProductPhoto[] | null;
 };
 

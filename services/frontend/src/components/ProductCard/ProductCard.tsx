@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { Link } from 'react-router';
 import { SliderPrev } from './assets/SliderPrev';
 import { SliderNext } from './assets/SliderNext';
@@ -8,6 +8,7 @@ import { type ProductCardProps } from './types';
 import { formatCurrency } from '../../utils/formatCurrency';
 import { useFavorites } from '../../contexts/FavoritesContext';
 import { useAuth } from '../../contexts/AuthContext';
+import httpClient from '../../utils/httpClient';
 
 export const ProductCard = ({ 
   product, 
@@ -22,14 +23,36 @@ export const ProductCard = ({
 
   const { isFavorite: isFavoriteContext, toggleFavorite } = useFavorites();
   const isFavorite = isFavoriteProp ?? isFavoriteContext(product.id);
-  
-  const handleToggleFavorite = (e: React.MouseEvent) => {
+  const [favoritesCount, setFavoritesCount] = useState<number>(product.favoritesCount ?? 0);
+
+  const fetchFavCount = useCallback(async () => {
+    try {
+      const response = await httpClient.get(`/catalog/wishlist/count/${product.id}`);
+      const countValue = response.data.data?.TotalWishlistCount;
+      const count = countValue ? parseInt(String(countValue), 10) : 0;
+      setFavoritesCount(count);
+    } catch (error) {
+      console.error('Failed to fetch favorites count:', error);
+    }
+  }, [product.id]);
+
+  useEffect(() => {
+    fetchFavCount();
+  }, [fetchFavCount]);
+
+  const handleToggleFavorite = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+
     if (onToggleFavoriteProp) {
       onToggleFavoriteProp(product.id);
     } else {
-      toggleFavorite(product);
+      try {
+        await toggleFavorite(product);
+        await fetchFavCount();
+      } catch (error) {
+        console.error('Error toggling favorite and fetching count:', error);
+      }
     }
   };
 
@@ -109,9 +132,12 @@ export const ProductCard = ({
           ) : (
             <button 
               onClick={handleToggleFavorite}
-              className="absolute top-1.5 right-1.5 p-1.5 bg-white/70 backdrop-blur-md rounded-full shadow-sm hover:scale-110 transition-transform z-10"
+              className={`absolute top-1.5 right-1.5 flex items-center gap-1.5 p-1.5 bg-white/70 backdrop-blur-md rounded-full shadow-sm hover:scale-105 transition-all z-10 ${favoritesCount > 0 ? 'px-2.5' : ''}`}
             >
               <FavoriteIcon className="w-4 h-4" isFavorite={isFavorite} />
+              {favoritesCount > 0 && (
+                <span className="text-[12px] font-bold text-gray-700 leading-none">{favoritesCount}</span>
+              )}
             </button>
           )
         )}

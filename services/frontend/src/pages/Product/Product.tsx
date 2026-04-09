@@ -22,6 +22,7 @@ export const Product = () => {
     showDeleteConfirm,
     setShowDeleteConfirm,
     handleDelete,
+    favoritesCount,
   } = useProductPage();
 
   if (!data) return null;
@@ -67,6 +68,7 @@ export const Product = () => {
             onDelete={() => setShowDeleteConfirm(true)}
             isCreatingChat={isCreatingChat}
             isOwner={isOwner}
+            favoritesCount={favoritesCount}
           />
 
           <SellerPreview
