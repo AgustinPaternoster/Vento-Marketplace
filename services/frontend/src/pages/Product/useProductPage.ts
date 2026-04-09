@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { useLoaderData } from "react-router";
+import { useLoaderData, useNavigate } from "react-router";
 import axios from "axios";
+import { toast } from "sonner";
 import httpClient from "../../utils/httpClient";
 import { useAuth } from "../../contexts/AuthContext";
 import type { ProductDetail } from "./types";
@@ -9,8 +10,11 @@ export const useProductPage = () => {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [isCreatingChat, setIsCreatingChat] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const data = useLoaderData() as ProductDetail;
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   const isOwner = !!user && user.id === data?.seller?.id;
 
@@ -41,6 +45,29 @@ export const useProductPage = () => {
     }
   };
 
+  const handleDelete = async () => {
+    if (!data?.id) return;
+
+    try {
+      setIsDeleting(true);
+      await httpClient.delete(`/catalog/listings/${data.id}`);
+      toast.success("Anuncio eliminado");
+      navigate("/my-products");
+    } catch (error: unknown) {
+      const errorMessage = axios.isAxiosError<{ message?: string; error?: string }>(error)
+        ? error.response?.data?.message || error.response?.data?.error || error.message
+        : error instanceof Error
+          ? error.message
+          : "Error desconocido";
+
+      console.error("Error al eliminar producto:", error);
+      toast.error(`No se pudo eliminar el anuncio: ${errorMessage}`);
+    } finally {
+      setIsDeleting(false);
+      setShowDeleteConfirm(false);
+    }
+  };
+
   return {
     data,
     isChatOpen,
@@ -49,5 +76,9 @@ export const useProductPage = () => {
     isCreatingChat,
     handleOpenChat,
     isOwner,
+    isDeleting,
+    showDeleteConfirm,
+    setShowDeleteConfirm,
+    handleDelete,
   };
 };

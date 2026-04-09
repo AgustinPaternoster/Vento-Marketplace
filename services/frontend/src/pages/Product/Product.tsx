@@ -1,4 +1,5 @@
 import { ChatModal } from "../../components/chatModal";
+import { ConfirmModal } from "../../components/ConfirmModal";
 import { useProductPage } from "./useProductPage";
 import { ProductGallery } from "./components/ProductGallery";
 import { ProductDescription } from "./components/ProductDescription";
@@ -17,6 +18,10 @@ export const Product = () => {
     isCreatingChat,
     handleOpenChat,
     isOwner,
+    isDeleting,
+    showDeleteConfirm,
+    setShowDeleteConfirm,
+    handleDelete,
   } = useProductPage();
 
   if (!data) return null;
@@ -41,33 +46,33 @@ export const Product = () => {
         <div className="w-full md:w-2/3 flex flex-col gap-6">
           <ProductGallery images={images} title={title} />
           <ProductDescription description={description} />
-          <ProductLocation 
-            latitude={location.lat} 
-            longitude={location.lng} 
-            hasExactLocation={hasExactLocation} 
+          <ProductLocation
+            latitude={location.lat}
+            longitude={location.lng}
+            hasExactLocation={hasExactLocation}
           />
         </div>
 
-        {/* Sidebar Column */}
         <div className="w-full md:w-1/3 flex flex-col pt-2">
-          <ProductSidebarInfo 
-            title={title} 
-            priceFormatted={priceFormatted} 
-            categoryName={category?.name} 
+          <ProductSidebarInfo
+            title={title}
+            priceFormatted={priceFormatted}
+            categoryName={category?.name}
           />
-          
-          <ProductActionButtons 
+
+          <ProductActionButtons
             product={data}
             onOffer={() => alert("¡Abriendo negociador de precio!")}
             onContact={handleOpenChat}
+            onDelete={() => setShowDeleteConfirm(true)}
             isCreatingChat={isCreatingChat}
             isOwner={isOwner}
           />
 
-          <SellerPreview 
-            id={seller.id} 
-            name={seller.name} 
-            memberSince={seller.memberSince} 
+          <SellerPreview
+            id={seller.id}
+            name={seller.name}
+            memberSince={seller.memberSince}
           />
         </div>
       </div>
@@ -80,6 +85,18 @@ export const Product = () => {
           onClose={() => setIsChatOpen(false)}
         />
       )}
+
+      <ConfirmModal
+        isOpen={showDeleteConfirm}
+        onClose={() => setShowDeleteConfirm(false)}
+        onConfirm={handleDelete}
+        isLoading={isDeleting}
+        title="¿Eliminar este anuncio?"
+        message="Esta acción es irreversible y el anuncio dejará de ser visible para otros usuarios."
+        confirmText="Sí, eliminar"
+        cancelText="Cancelar"
+        variant="danger"
+      />
     </div>
   );
 };
