@@ -158,5 +158,5 @@ const getWishlistCountSchema =  {
             500: errorResponseSchema
         }
     }
-}
+};
 export {addToWishListSchema, removeFromWishlistSchema, getWishlistSchema, getWishlistCountSchema};

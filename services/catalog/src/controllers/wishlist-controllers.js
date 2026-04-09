@@ -4,9 +4,9 @@ async function addToWishList(request, reply) {
     const { pg } = request.server;
     const { listingId } = request.body;
     const findListing = `
-        SELECT EXISTS(SELECT 1 FROM listings 
+        SELECT user_id AS "userId" FROM listings 
         WHERE id = $1 
-    AND state != 'sold' AND state != 'cancelled') 
+        AND state != 'sold' AND state != 'cancelled'
     `;
     const insertToWishlist = `
         INSERT INTO wishlists (listing_id, user_id) 
@@ -17,9 +17,11 @@ async function addToWishList(request, reply) {
     try{
         await request.jwtVerify();
         const { id : userId} = request.user;
-        const { rows: check } = await pg.query(findListing, [listingId]);
-        if(!check[0].exists)
+        const { rows } = await pg.query(findListing, [listingId]);
+        if(rows.length === 0)
             throw new AppError(`${listingId} not founded in db`, 'NOT_FOUND');
+        if (rows[0].userId === userId)
+            throw new AppError('Users cannot add their own listings to the wishlist', 'BAD_REQUEST' );
         const { rows: wishlist} = await pg.query(insertToWishlist, [listingId, userId]);
         return {"status": "success","message": `listing added to wishlist`, "data": wishlist[0] };
     }catch(error){
@@ -99,7 +101,7 @@ async function getWishlistCount(request,reply){
         FROM wishlists
         WHERE listing_id = $1
         GROUP BY listing_id;
-    `
+    `;
     const { rows } = await pg.query(SelectTotalwishlist,[idListing]);
     wishlistCount.listingId = idListing;
     wishlistCount.TotalWishlistCount = rows.length !== 0 ? rows[0].TotalWishlistCount : 0;
