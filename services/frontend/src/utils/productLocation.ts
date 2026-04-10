@@ -1,6 +1,32 @@
 import type { Product } from '../types/searchTypes';
 
-const cityCache = new Map<string, string>();
+const CACHE_KEY = 'vento_city_cache_v1';
+
+// Load cache from sessionStorage on initialization
+const loadCacheFromStorage = (): Map<string, string> => {
+  try {
+    const stored = sessionStorage.getItem(CACHE_KEY);
+    if (stored) {
+      const parsed = JSON.parse(stored) as Record<string, string>;
+      return new Map(Object.entries(parsed));
+    }
+  } catch (error) {
+    console.warn('Failed to load city cache from storage:', error);
+  }
+  return new Map();
+};
+
+// Save cache to sessionStorage
+const saveCacheToStorage = (cache: Map<string, string>) => {
+  try {
+    const obj = Object.fromEntries(cache.entries());
+    sessionStorage.setItem(CACHE_KEY, JSON.stringify(obj));
+  } catch (error) {
+    console.warn('Failed to save city cache to storage:', error);
+  }
+};
+
+const cityCache = loadCacheFromStorage();
 const inFlightRequests = new Map<string, Promise<string | undefined>>();
 
 const toCoordinateKey = (latitude: number, longitude: number) => {
@@ -54,10 +80,12 @@ const reverseGeocodeCity = async (latitude: number, longitude: number): Promise<
 
       const city = getBestCityLabel(data.address ?? {});
       cityCache.set(cacheKey, city ?? '');
+      saveCacheToStorage(cityCache);
       return city;
     })
     .catch(() => {
       cityCache.set(cacheKey, '');
+      saveCacheToStorage(cityCache);
       return undefined;
     })
     .finally(() => {

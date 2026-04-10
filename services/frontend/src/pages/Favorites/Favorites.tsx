@@ -1,20 +1,12 @@
 import { useLoaderData, useNavigate } from 'react-router';
 import { ProductCard } from '../../components/ProductCard';
+import { useSyncedFavorites } from '../../hooks/useSyncedFavorites';
 import type { Product } from '../../types/searchTypes';
-import { useFavorites } from '../../contexts/FavoritesContext';
-import { useEffect, useState } from 'react';
 
 export const Favorites = () => {
   const initialFavorites = useLoaderData() as Product[];
   const navigate = useNavigate();
-  const { favoriteIds } = useFavorites();
-  const [favorites, setFavorites] = useState<Product[]>(initialFavorites);
-
-  // Sync local list with global favorites context
-  // This handles the case where a product is removed via its card
-  useEffect(() => {
-    setFavorites(prev => prev.filter(p => favoriteIds.has(p.id)));
-  }, [favoriteIds]);
+  const displayedFavorites = useSyncedFavorites(initialFavorites);
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
@@ -24,7 +16,7 @@ export const Favorites = () => {
         <p className="text-sm text-slate-500">Tus productos favoritos guardados en un solo lugar</p>
       </div>
       
-      {favorites.length === 0 ? (
+      {displayedFavorites.length === 0 ? (
         <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-100 bg-slate-50/50 p-12 text-center">
           <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-slate-200/50">
             <span className="text-4xl">❤️</span>
@@ -42,7 +34,7 @@ export const Favorites = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {favorites.map((product) => (
+          {displayedFavorites.map((product) => (
             <ProductCard 
               key={product.id} 
               product={product} 
