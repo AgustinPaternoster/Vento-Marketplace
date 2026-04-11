@@ -29,7 +29,7 @@ export const useUserSidebar = (): UserSidebarProps => {
     { name: 'Mis productos', path: '/my-products', icon: '📦' },
     { name: 'Favoritos', path: '/favorites', icon: '❤️' },
     { name: 'Compras', path: '/my-purchases', icon: '🛍️' },
-    { name: 'Ventas', path: '/my-sales', icon: '💰', disabled: true },
+    { name: 'Ventas', path: '/my-sales', icon: '💰' },
     { name: 'Valoraciones', path: '/reviews', icon: '⭐️', disabled: true },
     { name: 'Perfil', path: '/profile', icon: '👤' },
   ];
