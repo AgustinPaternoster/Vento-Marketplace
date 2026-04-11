@@ -207,7 +207,7 @@ export const Profile = () => {
         <button
           type="submit"
           disabled={isSaving || !coordinates}
-          className="w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="cursor-pointer w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSaving ? 'Guardando...' : 'Actualizar perfil'}
         </button>

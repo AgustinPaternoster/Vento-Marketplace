@@ -9,9 +9,9 @@ export const User = () => {
   const location = useLocation();
   const { user, isAuthenticated, isLoading, logout } = useAuth();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const apiBaseUrl = (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, "");
+  const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '/api').replace(/\/$/, '');
   const avatarUrl = user?.avatarUrl ? `${apiBaseUrl}/media/${user.avatarUrl}` : null;
-  const fullName = `${user?.name ?? ""} ${user?.lastNames ?? ""}`.trim() || "Usuario";
+  const fullName = `${user?.name ?? ''} ${user?.lastNames ?? ''}`.trim() || 'Usuario';
 
   const handleLogin = () => {
     navigate("/login", { state: { from: location.pathname + location.search } });
@@ -48,18 +48,18 @@ export const User = () => {
         <button
           type="button"
           onClick={handleLogin}
-          className="flex items-center hidden md:block rounded-full h-8 border border-[var(--color-primary)] border-2 px-3 text-md font-medium font-semi-bold transition hover:border-[var(--color-primary-light)]"
+          className="cursor-pointer flex items-center hidden md:block rounded-full h-8 border border-[var(--color-primary)] border-2 px-3 text-md font-medium font-semi-bold transition hover:border-[var(--color-primary-light)]"
         >
           Iniciar Sesión
         </button>
         <button
           type="button"
           onClick={handleRegister}
-          className="hidden md:block rounded-full h-8 px-3 text-md font-medium font-bold text-white transition bg-[var(--color-primary)] hover:bg-[var(--color-primary-light)]"
+          className="cursor-pointer hidden md:block rounded-full h-8 px-3 text-md font-medium font-bold text-white transition bg-[var(--color-primary)] hover:bg-[var(--color-primary-light)]"
         >
           Registrarse
         </button>
-        
+
         <div className="md:hidden">
           <Link 
             to="/login" 
@@ -81,23 +81,23 @@ export const User = () => {
         {avatarUrl ? (
           <img
             src={avatarUrl}
-            alt={`Avatar de ${user?.name ?? "Usuario"}`}
+            alt={`Avatar de ${user?.name ?? 'Usuario'}`}
             className="h-9 w-9 rounded-full object-cover"
           />
         ) : (
           <AvatarInitials name={fullName} size={36} />
         )}
         <span className="hidden text-sm font-medium text-slate-700 sm:inline">
-          {user?.name ?? "Usuario"}
+          {user?.name ?? 'Usuario'}
         </span>
       </Link>
       <button
         type="button"
         onClick={handleLogout}
         disabled={isLoggingOut}
-        className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-60"
+        className="cursor-pointer rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {isLoggingOut ? "Cerrando..." : "Cerrar sesión"}
+        {isLoggingOut ? 'Cerrando...' : 'Cerrar sesión'}
       </button>
     </div>
   );

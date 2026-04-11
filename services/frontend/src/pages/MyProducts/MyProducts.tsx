@@ -64,7 +64,7 @@ export const MyProducts = () => {
           </p>
           <button
             onClick={() => navigate('/my-products/new')}
-            className="mt-6 rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-primary/20 transition-all hover:bg-primary-dark hover:scale-105 active:scale-95"
+            className="cursor-pointer mt-6 rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-primary/20 transition-all hover:bg-primary-dark hover:scale-105 active:scale-95"
           >
             Subir producto
           </button>

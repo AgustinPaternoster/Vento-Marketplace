@@ -132,7 +132,7 @@ export const CategorySelector = ({ selectedCategoryId, onCategoryChange }: Categ
       <select
         value={selectedMainCategory?.id.toString() || ''}
         onChange={(e) => handleMainCategoryChange(e.target.value)}
-        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent cursor-pointer"
       >
         <option value="">Todas las categorías</option>
         {categoryTree.map((category) => (
@@ -147,7 +147,7 @@ export const CategorySelector = ({ selectedCategoryId, onCategoryChange }: Categ
         <select
           value={selectedSubCategory?.id.toString() || ''}
           onChange={(e) => handleSubCategoryChange(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent cursor-pointer"
         >
           <option value="">Todas las subcategorías</option>
           {selectedMainCategory.subcategories.map((subCategory) => (
@@ -163,7 +163,7 @@ export const CategorySelector = ({ selectedCategoryId, onCategoryChange }: Categ
         <select
           value={selectedCategoryId}
           onChange={(e) => handleSubSubCategoryChange(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent cursor-pointer"
         >
           <option value={selectedSubCategory.id}>Todas las opciones</option>
           {selectedSubCategory.subcategories.map((subSubCategory) => (

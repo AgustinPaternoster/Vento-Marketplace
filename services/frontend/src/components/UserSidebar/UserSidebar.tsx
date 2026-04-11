@@ -20,7 +20,7 @@ export const UserSidebar = () => {
       {/* Toggle Button - Desktop only */}
       <button
         onClick={toggleSidebar}
-        className="absolute -right-4 top-1/2 z-50 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white shadow-sm transition-transform hover:bg-slate-50 md:flex"
+        className="cursor-pointer absolute -right-4 top-1/2 z-50 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white shadow-sm transition-transform hover:bg-slate-50 md:flex"
       >
         <span className={`text-xs text-slate-400 transition-transform duration-300 ${isExpanded ? "rotate-180" : ""}`}>
           ❯
@@ -90,7 +90,7 @@ export const UserSidebar = () => {
           <div className="mt-4 border-t border-slate-100 pt-4">
             <button
               onClick={() => void logout()}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-medium text-red-500 transition-all hover:bg-red-50 hover:text-red-600"
+              className="cursor-pointer flex w-full items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-medium text-red-500 transition-all hover:bg-red-50 hover:text-red-600"
             >
               <span className={`text-xl transition-all duration-300 ${!isExpanded && "md:mx-auto"}`}>
                 🚪

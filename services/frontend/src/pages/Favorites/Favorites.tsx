@@ -27,7 +27,7 @@ export const Favorites = () => {
           </p>
           <button 
             onClick={() => navigate('/search')}
-            className="mt-6 rounded-full border border-slate-200 bg-white px-6 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition-all hover:bg-slate-50 active:scale-95"
+            className="cursor-pointer mt-6 rounded-full border border-slate-200 bg-white px-6 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition-all hover:bg-slate-50 active:scale-95"
           >
             Explorar catálogo
           </button>

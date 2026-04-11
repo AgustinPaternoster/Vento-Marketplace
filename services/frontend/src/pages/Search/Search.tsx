@@ -81,7 +81,7 @@ export const Search = () => {
                 <select
                   value={localFilters.timeFilter}
                   onChange={(e) => handleFilterChange('timeFilter', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent cursor-pointer"
                 >
                   <option value="">Todas las fechas</option>
                   <option value="today">Hoy</option>
@@ -97,7 +97,7 @@ export const Search = () => {
                 <select
                   value={localFilters.orderBy}
                   onChange={(e) => handleFilterChange('orderBy', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent cursor-pointer"
                 >
                   <option value="newest">Más recientes</option>
                   <option value="price_low_to_high">Precio: menor a mayor</option>
@@ -113,7 +113,7 @@ export const Search = () => {
                 <select
                   value={userHasCoordinates && localFilters.originType === 'my_location' ? 'my_location' : localFilters.capitalId}
                   onChange={(e) => handleFilterChange('capitalId', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent cursor-pointer"
                 >
                   {userHasCoordinates && (
                     <option value="my_location">Mi ubicación</option>
@@ -138,7 +138,7 @@ export const Search = () => {
                   value={currentRadius}
                   onChange={(event) => handleFilterChange('radius', event.target.value)}
                   list="distance-marks"
-                  className="w-full accent-blue-600"
+                  className="w-full accent-blue-600 cursor-pointer"
                 />
                 <datalist id="distance-marks">
                   <option value="1" label="1" />
@@ -156,7 +156,7 @@ export const Search = () => {
               <div className="space-y-2">
                 <button
                   onClick={clearFilters}
-                  className="w-full bg-gray-100 text-gray-700 font-semibold py-2.5 px-4 rounded-lg hover:bg-gray-200 transition-colors"
+                  className="w-full bg-gray-100 text-gray-700 font-semibold py-2.5 px-4 rounded-lg hover:bg-gray-200 transition-colors cursor-pointer"
                 >
                   Limpiar filtros
                 </button>
@@ -178,7 +178,7 @@ export const Search = () => {
                 </p>
                 <button
                   onClick={clearFilters}
-                  className="text-blue-600 font-semibold hover:text-blue-700"
+                  className="text-blue-600 font-semibold hover:text-blue-700 cursor-pointer"
                 >
                   Limpiar filtros
                 </button>

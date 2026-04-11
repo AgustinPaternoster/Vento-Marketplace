@@ -108,7 +108,7 @@ export const ProductCard = ({
           {activeThumb > 0 && (
             <button 
               onClick={(e) => { e.preventDefault(); e.stopPropagation(); scrollToIndex('prev'); }}
-              className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 bg-white/90 backdrop-blur-sm rounded-full shadow-md hover:bg-white text-gray-800 z-20"
+              className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 bg-white/90 backdrop-blur-sm rounded-full shadow-md hover:bg-white text-gray-800 z-20 cursor-pointer"
             >
               <SliderPrev className="w-2 h-2" />
             </button>
@@ -117,7 +117,7 @@ export const ProductCard = ({
           {activeThumb < images.length - 1 && (
             <button 
               onClick={(e) => { e.preventDefault(); e.stopPropagation(); scrollToIndex('next'); }}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 bg-white/90 backdrop-blur-sm rounded-full shadow-md hover:bg-white text-gray-800 z-20"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 bg-white/90 backdrop-blur-sm rounded-full shadow-md hover:bg-white text-gray-800 z-20 cursor-pointer"
             >
               <SliderNext className="w-2 h-2" />
             </button>
@@ -132,7 +132,7 @@ export const ProductCard = ({
           ) : (
             <button 
               onClick={handleToggleFavorite}
-              className={`absolute top-1.5 right-1.5 flex items-center gap-1.5 p-1.5 bg-white/70 backdrop-blur-md rounded-full shadow-sm hover:scale-105 transition-all z-10 ${favoritesCount > 0 ? 'px-2.5' : ''}`}
+              className={`absolute top-1.5 right-1.5 flex items-center gap-1.5 p-1.5 bg-white/70 backdrop-blur-md rounded-full shadow-sm hover:scale-105 transition-all z-10 cursor-pointer ${favoritesCount > 0 ? 'px-2.5' : ''}`}
             >
               <FavoriteIcon className="w-4 h-4" isFavorite={isFavorite} />
               {favoritesCount > 0 && (

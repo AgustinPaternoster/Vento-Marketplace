@@ -227,7 +227,7 @@ export const CreateProduct = () => {
                     onClick={() => {
                       handleRemoveImage(index);
                     }}
-                    className="font-semibold text-red-600 hover:text-red-700"
+                    className="cursor-pointer font-semibold text-red-600 hover:text-red-700"
                     aria-label={`Eliminar ${image.name}`}
                   >
                     ✕

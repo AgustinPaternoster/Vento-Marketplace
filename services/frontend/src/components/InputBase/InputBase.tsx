@@ -85,7 +85,7 @@ export function createBaseInput<T extends keyof BasePropsMap = 'input'>(
       return (
         <div>
           <div className="relative w-full">
-            <select {...selectProps} className={`${fieldClass(status)} bg-white appearance-none`}>
+            <select {...selectProps} className={`${fieldClass(status)} bg-white appearance-none cursor-pointer`}>
               {children}
             </select>
             {label && <span className={selectLabelClass}>{label}</span>}
