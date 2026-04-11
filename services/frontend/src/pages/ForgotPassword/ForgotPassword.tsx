@@ -2,6 +2,7 @@ import { Form, useActionData, useNavigation } from "react-router";
 import { Link } from "react-router";
 import type { ForgotPasswordActionError, ForgotPasswordActionSuccess } from "../../types/authTypes";
 import { ButtonPrimary as Button } from "../../components/ButtonPrimary";
+import { InputText } from "../../components/InputText";
 
 export const ForgotPassword = () => {
   const actionData = useActionData() as ForgotPasswordActionError | ForgotPasswordActionSuccess | undefined;
@@ -30,20 +31,15 @@ export const ForgotPassword = () => {
         </div>
       ) : (
         <Form method="post" className="space-y-4">
-          <div className="space-y-2">
-            <label htmlFor="email" className="text-sm font-medium text-slate-700">
-              Email
-            </label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              required
-              autoComplete="email"
-              placeholder="tu@email.com"
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
-            />
-          </div>
+          <InputText
+            id="email"
+            name="email"
+            type="email"
+            label="Email"
+            placeholder="tu@email.com"
+            required
+            autoComplete="email"
+          />
 
           <Button
             type="submit"
