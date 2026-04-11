@@ -33,7 +33,7 @@ export const CategoryCard = ({ title, altText, totalAds, imageUrl, onClick }: Ca
           src={imageUrl} 
           alt={altText} 
           className="
-            h-40 w-28 
+            h-48 w-42 
             object-contain 
           " 
           loading="lazy"
