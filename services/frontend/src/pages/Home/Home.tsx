@@ -21,10 +21,10 @@ export const Home = () => {
   return (
     <>
       <HeroSlider />
-      <main className="max-w-4xl mx-auto px-6 py-16 space-y-20">
+      <main className="max-w-5xl mx-auto px-8 py-16 space-y-20">
         {CATEGORY_GROUPS.map((group, groupIndex) => (
           <div key={groupIndex} className="flex flex-col">
-            <div className="mb-8">
+            <div className="mb-4">
               <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight">
                 {group.title}
               </h2>
@@ -33,7 +33,7 @@ export const Home = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
               {categories
                 .filter(cat => group.items.includes(cat.name.toLowerCase()))
                 .map((cat, index) => {

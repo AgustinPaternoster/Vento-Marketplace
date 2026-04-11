@@ -6,53 +6,49 @@ interface CategoryCardProps {
   onClick?: () => void;
 }
 
+
 export const CategoryCard = ({ title, altText, totalAds, imageUrl, onClick }: CategoryCardProps) => {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="
-        group flex flex-col w-full 
-        bg-white 
-        rounded-2xl 
-        p-2 
-        cursor-pointer 
-        transition-all duration-100 ease-in-out
-        hover:translate-y-[-1px]
-      "
-    >
+    <div
+    onClick={onClick}
+    className="
+      group relative flex flex-col w-full 
+      bg-white 
+      rounded-xl
+      cursor-pointer 
+      border border-slate-100
+      transition-all duration-50
+      sm:hover:-translate-y-1
+    "
+  >
       <div className="
         flex items-center justify-center 
-        h-48 w-full 
-        mb-4 
+        h-52 w-full 
+        mb-3 
         overflow-hidden 
-        bg-gray-100       /* <--- El gris solo aquí */
-        rounded-xl        /* Redondeado interno para la zona gris */
-        transition-colors
+        bg-slate-50 
+        rounded-t-xl
       ">
         <img 
           src={imageUrl} 
           alt={altText} 
           className="
-            h-32 w-32      /* Tamaño controlado para que respire el fondo */
+            h-40 w-28 
             object-contain 
-            mix-blend-multiply 
-            filter 
-            group-hover:scale-110 
-            transition-transform duration-100
           " 
           loading="lazy"
         />
       </div>
 
-      <div className="flex flex-col items-center justify-between text-center pb-2">
-        <h3 className="text-gray-900 font-bold text-sm group-hover:text-[var(--color-primary)] transition-colors">
+      <div className="flex flex-col items-start pb-2 px-2">
+        <h3 className="text-slate-900 font-bold text-[12px]">
+          <span className="absolute inset-0" aria-hidden="true"></span>
           {title}
         </h3>
-        <span className="text-slate-500 text-sm mt-1 font-medium">
+        <span className="text-slate-400 text-[10px] font-bold">
           {new Intl.NumberFormat('es-ES').format(totalAds)} {totalAds === 1 ? 'anuncio' : 'anuncios'}
         </span>
       </div>
-    </button>
+    </div>
   );
 };

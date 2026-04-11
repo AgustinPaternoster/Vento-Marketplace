@@ -1,4 +1,5 @@
 import  { useState, useEffect, useCallback} from 'react';
+import { useNavigate } from "react-router";
 
 const SLIDES = [
   {
@@ -26,9 +27,8 @@ const SLIDES = [
     image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
   }
 ];
-
 export const HeroSlider = () => {
-
+  const navigate = useNavigate();
   const [current, setCurrent] = useState(0);
 
   const nextSlide = useCallback(() => {
@@ -48,7 +48,7 @@ export const HeroSlider = () => {
   };
 
   return (
-    <div className="relative w-full h-[400px] md:h-[300px] overflow-hidden bg-gray-100">
+    <div className="relative w-full h-[450px] md:h-[400px] overflow-hidden bg-slate-900">
       {SLIDES.map((slide, index) => (
         <div
           key={slide.id}
@@ -58,30 +58,35 @@ export const HeroSlider = () => {
         >
           <div className="absolute inset-0">
             <img src={slide.image} className="w-full h-full object-cover" alt={slide.title} />
-            <div className="absolute inset-0 bg-black/40" />
+            <div className="absolute inset-0 bg-black/50" />
           </div>
 
-          <div className="relative z-20 max-w-5xl mx-auto px-6 text-white">
-            <h1 className="text-4xl md:text-5xl font-extrabold mb-4 animate-fade-in-up">
-              {slide.title}
-            </h1>
-            <p className="text-lg md:text-xl mb-8 text-gray-100 max-w-xl">
-              {slide.subtitle}
-            </p>
-            <button className="px-4 py-1 bg-[var(--color-primary)] hover:bg-[var(--color-primary)] text-white font-bold rounded-full transition-all transform hover:scale-105 shadow-lg">
-              {slide.cta}
-            </button>
+          <div className="relative z-20 w-full max-w-5xl mx-auto pr-12 pl-24 text-white">
+            <div className="flex flex-col justify-end min-h-[220px]"> 
+              <h1 className="text-4xl md:text-6xl font-bold mb-4 tracking-tighter max-w-2xl">
+                {slide.title}
+              </h1>
+              <p className="text-lg md:text-xl mb-8 text-slate-200 max-w-md font-light">
+                {slide.subtitle}
+              </p>
+              
+              <div className="h-14 flex items-center">
+                <button onClick={() => {navigate("/login")}} className="rounded-full h-10 px-6 text-md font-bold text-white transition bg-[var(--color-primary)] hover:bg-[var(--color-primary-light)] cursor-pointer">
+                  {slide.cta}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       ))}
 
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex gap-2">
+      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-30 flex gap-3">
         {SLIDES.map((_, i) => (
           <button
             key={i}
             onClick={() => goToSlide(i)}
-            className={`h-2 rounded-full transition-all ${
-              current === i ? "w-8 bg-white" : "w-2 bg-white/50"
+            className={`h-1.5 rounded-full transition-all duration-500 cursor-pointer ${
+              current === i ? "w-12 bg-white" : "w-3 bg-white/30"
             }`}
           />
         ))}

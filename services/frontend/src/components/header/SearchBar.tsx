@@ -25,32 +25,35 @@ export const SearchBar = () => {
     navigate(`/search?${params.toString()}`);
   };
 
-  return (
-    <form onSubmit={handleSearchSubmit} className="flex ml-4 mr-1 lg:mx-4 w-full items-center gap-2">
+ return (
+    <form 
+      onSubmit={handleSearchSubmit} 
+      className="relative flex ml-4 mr-1 md:mx-4 w-full items-center"
+    >
       <input
         type="search"
         value={keywords}
         onChange={(event) => setKeywords(event.target.value)}
         placeholder="Buscar productos"
         aria-label="Buscar productos"
-        className="min-w-24 w-full h-10 hover:border-slate-600 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 shadow-sm outline-none transition focus:border-slate-600 focus:ring-2 focus:ring-slate-200"
+        className="w-full h-10 rounded-full border border-slate-300 bg-white pl-4 pr-12 text-sm text-slate-700 shadow-sm outline-none transition hover:border-slate-600"
       />
       <button
         type="submit"
-        className=" p-2 text-slate-500 hover:text-[var(--color-primary)] cursor-pointer transition-colors"
+        className="absolute right-2 p-2 text-slate-400 hover:text-[var(--color-primary)] cursor-pointer transition-colors"
         aria-label="Ejecutar búsqueda"
-       >
+      >
         <svg 
           xmlns="http://www.w3.org/2000/svg" 
           fill="none" 
           viewBox="0 0 24 24" 
           strokeWidth="2.5" 
           stroke="currentColor" 
-          className="w-6 h-6"
+          className="w-5 h-5"
         >
-        <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+          <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
         </svg>
-        </button>
+      </button>
     </form>
   );
 };

@@ -5,12 +5,12 @@ import { User } from "./User";
 
 export const Header = () => {
   return (
-    <header className="flex justify-center p-4">
+    <header className="flex justify-center p-4 h-18 sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
         <div className="flex-none flex items-center">
-          <div className="hidden lg:block">
+          <div className="hidden md:block">
             <Logo />
           </div>
-          <div className="lg:hidden">
+          <div className="md:hidden">
             <Icon />
           </div>
         </div>

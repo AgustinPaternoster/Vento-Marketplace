@@ -13,7 +13,7 @@ export const Logo = () => {
 export const Icon = () => {
   return (
     <Link to="/" aria-label="Ir al inicio" className="flex items-center gap-2">
-      <img src={ventoLogo} alt="Vento" className="block h-10" />
+      <img src={ventoLogo} alt="Vento" className="block h-12" />
     </Link>
   );
 };

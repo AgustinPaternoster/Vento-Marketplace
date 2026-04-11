@@ -6,7 +6,7 @@ const navigate = useNavigate();
 
 
   return (
-    <section className="mx-auto max-w-7xl px-6 md:px-18 py-12 bg-white">
+    <section className="mx-auto max-w-5xl px-6 py-12 bg-white">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <div className="flex flex-col justify-between p-8 rounded-[2rem] bg-[var(--color-primary-dark)] border border-[#e6f4ea] sm:max-h-[250px]">
           <div className="space-y-4">
