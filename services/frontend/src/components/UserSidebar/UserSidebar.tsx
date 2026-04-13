@@ -17,7 +17,6 @@ export const UserSidebar = () => {
         isExpanded ? "w-full md:w-72" : "w-0 overflow-hidden md:w-20 md:overflow-visible"
       }`}
     >
-      {/* Toggle Button - Desktop only */}
       <button
         onClick={toggleSidebar}
         className="cursor-pointer absolute -right-4 top-1/2 z-50 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white shadow-sm transition-transform hover:bg-slate-50 md:flex"
@@ -28,7 +27,6 @@ export const UserSidebar = () => {
       </button>
 
       <div className="flex flex-col h-full py-8">
-        {/* User Info Section */}
         <div className={`mb-8 flex flex-col items-center gap-4 px-4 text-center transition-all duration-300 ${!isExpanded && "md:px-2"}`}>
           <div
             className={`overflow-hidden rounded-full ring-4 ring-slate-50 shadow-md transition-all duration-300 ${
@@ -36,10 +34,10 @@ export const UserSidebar = () => {
             }`}
           >
             {currentAvatarUrl ? (
-              <img src={currentAvatarUrl} alt={user?.name} className="h-full w-full object-cover" />
+              <img src={currentAvatarUrl} alt={user?.name} className="h-full w-full object-contain" />
             ) : (
               <div
-                className={`flex h-full w-full items-center justify-center bg-primary/10 font-bold text-primary transition-all duration-300 ${
+                className={`flex h-full w-full  items-center justify-center bg-primary/10 font-bold text-primary transition-all duration-300 ${
                   isExpanded ? "text-3xl" : "md:text-lg"
                 }`}
               >
@@ -56,7 +54,6 @@ export const UserSidebar = () => {
           </div>
         </div>
 
-        {/* Navigation Links */}
         <nav className="flex flex-col gap-1">
           {links.map((link) => (
             <NavLink

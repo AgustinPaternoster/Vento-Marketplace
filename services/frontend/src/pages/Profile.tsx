@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react'; 
 import type { FormEvent } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import httpClient from '../utils/httpClient';
@@ -15,8 +15,17 @@ export const Profile = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const { coordinates, geoStatus, geoError } = useGeolocation();
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const apiBaseUrl = useMemo(() => (import.meta.env.VITE_API_URL ?? '/api').replace(/\/$/, ''), []);
+  
+  const fileInputRef = useRef<HTMLInputElement>(null); 
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
   useEffect(() => {
     if (user) {
@@ -31,16 +40,14 @@ export const Profile = () => {
     coordinates ??
     (savedCoordinates && savedCoordinates.lat !== null && savedCoordinates.lng !== null
       ? {
-          lat: savedCoordinates.lat,
-          lng: savedCoordinates.lng,
-        }
+        lat: savedCoordinates.lat,
+        lng: savedCoordinates.lng,
+      }
       : null);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!user) {
-      return;
-    }
+    if (!user) return;
 
     if (!coordinates) {
       setStatusMessage('La geolocalización es obligatoria para actualizar el perfil');
@@ -60,9 +67,7 @@ export const Profile = () => {
         mediaFormData.append('avatar', avatarFile);
 
         const mediaResponse = await httpClient.post('/media/upload', mediaFormData, {
-          headers: {
-            'Content-Type': 'multipart/form-data',
-          },
+          headers: { 'Content-Type': 'multipart/form-data' },
         });
 
         newAvatarUrl = mediaResponse.data?.data?.files?.[0] ?? avatarFilename;
@@ -86,9 +91,12 @@ export const Profile = () => {
       }
 
       await httpClient.put(`/auth/user/${user.id}`, payload);
-
       await refreshSession();
+
       setAvatarFile(null);
+      setPreviewUrl(null); 
+      if (fileInputRef.current) fileInputRef.current.value = "";
+
       setStatusMessage('Perfil actualizado correctamente');
     } catch {
       setStatusMessage('No se pudo actualizar el perfil');
@@ -98,58 +106,81 @@ export const Profile = () => {
   };
 
   if (isLoading || !user) {
-    return <p className="text-sm text-slate-500">Cargando perfil...</p>;
+    return <p className="text-sm text-slate-500 p-6">Cargando perfil...</p>;
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6">
+    <div className="mx-auto w-full max-w-3xl space-y-6 py-10">
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Cuenta</p>
         <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">Perfil</h1>
-        <p className="text-sm text-slate-500">Actualiza tus datos y ubicacion</p>
+        <p className="text-sm text-slate-500">Actualiza tus datos y ubicación</p>
       </div>
-      {geoStatus === 'loading' ? (
-        <p className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
-          Obteniendo tu ubicación...
-        </p>
-      ) : null}
-      {geoStatus === 'error' ? (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-          {geoError}
-        </p>
-      ) : null}
-      {geoStatus === 'success' ? (
-        <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
-          ✓ Ubicación obtenida
-        </p>
-      ) : null}
+
+      {geoStatus === 'loading' && (
+        <p className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Obteniendo tu ubicación...</p>
+      )}
+      {geoStatus === 'error' && (
+        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{geoError}</p>
+      )}
+      {geoStatus === 'success' && (
+        <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">✓ Ubicación obtenida</p>
+      )}
+
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="rounded-xl border border-slate-200 p-4">
-          <p className="text-sm font-medium text-slate-700">Avatar actual</p>
-          <div className="mt-3 flex items-center gap-3">
-            {currentAvatarUrl ? (
-              <img
-                src={currentAvatarUrl}
-                alt="Avatar actual"
-                className="h-16 w-16 rounded-full object-cover"
-              />
-            ) : (
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-xs text-slate-500">
-                Sin avatar
-              </div>
-            )}
-            <div className="space-y-2">
-              <label htmlFor="avatar" className="text-sm font-medium text-slate-700">
-                Nuevo avatar
+        <div className="rounded-xl border border-slate-200 p-4 bg-white">
+          <p className="text-sm font-medium text-slate-700">Avatar</p>
+          <div className="mt-3 flex items-center gap-4">
+            <div className="relative h-20 w-20">
+              {previewUrl || currentAvatarUrl ? (
+                <img
+                  src={previewUrl ?? currentAvatarUrl ?? ''}
+                  alt="Vista previa"
+                  className={`h-20 w-20 rounded-full object-contain ring-2 ${previewUrl ? 'ring-[var(--color-primary)]' : 'ring-transparent'} transition-all`}
+                />
+              ) : (
+                <div className="flex h-20 w-20 items-center justify-center rounded-full bg-slate-100 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                  Vento
+                </div>
+              )}
+
+              {previewUrl && (
+                <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--color-primary)] text-[10px] text-white shadow-sm">
+                  ★
+                </span>
+              )}
+            </div>
+
+            <div className="flex-1 space-y-2">
+              <label htmlFor="avatar" className="text-xs font-bold uppercase tracking-widest text-slate-500">
+                {previewUrl ? 'Cambiar selección' : 'Actualizar foto'}
               </label>
               <input
+                ref={fileInputRef}
                 id="avatar"
                 name="avatar"
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
-                onChange={(event) => setAvatarFile(event.target.files?.[0] ?? null)}
-                className="w-full rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600"
+                onChange={(event) => {
+                  const file = event.target.files?.[0] ?? null;
+                  setAvatarFile(file);
+                  if (file) setPreviewUrl(URL.createObjectURL(file));
+                }}
+                className="w-full cursor-pointer rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600 focus:outline-none"
               />
+               {previewUrl && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAvatarFile(null);
+                    setPreviewUrl(null);
+                    if (fileInputRef.current) fileInputRef.current.value = ""; 
+                  }}
+                  className="text-[10px] font-bold uppercase text-red-500 hover:underline cursor-pointer"
+                >
+                  Deshacer cambios
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -159,7 +190,6 @@ export const Profile = () => {
             id="name"
             name="name"
             label="Nombre"
-            minLength={2}
             required
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -168,7 +198,6 @@ export const Profile = () => {
             id="lastNames"
             name="lastNames"
             label="Apellidos"
-            minLength={2}
             required
             value={lastNames}
             onChange={(event) => setLastNames(event.target.value)}
@@ -177,12 +206,10 @@ export const Profile = () => {
 
         <InputText id="email" name="email" type="email" label="Email" value={user.email} disabled />
 
-        <div className="rounded-xl border border-slate-200 p-4">
-          <p className="text-sm font-medium text-slate-700">Tu ubicacion</p>
-          <p className="mt-1 text-xs text-slate-500">
-            Se usa para mostrar tu zona al resto de usuarios.
-          </p>
-          <div className="mt-3">
+        <div className="rounded-xl border border-slate-200 p-4 bg-white">
+          <p className="text-sm font-medium text-slate-700">Tu ubicación</p>
+          <p className="mt-1 text-xs text-slate-500">Se usa para mostrar tu zona al resto de usuarios.</p>
+          <div className="mt-3 overflow-hidden rounded-lg">
             {mapCoordinates ? (
               <Map
                 latitude={mapCoordinates.lat}
@@ -191,18 +218,18 @@ export const Profile = () => {
                 className="border border-slate-200"
               />
             ) : (
-              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">
-                Todavia no hay ubicacion disponible para mostrar en el mapa.
+              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700 italic">
+                Todavía no hay ubicación disponible para mostrar en el mapa.
               </p>
             )}
           </div>
         </div>
 
-        {geoStatus !== 'success' ? (
+        {geoStatus !== 'success' && (
           <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-700">
             Debes permitir el acceso a tu ubicación para continuar
           </p>
-        ) : null}
+        )}
 
         <button
           type="submit"
@@ -213,11 +240,11 @@ export const Profile = () => {
         </button>
       </form>
 
-      {statusMessage ? (
-        <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">
+      {statusMessage && (
+        <p className={`rounded-lg border px-3 py-2 text-sm font-medium text-center ${statusMessage.includes('correctamente') ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-slate-50 border-slate-200 text-slate-600'}`}>
           {statusMessage}
         </p>
-      ) : null}
+      )}
     </div>
   );
 };

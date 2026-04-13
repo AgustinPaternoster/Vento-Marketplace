@@ -1,5 +1,4 @@
 import { useState } from "react";
-import AvatarInitials from "../AvtarCss";
 import { useNavigate, Link, useLocation } from "react-router";
 import { useAuth } from "../../contexts/AuthContext";
 
@@ -11,7 +10,7 @@ export const User = () => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '/api').replace(/\/$/, '');
   const avatarUrl = user?.avatarUrl ? `${apiBaseUrl}/media/${user.avatarUrl}` : null;
-  const fullName = `${user?.name ?? ''} ${user?.lastNames ?? ''}`.trim() || 'Usuario';
+  // const fullName = `${user?.name ?? ''} ${user?.lastNames ?? ''}`.trim() || 'Usuario';
 
   const handleLogin = () => {
     navigate("/login", { state: { from: location.pathname + location.search } });
@@ -82,11 +81,18 @@ export const User = () => {
           <img
             src={avatarUrl}
             alt={`Avatar de ${user?.name ?? 'Usuario'}`}
-            className="h-9 w-9 rounded-full object-cover"
+            className="h-9 w-9 rounded-full object-contain"
           />
-        ) : (
-          <AvatarInitials name={fullName} size={36} />
-        )}
+        ) : 
+        (
+          <div
+            className={`flex h-10 w-10 rounded-full items-center  justify-center bg-primary/10 font-bold text-primary transition-all duration-300"
+            }`}
+          >
+            {user?.name?.[0]?.toUpperCase() ?? "U"}
+          </div>
+        )
+      }
         <span className="hidden text-sm font-medium text-slate-700 sm:inline">
           {user?.name ?? 'Usuario'}
         </span>
