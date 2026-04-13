@@ -38,10 +38,12 @@ async function createReviews(request, reply) {
 async function getReviewsByUser(request, reply) {
   const { pg } = request.server;
   const getReviews = `
-    SELECT l.id AS "listingId",  l.title , buyer_id AS buyerId, 
-    stars, review, r.created_at AS "createdAt" , p.path
+    SELECT l.id AS "listingId", l.title, cat.name AS "categoryName", 
+    r.buyer_id AS "buyerId", r.stars, r.review, r.created_at AS "createdAt", p.path
     FROM reviews AS r
     INNER JOIN listings AS l ON l.id = r.listing_id
+    LEFT JOIN listing_categories lc ON l.id = lc.listing_id
+    LEFT JOIN categories cat ON lc.categorie_id = cat.id
     INNER JOIN photos AS p ON l.id = p.listing_id AND p.position = 1
     where l.user_id = $1
   `;

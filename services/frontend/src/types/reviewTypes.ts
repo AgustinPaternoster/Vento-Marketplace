@@ -1,3 +1,19 @@
+export interface RawReview {
+  id?: string;
+  listingId?: string;
+  listingid?: string;
+  buyerId?: string;
+  buyerid?: string;
+  buyer_id?: string;
+  stars: number | string;
+  review?: string;
+  createdAt?: string;
+  created_at?: string;
+  title?: string;
+  path?: string;
+  categoryName?: string;
+}
+
 export interface Review {
   listingId: string;
   title: string;

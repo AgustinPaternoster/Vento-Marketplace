@@ -71,7 +71,9 @@ const getReviewsByUser = {
                             type: 'object',
                             properties: {
                                 listingId: { type: 'string', format: 'uuid' },
-                                buyerid: { type: 'string', format: 'uuid' },
+                                title: { type: 'string' },
+                                categoryName: { type: 'string' },
+                                buyerId: { type: 'string', format: 'uuid' },
                                 stars: {type: 'integer'},
                                 review: { type: 'string' },
                                 createdAt: { type: 'string', format: 'date-time' },

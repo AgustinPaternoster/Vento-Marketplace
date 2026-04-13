@@ -238,7 +238,7 @@ export const authController = {
 
     const { rows } = await pg.query(
       `SELECT
-        id, email, name, last_names, avatar_url,
+        id, email, name, last_names, avatar_url, terms_accepted_at,
         ST_X(location::geometry) as lng,
         ST_Y(location::geometry) as lat
        FROM users WHERE id = $1`,
@@ -257,6 +257,7 @@ export const authController = {
             name: userTarget.name,
             lastNames: userTarget.last_names,
             avatarUrl: userTarget.avatar_url,
+            createdAt: userTarget.terms_accepted_at,
             isPublicView: true
         };
     }
@@ -267,6 +268,7 @@ export const authController = {
         lastNames: userTarget.last_names,
         email: userTarget.email,
         avatarUrl: userTarget.avatar_url,
+        createdAt: userTarget.terms_accepted_at,
         coordinates: {
             lat: userTarget.lat,
             lng: userTarget.lng
@@ -290,7 +292,7 @@ export const authController = {
 
     const { rows } = await pg.query(
       `SELECT
-        id, email, name, last_names, avatar_url,
+        id, email, name, last_names, avatar_url, terms_accepted_at,
         ST_X(location::geometry) as lng,
         ST_Y(location::geometry) as lat
        FROM users WHERE id = $1`,
@@ -314,6 +316,7 @@ export const authController = {
         lastNames: userTarget.last_names,
         email: userTarget.email,
         avatarUrl: userTarget.avatar_url,
+        createdAt: userTarget.terms_accepted_at,
         coordinates: {
           lat: userTarget.lat,
           lng: userTarget.lng
