@@ -85,6 +85,10 @@ export const useProductPage = () => {
     }
   };
 
+  const handleEdit = () => {
+    navigate(`/my-products/${data.id}/edit`);
+  };
+
   return {
     data,
     isChatOpen,
@@ -97,6 +101,7 @@ export const useProductPage = () => {
     showDeleteConfirm,
     setShowDeleteConfirm,
     handleDelete,
+    handleEdit,
     favoritesCount,
   };
 };

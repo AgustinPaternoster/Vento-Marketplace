@@ -22,6 +22,7 @@ export const Product = () => {
     showDeleteConfirm,
     setShowDeleteConfirm,
     handleDelete,
+    handleEdit,
     favoritesCount,
   } = useProductPage();
 
@@ -65,6 +66,7 @@ export const Product = () => {
             product={data}
             onOffer={() => alert("¡Abriendo negociador de precio!")}
             onContact={handleOpenChat}
+            onEdit={handleEdit}
             onDelete={() => setShowDeleteConfirm(true)}
             isCreatingChat={isCreatingChat}
             isOwner={isOwner}

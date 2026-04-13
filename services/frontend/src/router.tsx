@@ -16,6 +16,7 @@ import { MySales, mySalesLoader } from './pages/MySales';
 import { Favorites, favoritesLoader } from './pages/Favorites';
 import { Profile } from './pages/Profile';
 import { CreateProduct, createProductAction } from './pages/CreateProduct';
+import { EditProduct, editProductAction, editProductLoader } from './pages/EditProduct';
 import { ProtectedLayout } from './layouts/ProtectedLayout';
 import { Dashboard } from './pages/Dashboard';
 import { Chat } from './pages/Chat';
@@ -129,6 +130,12 @@ export const router = createBrowserRouter([
             path: 'my-products/new',
             element: <CreateProduct />,
             action: createProductAction,
+          },
+          {
+            path: 'my-products/:id/edit',
+            element: <EditProduct />,
+            loader: editProductLoader,
+            action: editProductAction,
           },
           {
             path: "chat",
