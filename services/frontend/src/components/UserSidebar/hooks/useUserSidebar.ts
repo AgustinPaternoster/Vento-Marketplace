@@ -28,6 +28,7 @@ export const useUserSidebar = (): UserSidebarProps => {
   const links = [
     { name: 'Mis productos', path: '/my-products', icon: '📦' },
     { name: 'Favoritos', path: '/favorites', icon: '❤️' },
+    { name: 'Chat', path: '/chat', icon: '💬' },
     { name: 'Compras', path: '/my-purchases', icon: '🛍️' },
     { name: 'Ventas', path: '/my-sales', icon: '💰' },
     { name: 'Valoraciones', path: '/reviews', icon: '⭐️', disabled: true },
