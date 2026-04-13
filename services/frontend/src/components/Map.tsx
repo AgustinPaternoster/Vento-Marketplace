@@ -64,13 +64,12 @@ interface MapProps {
 export const Map = ({
   latitude,
   longitude,
-  zoom = 14,
+  zoom = 16,
   height = 320,
   className = "",
 }: MapProps) => {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<{ setCenter: (position: { lat: number; lng: number }) => void; setZoom: (zoom: number) => void } | null>(null);
-  const markerRef = useRef<{ setPosition: (position: { lat: number; lng: number }) => void } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -121,15 +120,9 @@ export const Map = ({
             streetViewControl: false,
             fullscreenControl: true,
           });
-
-          markerRef.current = new mapsApi.Marker({
-            position: center,
-            map: mapRef.current,
-          });
         } else {
           mapRef.current.setCenter(center);
           mapRef.current.setZoom(zoom);
-          markerRef.current?.setPosition(center);
         }
 
         setError(null);
