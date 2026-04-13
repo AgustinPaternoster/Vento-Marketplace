@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState, useRef } from 'react'; 
+import { useEffect, useMemo, useState, useRef } from 'react';
 import type { FormEvent } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import httpClient from '../utils/httpClient';
 import { useGeolocation } from '../hooks/useGeolocation';
 import { Map } from '../components/Map';
 import { InputText } from '../components/InputText';
+import { handleAction } from '../utils/notifications';
 
 export const Profile = () => {
   const { user, isLoading, refreshSession } = useAuth();
@@ -18,8 +19,7 @@ export const Profile = () => {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const apiBaseUrl = useMemo(() => (import.meta.env.VITE_API_URL ?? '/api').replace(/\/$/, ''), []);
-  
-  const fileInputRef = useRef<HTMLInputElement>(null); 
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     return () => {
@@ -39,15 +39,24 @@ export const Profile = () => {
   const mapCoordinates =
     coordinates ??
     (savedCoordinates && savedCoordinates.lat !== null && savedCoordinates.lng !== null
-      ? {
-        lat: savedCoordinates.lat,
-        lng: savedCoordinates.lng,
-      }
+      ? { lat: savedCoordinates.lat, lng: savedCoordinates.lng }
       : null);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!user) return;
+
+    const scrollY = window.scrollY;
+
+    const photoChanged = !!avatarFile;
+    const nameChanged = name !== (user.name ?? '');
+    const lastNamesChanged = lastNames !== (user.lastNames ?? '');
+    const anyChangeMade = photoChanged || nameChanged || lastNamesChanged;
+
+    if (!anyChangeMade) {
+      handleAction("warning", "Sin cambios", "No has modificado ningún dato de tu perfil.");
+      return;
+    }
 
     if (!coordinates) {
       setStatusMessage('La geolocalización es obligatoria para actualizar el perfil');
@@ -94,18 +103,27 @@ export const Profile = () => {
       await refreshSession();
 
       setAvatarFile(null);
-      setPreviewUrl(null); 
+      setPreviewUrl(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
+
+      if (photoChanged) {
+        handleAction("success", "Enhorabuena!", "Has cambiado tu foto de perfil.");
+      } else {
+        handleAction("success", "Perfil actualizado", "Tus datos han sido guardados correctamente.");
+      }
 
       setStatusMessage('Perfil actualizado correctamente');
     } catch {
-      setStatusMessage('No se pudo actualizar el perfil');
+      handleAction("error", "Error", "Ocurrió un problema al guardar los cambios.");
     } finally {
       setIsSaving(false);
+      requestAnimationFrame(() => {
+        window.scrollTo(0, scrollY);
+      });
     }
   };
 
-  if (isLoading || !user) {
+  if (isLoading && !user) {
     return <p className="text-sm text-slate-500 p-6">Cargando perfil...</p>;
   }
 
@@ -113,7 +131,7 @@ export const Profile = () => {
     <div className="mx-auto w-full max-w-3xl space-y-6 py-10">
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Cuenta</p>
-        <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">Perfil</h1>
+        <h1 className="text-2xl font-semibold text-[var(--color-primary)] sm:text-3xl">Perfil</h1>
         <p className="text-sm text-slate-500">Actualiza tus datos y ubicación</p>
       </div>
 
@@ -122,9 +140,6 @@ export const Profile = () => {
       )}
       {geoStatus === 'error' && (
         <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{geoError}</p>
-      )}
-      {geoStatus === 'success' && (
-        <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">✓ Ubicación obtenida</p>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -143,7 +158,6 @@ export const Profile = () => {
                   Vento
                 </div>
               )}
-
               {previewUrl && (
                 <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--color-primary)] text-[10px] text-white shadow-sm">
                   ★
@@ -168,13 +182,13 @@ export const Profile = () => {
                 }}
                 className="w-full cursor-pointer rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600 focus:outline-none"
               />
-               {previewUrl && (
+              {previewUrl && (
                 <button
                   type="button"
                   onClick={() => {
                     setAvatarFile(null);
                     setPreviewUrl(null);
-                    if (fileInputRef.current) fileInputRef.current.value = ""; 
+                    if (fileInputRef.current) fileInputRef.current.value = "";
                   }}
                   className="text-[10px] font-bold uppercase text-red-500 hover:underline cursor-pointer"
                 >
@@ -186,55 +200,37 @@ export const Profile = () => {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <InputText
-            id="name"
-            name="name"
-            label="Nombre"
-            required
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-          <InputText
-            id="lastNames"
-            name="lastNames"
-            label="Apellidos"
-            required
-            value={lastNames}
-            onChange={(event) => setLastNames(event.target.value)}
-          />
+          <InputText id="name" name="name" label="Nombre" required value={name} onChange={(e) => setName(e.target.value)} />
+          <InputText id="lastNames" name="lastNames" label="Apellidos" required value={lastNames} onChange={(e) => setLastNames(e.target.value)} />
         </div>
 
-        <InputText id="email" name="email" type="email" label="Email" value={user.email} disabled />
+        <InputText id="email" name="email" type="email" label="Email" value={user?.email} disabled />
+        
+        {geoStatus === 'success' && (
+          <div className='flex justify-start'>
+            <p className="rounded-lg border border-slate-100 px-3 py-2 text-sm text-[var(--color-primary)]">Ubicación obtenida ✓</p>
+          </div>
+        )}
 
         <div className="rounded-xl border border-slate-200 p-4 bg-white">
           <p className="text-sm font-medium text-slate-700">Tu ubicación</p>
-          <p className="mt-1 text-xs text-slate-500">Se usa para mostrar tu zona al resto de usuarios.</p>
           <div className="mt-3 overflow-hidden rounded-lg">
             {mapCoordinates ? (
-              <Map
-                latitude={mapCoordinates.lat}
-                longitude={mapCoordinates.lng}
-                height={260}
-                className="border border-slate-200"
-              />
+              <Map latitude={mapCoordinates.lat} longitude={mapCoordinates.lng} height={260} className="border border-slate-200" />
             ) : (
-              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700 italic">
-                Todavía no hay ubicación disponible para mostrar en el mapa.
-              </p>
+              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700 italic">No hay ubicación disponible.</p>
             )}
           </div>
         </div>
 
         {geoStatus !== 'success' && (
-          <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-700">
-            Debes permitir el acceso a tu ubicación para continuar
-          </p>
+          <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-700">Debes permitir el acceso a tu ubicación</p>
         )}
 
         <button
           type="submit"
           disabled={isSaving || !coordinates}
-          className="cursor-pointer w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="cursor-pointer w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-60"
         >
           {isSaving ? 'Guardando...' : 'Actualizar perfil'}
         </button>
