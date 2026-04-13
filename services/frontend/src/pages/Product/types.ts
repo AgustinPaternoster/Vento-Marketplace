@@ -30,6 +30,7 @@ export interface ProductDetail {
   title: string;
   description: string;
   priceFormatted: string;
+  priceValue: number;
   category: {
     id: number;
     name: string;
@@ -40,7 +41,7 @@ export interface ProductDetail {
   };
   hasExactLocation: boolean;
   images: string[];
-  state: string;
+  state: "pending" | "reserved" | "sold" | "cancelled";
   reviewAvg: number;
   seller: {
     id: string;
@@ -70,6 +71,7 @@ export interface ProductSidebarInfoProps {
   title: string;
   priceFormatted: string;
   categoryName?: string;
+  state: ProductDetail["state"];
 }
 
 export interface ProductActionButtonsProps {
@@ -78,9 +80,18 @@ export interface ProductActionButtonsProps {
   onContact: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
+  onReserve?: () => void;
+  onSell?: () => void;
   isCreatingChat: boolean;
+  isReserving?: boolean;
+  isSelling?: boolean;
   isOwner?: boolean;
   favoritesCount?: number;
+}
+
+export interface SaleCandidate {
+  id: string;
+  name: string;
 }
 
 export interface SellerPreviewProps {

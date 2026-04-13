@@ -4,7 +4,7 @@ export type Product = {
   title: string;
   description: string;
   price: string;
-  state: 'pending' | 'active' | 'sold' | 'inactive';
+  state: 'pending' | 'reserved' | 'sold' | 'cancelled' | 'active' | 'inactive';
   createdAt: string;
   latitude: number;
   longitude: number;

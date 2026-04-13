@@ -10,7 +10,11 @@ export const ProductActionButtons = ({
   onContact,
   onEdit,
   onDelete,
+  onReserve,
+  onSell,
   isCreatingChat,
+  isReserving = false,
+  isSelling = false,
   isOwner,
   favoritesCount = 0,
 }: ProductActionButtonsProps) => {
@@ -23,11 +27,23 @@ export const ProductActionButtons = ({
   };
 
   if (isOwner) {
+    const isReserved = product.state === "reserved";
+    const isSold = product.state === "sold";
+
     return (
       <div className="flex flex-col gap-3 mb-12">
         <ActionButton onClick={onEdit} variant="primary">
           Editar anuncio
         </ActionButton>
+
+        <ActionButton onClick={onReserve} disabled={isSold || isReserving} variant="outline">
+          {isReserving ? "Actualizando..." : isReserved ? "Quitar reserva" : "Marcar como reservado"}
+        </ActionButton>
+
+        <ActionButton onClick={onSell} disabled={isSold || isSelling} variant="secondary">
+          {isSelling ? "Procesando..." : isSold ? "Producto vendido" : "Marcar como vendido"}
+        </ActionButton>
+
         <ActionButton onClick={onDelete} variant="danger">
           Eliminar anuncio
         </ActionButton>
@@ -38,18 +54,20 @@ export const ProductActionButtons = ({
     );
   }
 
+  const isSold = product.state === "sold";
+
   return (
     <div className="flex flex-col gap-3 mb-12">
-      <ActionButton onClick={onOffer} variant="primary">
-        Hacer oferta
+      <ActionButton onClick={onOffer} variant="primary" disabled={isSold}>
+        {isSold ? "Producto vendido" : "Hacer oferta"}
       </ActionButton>
       
       <ActionButton 
         onClick={onContact} 
-        disabled={isCreatingChat} 
+        disabled={isCreatingChat || isSold} 
         variant="outline"
       >
-        {isCreatingChat ? "Cargando..." : "Contactar al vendedor"}
+        {isCreatingChat ? "Cargando..." : isSold ? "No disponible" : "Contactar al vendedor"}
       </ActionButton>
 
       <ActionButton

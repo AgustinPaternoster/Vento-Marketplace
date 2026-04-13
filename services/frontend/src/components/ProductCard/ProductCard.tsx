@@ -59,6 +59,13 @@ export const ProductCard = ({
   const [activeThumb, setActiveThumb] = useState(0);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
+  const statusBadge =
+    product.state === 'reserved'
+      ? { label: 'Reservado', className: 'bg-amber-500/90 text-white' }
+      : product.state === 'sold'
+        ? { label: 'Vendido', className: 'bg-emerald-600/90 text-white' }
+        : null;
+
   const handleScroll = () => {
     if (scrollRef.current) {
       const width = scrollRef.current.offsetWidth;
@@ -140,6 +147,12 @@ export const ProductCard = ({
               )}
             </button>
           )
+        )}
+
+        {statusBadge && (
+          <div className={`absolute top-1.5 left-1.5 px-2 py-1 backdrop-blur-sm rounded-md shadow-sm z-10 ${statusBadge.className}`}>
+            <span className="text-[10px] font-bold uppercase tracking-wider">{statusBadge.label}</span>
+          </div>
         )}
       </div>
 

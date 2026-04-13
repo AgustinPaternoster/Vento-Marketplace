@@ -8,6 +8,7 @@ import { ProductSidebarInfo } from "./components/ProductSidebarInfo";
 import { ProductActionButtons } from "./components/ProductActionButtons";
 import { SellerPreview } from "./components/SellerPreview";
 import { Breadcrumbs } from "./components/Breadcrumbs";
+import { SoldProductModal } from "./components/SoldProductModal";
 
 export const Product = () => {
   const {
@@ -23,6 +24,16 @@ export const Product = () => {
     setShowDeleteConfirm,
     handleDelete,
     handleEdit,
+    isReserving,
+    isSelling,
+    handleToggleReserve,
+    handleOpenSellModal,
+    handleConfirmSell,
+    showSellConfirm,
+    setShowSellConfirm,
+    saleCandidates,
+    selectedBuyerId,
+    setSelectedBuyerId,
     favoritesCount,
   } = useProductPage();
 
@@ -37,6 +48,7 @@ export const Product = () => {
     location,
     hasExactLocation,
     images,
+    state,
     seller,
   } = data;
 
@@ -60,6 +72,7 @@ export const Product = () => {
             title={title}
             priceFormatted={priceFormatted}
             categoryName={category?.name}
+            state={state}
           />
 
           <ProductActionButtons
@@ -67,8 +80,12 @@ export const Product = () => {
             onOffer={() => alert("¡Abriendo negociador de precio!")}
             onContact={handleOpenChat}
             onEdit={handleEdit}
+            onReserve={handleToggleReserve}
+            onSell={handleOpenSellModal}
             onDelete={() => setShowDeleteConfirm(true)}
             isCreatingChat={isCreatingChat}
+            isReserving={isReserving}
+            isSelling={isSelling}
             isOwner={isOwner}
             favoritesCount={favoritesCount}
           />
@@ -100,6 +117,16 @@ export const Product = () => {
         confirmText="Sí, eliminar"
         cancelText="Cancelar"
         variant="danger"
+      />
+
+      <SoldProductModal
+        isOpen={showSellConfirm}
+        onClose={() => setShowSellConfirm(false)}
+        onConfirm={handleConfirmSell}
+        candidates={saleCandidates}
+        selectedBuyerId={selectedBuyerId}
+        onSelectBuyer={setSelectedBuyerId}
+        isLoading={isSelling}
       />
     </div>
   );

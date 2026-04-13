@@ -19,7 +19,7 @@ export const mapProductDetailToProduct = (product: ProductDetail, isFavorite: bo
     title: product.title,
     description: product.description,
     price: product.priceFormatted,
-    state: product.state as "pending" | "active" | "sold" | "inactive",
+    state: product.state,
     createdAt: product.createdAtFormatted,
     latitude: product.location.lat,
     longitude: product.location.lng,
@@ -46,6 +46,7 @@ export const formatProductPageData = (product: RawProduct, user: RawUser): Produ
     title: product.title,
     description: product.description,
     priceFormatted: formatCurrency(product.price),
+    priceValue: Number(product.price) || 0,
     category: {
       id: finalCategoryId,
       name: product.categoryName || "Otros",
@@ -56,7 +57,7 @@ export const formatProductPageData = (product: RawProduct, user: RawUser): Produ
     },
     hasExactLocation,
     images: images.length > 0 ? images : [placeholderProductImage],
-    state: product.state || "active",
+    state: (product.state || "pending") as "pending" | "reserved" | "sold" | "cancelled",
     reviewAvg: product.reviewAvg ?? 0,
     seller: {
       id: user.id,
