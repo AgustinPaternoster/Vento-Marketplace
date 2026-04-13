@@ -14,6 +14,8 @@ export type Product = {
   wishlist: boolean;
   reviewAvg: number;
   favoritesCount?: number;
+  canReview?: boolean;
+  alreadyReviewed?: boolean;
   photos: ProductPhoto[] | null;
 };
 

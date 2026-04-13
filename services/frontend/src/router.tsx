@@ -13,6 +13,7 @@ import { ResetPassword, resetPasswordAction } from './pages/ResetPassword';
 import { MyProducts, myProductsLoader } from './pages/MyProducts';
 import { MyPurchases, myPurchasesLoader } from './pages/MyPurchases';
 import { MySales, mySalesLoader } from './pages/MySales';
+import { Reviews, reviewsLoader } from './pages/Reviews';
 import { Favorites, favoritesLoader } from './pages/Favorites';
 import { Profile } from './pages/Profile';
 import { CreateProduct, createProductAction } from './pages/CreateProduct';
@@ -116,6 +117,11 @@ export const router = createBrowserRouter([
             path: 'my-sales',
             element: <MySales />,
             loader: mySalesLoader,
+          },
+          {
+            path: 'reviews',
+            element: <Reviews />,
+            loader: reviewsLoader,
           },
           {
             path: 'favorites',

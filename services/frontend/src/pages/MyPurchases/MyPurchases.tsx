@@ -1,8 +1,18 @@
 import { ProductCard } from '../../components/ProductCard';
 import { useMyPurchases } from './hooks/useMyPurchases';
+import { ReviewSellerModal } from './components/ReviewSellerModal';
 
 export const MyPurchases = () => {
-  const { products, handleStartShopping } = useMyPurchases();
+  const {
+    products,
+    handleStartShopping,
+    handleOpenReviewsPage,
+    selectedProduct,
+    isReviewModalOpen,
+    handleOpenReviewModal,
+    handleCloseReviewModal,
+    handleReviewSubmitted,
+  } = useMyPurchases();
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
@@ -18,6 +28,12 @@ export const MyPurchases = () => {
             Consulta el historial de productos que has adquirido
           </p>
         </div>
+        <button
+          onClick={handleOpenReviewsPage}
+          className="rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-primary transition hover:bg-primary/20"
+        >
+          Ver valoraciones
+        </button>
       </div>
 
       {products.length === 0 ? (
@@ -41,14 +57,32 @@ export const MyPurchases = () => {
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {products.map((product) => (
-            <ProductCard 
-              key={product.id} 
-              product={product} 
-              isPrivateView={true} 
-            />
+            <div key={product.id} className="space-y-3">
+              <ProductCard product={product} isPrivateView={true} />
+
+              {product.canReview ? (
+                <button
+                  onClick={() => handleOpenReviewModal(product)}
+                  className="w-full cursor-pointer rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-primary transition hover:bg-primary/20"
+                >
+                  Evaluar vendedor
+                </button>
+              ) : product.alreadyReviewed ? (
+                <p className="rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-center text-xs font-bold uppercase tracking-[0.15em] text-emerald-700">
+                  Vendedor evaluado
+                </p>
+              ) : null}
+            </div>
           ))}
         </div>
       )}
+
+      <ReviewSellerModal
+        isOpen={isReviewModalOpen}
+        product={selectedProduct}
+        onClose={handleCloseReviewModal}
+        onSubmitted={handleReviewSubmitted}
+      />
     </div>
   );
 };

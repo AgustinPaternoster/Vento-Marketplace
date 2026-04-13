@@ -1,18 +1,21 @@
 import { useLoaderData, useNavigate } from 'react-router';
-import { useState } from 'react';
 import type { Product } from '../../../types/searchTypes';
 
 export const useMySales = () => {
-  const initialProducts = useLoaderData() as Product[];
-  const [products] = useState<Product[]>(initialProducts);
+  const products = useLoaderData() as Product[];
   const navigate = useNavigate();
 
   const handleStartSelling = () => {
     navigate('/my-products/new');
   };
 
+  const handleOpenReviewsPage = () => {
+    navigate('/reviews');
+  };
+
   return {
     products,
     handleStartSelling,
+    handleOpenReviewsPage,
   };
 };

@@ -2,7 +2,7 @@ import { ProductCard } from '../../components/ProductCard';
 import { useMySales } from './hooks/useMySales';
 
 export const MySales = () => {
-  const { products, handleStartSelling } = useMySales();
+  const { products, handleStartSelling, handleOpenReviewsPage } = useMySales();
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
@@ -18,6 +18,12 @@ export const MySales = () => {
             Consulta el historial de productos que has vendido satisfactoriamente
           </p>
         </div>
+        <button
+          onClick={handleOpenReviewsPage}
+          className="rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-primary transition hover:bg-primary/20"
+        >
+          Ver valoraciones
+        </button>
       </div>
 
       {products.length === 0 ? (

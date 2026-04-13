@@ -6,7 +6,8 @@ export const myProductsLoader = async () => {
   try {
     const response = await httpClient.get('/catalog/listings/mine');
     const products = (response.data.data ?? []) as Product[];
-    return await enrichProductsWithCity(products);
+    const activeProducts = products.filter((product) => product.state !== 'sold');
+    return await enrichProductsWithCity(activeProducts);
   } catch (error: unknown) {
     if (
       error &&
