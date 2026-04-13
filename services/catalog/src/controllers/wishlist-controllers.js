@@ -39,25 +39,25 @@ async function removeFromWishlist(request, reply) {
     const findListing = `
         SELECT user_id as "userId" 
         FROM wishlists 
-        WHERE listing_id = $1;
+        WHERE listing_id = $1 AND user_id = $2;
     `;
     const deletewishlist =`
         DELETE FROM wishlists
-        WHERE listing_id = $1
+        WHERE listing_id = $1 AND user_id = $2
         RETURNING listing_id AS "listingId" , user_id AS "userId" , created_at AS "createdAt"
     `;
     try{
         console.log(idListing);
         await request.jwtVerify();
         const { id: userId } = request.user;
-        const { rows: wishlist} = await pg.query(findListing, [idListing]);
+        const { rows: wishlist} = await pg.query(findListing, [idListing,userId]);
         console.log(wishlist);
         if( wishlist.length === 0 )
             throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND');
         if( wishlist[0].userId !== userId)
             throw new AppError(`You do not have permission to remove from wishlist`, 'FORBIDDEN' );
         console.log('ok');
-        const { rows: deleteWishlist} = await pg.query(deletewishlist,[idListing]);
+        const { rows: deleteWishlist} = await pg.query(deletewishlist,[idListing, userId]);
         return {"status": "success", "message": "Listing removed from wishlist", "data": deleteWishlist[0]};
     }catch(error){
         if ( error.code === "22P02")
