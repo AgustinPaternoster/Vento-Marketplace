@@ -1,6 +1,8 @@
 import { useAuth } from "../../contexts/AuthContext";
 import { ChatWindow } from "../../components/chat/ChatWindow";
 import { ChatInput } from "../../components/chat/ChatInput";
+import { ProductCard } from "../../components/ProductCard";
+import type { Product } from "../../types/searchTypes";
 import { useInbox } from "./hooks/useInbox";
 import { useChat } from "./hooks/useChat";
 
@@ -28,6 +30,30 @@ export const Chat = () => {
     );
 
   const activeChatDetails = inbox.find((c) => c.id === activeChatId);
+  const activeChatProduct: Product | null = activeChatDetails
+    ? {
+        id: activeChatDetails.productId,
+        userId: activeChatDetails.productUserId,
+        title: activeChatDetails.productName,
+        description: activeChatDetails.productDescription || "Sin descripción",
+        price: activeChatDetails.productPrice,
+        state: activeChatDetails.productState,
+        createdAt: "",
+        latitude: activeChatDetails.productLatitude,
+        longitude: activeChatDetails.productLongitude,
+        city: activeChatDetails.productCity,
+        wishlist: false,
+        reviewAvg: activeChatDetails.productReviewAvg,
+        photos: activeChatDetails.productPhotoPath
+          ? [
+              {
+                path: activeChatDetails.productPhotoPath,
+                position: 0,
+              },
+            ]
+          : null,
+      }
+    : null;
 
   return (
     <div className="flex h-[calc(100vh-64px)] w-full overflow-hidden bg-white text-slate-800">
@@ -112,28 +138,8 @@ export const Chat = () => {
 
       {/* Sidebar: Product Details */}
       <div className="hidden w-1/4 min-w-[280px] flex-col border-l border-slate-200 bg-slate-50 p-6 lg:flex">
-        {activeChatDetails ? (
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="relative flex h-48 w-full items-center justify-center overflow-hidden bg-slate-100">
-              {activeChatDetails.productImage ? (
-                <img
-                  src={activeChatDetails.productImage}
-                  alt={activeChatDetails.productName}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <span className="text-sm text-slate-300">Sin imagen</span>
-              )}
-            </div>
-            <div className="p-5">
-              <h4 className="mb-2 text-lg font-bold text-slate-800">
-                {activeChatDetails.productName}
-              </h4>
-              <p className="line-clamp-4 text-sm text-slate-500">
-                {activeChatDetails.productDescription}
-              </p>
-            </div>
-          </div>
+        {activeChatProduct ? (
+          <ProductCard product={activeChatProduct} isPrivateView={true} />
         ) : null}
       </div>
     </div>

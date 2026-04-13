@@ -2,10 +2,19 @@ import type { Message } from "../../components/chat/ChatWindow";
 
 export interface InboxChat {
   id: string;
+  productId: string;
+  productUserId: string;
   contactName: string;
   avatar?: string;
   productName: string;
   productImage?: string;
+  productPhotoPath?: string;
+  productPrice: string;
+  productState: "pending" | "reserved" | "sold" | "cancelled" | "active" | "inactive";
+  productReviewAvg: number;
+  productCity?: string;
+  productLatitude: number;
+  productLongitude: number;
   lastMessage?: string;
   productDescription?: string;
 }
@@ -42,8 +51,31 @@ export interface UserProfileResponse {
 
 export interface ProductDetailsResponse {
   data?: {
+    id?: string;
+    userId?: string;
+    user_id?: string;
     title?: string;
     description?: string;
+    price?: string | number;
+    state?: string;
+    reviewAvg?: number;
+    city?: string;
+    latitude?: number;
+    longitude?: number;
+    lat?: number;
+    lng?: number;
+    location?: {
+      city?: string;
+      latitude?: number;
+      longitude?: number;
+      lat?: number;
+      lng?: number;
+    };
+    address?: {
+      city?: string;
+      municipality?: string;
+      town?: string;
+    };
     photos?: Array<{ path: string }>;
   };
 }
