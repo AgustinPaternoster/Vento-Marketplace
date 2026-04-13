@@ -16,6 +16,8 @@ export const useProductPage = () => {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [isCreatingChat, setIsCreatingChat] = useState(false);
+  const [isOfferModalOpen, setIsOfferModalOpen] = useState(false);
+  const [isSendingOffer, setIsSendingOffer] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isReserving, setIsReserving] = useState(false);
   const [isSelling, setIsSelling] = useState(false);
@@ -28,6 +30,7 @@ export const useProductPage = () => {
   const [data, setData] = useState<ProductDetail>(loadedData);
   const { user } = useAuth();
   const navigate = useNavigate();
+  const buyerDisplayName = [user?.name, user?.lastNames].filter(Boolean).join(" ").trim() || "usuario";
 
   useEffect(() => {
     setData(loadedData);
@@ -75,6 +78,43 @@ export const useProductPage = () => {
       alert(`Fallo en el servidor: ${errorMessage}`);
     } finally {
       setIsCreatingChat(false);
+    }
+  };
+
+  const handleOpenOfferModal = () => {
+    if (isOwner || data.state === "sold") return;
+    setIsOfferModalOpen(true);
+  };
+
+  const handleSendOffer = async (payload: { price: number; message: string }) => {
+    try {
+      setIsSendingOffer(true);
+
+      const response = await httpClient.post("/chats", {
+        productId: data.id,
+        productOwner: data.seller.id,
+      });
+
+      const nextConversationId = String(response.data.id);
+
+      await httpClient.post(`/chats/${nextConversationId}/messages`, {
+        receiverId: data.seller.id,
+        productId: data.id,
+        conversationId: nextConversationId,
+        content: payload.message,
+      });
+
+      setConversationId(nextConversationId);
+      setIsOfferModalOpen(false);
+      toast.success("Oferta enviada");
+    } catch (error) {
+      const errorMessage = axios.isAxiosError<{ message?: string; error?: string }>(error)
+        ? error.response?.data?.message || error.response?.data?.error || error.message
+        : "No se pudo enviar la oferta";
+
+      toast.error(errorMessage);
+    } finally {
+      setIsSendingOffer(false);
     }
   };
 
@@ -223,6 +263,12 @@ export const useProductPage = () => {
     conversationId,
     isCreatingChat,
     handleOpenChat,
+    isOfferModalOpen,
+    setIsOfferModalOpen,
+    handleOpenOfferModal,
+    handleSendOffer,
+    isSendingOffer,
+    buyerDisplayName,
     isOwner,
     isDeleting,
     showDeleteConfirm,

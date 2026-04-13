@@ -9,6 +9,7 @@ import { ProductActionButtons } from "./components/ProductActionButtons";
 import { SellerPreview } from "./components/SellerPreview";
 import { Breadcrumbs } from "./components/Breadcrumbs";
 import { SoldProductModal } from "./components/SoldProductModal";
+import { OfferModal } from "./components/OfferModal";
 
 export const Product = () => {
   const {
@@ -18,6 +19,12 @@ export const Product = () => {
     conversationId,
     isCreatingChat,
     handleOpenChat,
+    isOfferModalOpen,
+    setIsOfferModalOpen,
+    handleOpenOfferModal,
+    handleSendOffer,
+    isSendingOffer,
+    buyerDisplayName,
     isOwner,
     isDeleting,
     showDeleteConfirm,
@@ -77,7 +84,7 @@ export const Product = () => {
 
           <ProductActionButtons
             product={data}
-            onOffer={() => alert("¡Abriendo negociador de precio!")}
+            onOffer={handleOpenOfferModal}
             onContact={handleOpenChat}
             onEdit={handleEdit}
             onReserve={handleToggleReserve}
@@ -106,6 +113,14 @@ export const Product = () => {
           onClose={() => setIsChatOpen(false)}
         />
       )}
+
+      <OfferModal
+        isOpen={isOfferModalOpen}
+        isSubmitting={isSendingOffer}
+        buyerName={buyerDisplayName}
+        onClose={() => setIsOfferModalOpen(false)}
+        onSubmit={handleSendOffer}
+      />
 
       <ConfirmModal
         isOpen={showDeleteConfirm}
