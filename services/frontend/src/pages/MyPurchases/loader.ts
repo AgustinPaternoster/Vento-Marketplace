@@ -1,4 +1,5 @@
 import httpClient from '../../utils/httpClient';
+import { getReviewBuyerId, getReviewListingId, isReceivedReview } from '../../utils/reviewUtils';
 import type { Product } from '../../types/searchTypes';
 import { enrichProductsWithCity } from '../../utils/productLocation';
 import type { RawReview } from '../../types/reviewTypes';
@@ -66,17 +67,6 @@ const normalizePurchaseRows = (
 
       return acc;
     }, []);
-};
-
-const getReviewBuyerId = (review: RawReview): string =>
-  String(review.buyerId ?? review.buyerid ?? review.buyer_id ?? '');
-
-const getReviewListingId = (review: RawReview): string =>
-  String(review.listingId ?? review.listingid ?? '');
-
-const isReceivedReview = (review: RawReview): boolean => {
-  const stars = Number(review.stars ?? 0);
-  return stars >= 1 && Boolean(getReviewListingId(review));
 };
 
 export const myPurchasesLoader = async () => {

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { CompactReviewItem } from './components/CompactReviewItem';
+import { CompactReviewItem } from '../CompactReviewItem';
 import { StarRating } from '../StarRating';
 import type { ReviewWithBuyer, ReviewStats } from '../../types/reviewTypes';
 

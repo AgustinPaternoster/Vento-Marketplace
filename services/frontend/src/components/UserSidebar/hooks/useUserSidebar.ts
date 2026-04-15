@@ -31,7 +31,7 @@ export const useUserSidebar = (): UserSidebarProps => {
     { name: 'Chat', path: '/chat', icon: '💬' },
     { name: 'Compras', path: '/my-purchases', icon: '🛍️' },
     { name: 'Ventas', path: '/my-sales', icon: '💰' },
-    { name: 'Valoraciones', path: '/reviews', icon: '⭐️' },
+    { name: 'Valoraciones', path: '/my-reviews', icon: '⭐️' },
     { name: 'Perfil', path: '/profile', icon: '👤' },
   ];
 

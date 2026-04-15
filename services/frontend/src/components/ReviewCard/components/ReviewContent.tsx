@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { StarRating } from '../../StarRating';
-import { formatRelativeDate } from '../../../utils/dateUtils';
+import { ReviewMeta } from '../../ReviewMeta';
 
 interface ReviewContentProps {
   stars: number;
@@ -30,13 +29,10 @@ export const ReviewContent: React.FC<ReviewContentProps> = ({ stars, createdAt, 
 
   return (
     <div className="flex flex-col min-h-0">
-      {/* Stars and Date */}
-      <div className="flex items-center gap-2 mb-2 shrink-0">
-        <StarRating rating={stars} showText={false} size="sm" />
-        <span className="text-[11px] text-slate-400 font-semibold italic">
-          {formatRelativeDate(createdAt)}
-        </span>
-      </div>
+      <ReviewMeta
+        stars={stars}
+        createdAt={createdAt}
+      />
 
       {/* Body Text */}
       <div className="text-slate-700 text-[13px] md:text-[14px] leading-[1.35] h-[56px] md:h-[60px] overflow-hidden">
