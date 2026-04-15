@@ -3,7 +3,7 @@ import httpClient from "../utils/httpClient";
 import type { AuthUser } from "../types/userTypes";
 import type { AuthSuccessResponse, AuthErrorResponse, AuthContextValue } from "../types/authTypes";
 import { AUTH_STATE_CHANGED_EVENT } from "../utils/authEvents";
-import { canRequestAuthMe, setAuthHint } from "../utils/authHint";
+import { canRequestAuthMe, setAuthHint, VENTO_AUTH_HINT_KEY } from "../utils/authHint";
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
@@ -66,6 +66,27 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     return () => {
       window.removeEventListener(AUTH_STATE_CHANGED_EVENT, handleAuthStateChanged);
+    };
+  }, [syncSession]);
+
+  useEffect(() => {
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key !== VENTO_AUTH_HINT_KEY) {
+        return;
+      }
+
+      if (event.newValue === "true") {
+        void syncSession(false);
+        return;
+      }
+
+      setUser(null);
+    };
+
+    window.addEventListener("storage", handleStorage);
+
+    return () => {
+      window.removeEventListener("storage", handleStorage);
     };
   }, [syncSession]);
 
