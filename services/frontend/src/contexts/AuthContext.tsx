@@ -3,7 +3,7 @@ import httpClient from "../utils/httpClient";
 import type { AuthUser } from "../types/userTypes";
 import type { AuthSuccessResponse, AuthErrorResponse, AuthContextValue } from "../types/authTypes";
 import { AUTH_STATE_CHANGED_EVENT } from "../utils/authEvents";
-import { setAuthHint } from "../utils/authHint";
+import { canRequestAuthMe, setAuthHint } from "../utils/authHint";
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
@@ -16,15 +16,26 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setIsLoading(true);
     }
 
+    if (!canRequestAuthMe()) {
+      setUser(null);
+      if (showLoading) {
+        setIsLoading(false);
+      }
+      return;
+    }
+
     try {
       const response = await httpClient.get<AuthSuccessResponse | AuthErrorResponse>("/auth/me");
       if (response.data.status === "success") {
         setUser(response.data.data);
+        setAuthHint(true);
       } else {
         setUser(null);
+        setAuthHint(false);
       }
     } catch {
       setUser(null);
+      setAuthHint(false);
     } finally {
       if (showLoading) {
         setIsLoading(false);
