@@ -1,7 +1,7 @@
 import httpClient from '../../utils/httpClient';
 import { enrichReviews } from '../../utils/reviewUtils';
 import type { ReviewStats, ReviewWithBuyer, RawReview } from '../../types/reviewTypes';
-import { canRequestAuthMe } from '../../utils/authHint';
+import { canRequestAuthMe, setAuthHint } from '../../utils/authHint';
 
 export interface MyReviewsLoaderData {
   reviews: ReviewWithBuyer[];
@@ -52,6 +52,16 @@ export const myReviewsLoader = async (): Promise<MyReviewsLoaderData> => {
     };
 
   } catch (error: unknown) {
+    if (
+      error &&
+      typeof error === 'object' &&
+      'response' in error &&
+      (error as { response: { status: number } }).response?.status === 401
+    ) {
+      setAuthHint(false);
+      return EMPTY_MY_REVIEWS_DATA;
+    }
+
     console.error('Failed to fetch and enrich my reviews:', error);
     return EMPTY_MY_REVIEWS_DATA;
   }
