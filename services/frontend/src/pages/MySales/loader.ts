@@ -1,6 +1,7 @@
 import httpClient from '../../utils/httpClient';
 import type { Product } from '../../types/searchTypes';
 import { enrichProductsWithCity } from '../../utils/productLocation';
+import { canRequestAuthMe } from '../../utils/authHint';
 
 type SalesListingRow = Partial<Product> & {
   listingId?: string;
@@ -56,8 +57,9 @@ const normalizeSalesRows = (rows: SalesListingRow[], ownerId: string): Product[]
 
 export const mySalesLoader = async () => {
   try {
-    const meResponse = await httpClient.get('/auth/me').catch(() => ({ data: { data: null } }));
-    const ownerId = String(meResponse.data?.data?.id ?? '');
+    const ownerId = canRequestAuthMe()
+      ? String((await httpClient.get('/auth/me').catch(() => ({ data: { data: null } }))).data?.data?.id ?? '')
+      : '';
 
     const soldResponse = await httpClient.get('/catalog/listings/mine/sold');
     const soldRows = (soldResponse.data.data ?? []) as SalesListingRow[];
@@ -80,8 +82,9 @@ export const mySalesLoader = async () => {
       (error as { response: { status: number } }).response?.status !== 401
     ) {
       try {
-        const meResponse = await httpClient.get('/auth/me').catch(() => ({ data: { data: null } }));
-        const ownerId = String(meResponse.data?.data?.id ?? '');
+        const ownerId = canRequestAuthMe()
+          ? String((await httpClient.get('/auth/me').catch(() => ({ data: { data: null } }))).data?.data?.id ?? '')
+          : '';
 
         const soldResponse = await httpClient.get('/catalog/listings/mine/sold');
         const soldRows = (soldResponse.data.data ?? []) as SalesListingRow[];

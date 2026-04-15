@@ -3,6 +3,7 @@ import httpClient from "../../utils/httpClient";
 import type { RawProduct } from "../Product/types";
 import type { AuthSuccessResponse } from "../../types/authTypes";
 import type { EditProductLoaderData } from "./types";
+import { canRequestAuthMe } from "../../utils/authHint";
 
 const FALLBACK_LAT = 41.3851;
 const FALLBACK_LNG = 2.1734;
@@ -12,6 +13,10 @@ export const editProductLoader = async ({ params }: LoaderFunctionArgs) => {
 
   if (!id) {
     return redirect("/404");
+  }
+
+  if (!canRequestAuthMe()) {
+    return redirect("/login");
   }
 
   try {

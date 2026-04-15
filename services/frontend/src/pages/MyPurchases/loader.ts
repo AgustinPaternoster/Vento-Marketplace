@@ -4,6 +4,7 @@ import type { Product } from '../../types/searchTypes';
 import { enrichProductsWithCity } from '../../utils/productLocation';
 import type { RawReview } from '../../types/reviewTypes';
 import type { RawProduct } from '../Product/types';
+import { canRequestAuthMe } from '../../utils/authHint';
 
 type PurchaseListingRow = Partial<Product> & {
   listingId?: string;
@@ -71,13 +72,12 @@ const normalizePurchaseRows = (
 
 export const myPurchasesLoader = async () => {
   try {
-    const [purchasesResponse, meResponse] = await Promise.all([
-      httpClient.get('/catalog/listings/mine/bought'),
-      httpClient.get('/auth/me'),
-    ]);
+    const purchasesResponse = await httpClient.get('/catalog/listings/mine/bought');
+    const currentUserId = canRequestAuthMe()
+      ? String((await httpClient.get('/auth/me').catch(() => ({ data: { data: null } }))).data?.data?.id ?? '')
+      : '';
 
     const purchaseRows = (purchasesResponse.data.data ?? []) as PurchaseListingRow[];
-    const currentUserId = String(meResponse.data?.data?.id ?? '');
 
     const listingIds = Array.from(
       new Set(purchaseRows.map((product) => String(product.id ?? product.listingId ?? '')).filter(Boolean))

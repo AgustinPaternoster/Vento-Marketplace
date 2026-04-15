@@ -3,6 +3,7 @@ import httpClient from "../../utils/httpClient";
 import { enrichReviews } from "../../utils/reviewUtils";
 import type { Product } from "../../types/searchTypes";
 import type { SellerProfileLoaderData } from "./types";
+import { canRequestAuthMe } from "../../utils/authHint";
 
 export const sellerLoader = async ({ params }: LoaderFunctionArgs): Promise<SellerProfileLoaderData | Response> => {
   try {
@@ -13,11 +14,13 @@ export const sellerLoader = async ({ params }: LoaderFunctionArgs): Promise<Sell
     }
 
     let currentUser = null;
-    try {
-      const meResponse = await httpClient.get("/auth/me");
-      currentUser = meResponse.data?.data;
-    } catch {
-      // Public view
+    if (canRequestAuthMe()) {
+      try {
+        const meResponse = await httpClient.get("/auth/me");
+        currentUser = meResponse.data?.data;
+      } catch {
+        // Public view
+      }
     }
 
     if (currentUser && currentUser.id === sellerId) {

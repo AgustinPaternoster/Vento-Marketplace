@@ -1,6 +1,7 @@
 import httpClient from '../../utils/httpClient';
 import { enrichReviews } from '../../utils/reviewUtils';
 import type { ReviewStats, ReviewWithBuyer, RawReview } from '../../types/reviewTypes';
+import { canRequestAuthMe } from '../../utils/authHint';
 
 export interface MyReviewsLoaderData {
   reviews: ReviewWithBuyer[];
@@ -18,6 +19,10 @@ const EMPTY_MY_REVIEWS_DATA: MyReviewsLoaderData = {
 
 export const myReviewsLoader = async (): Promise<MyReviewsLoaderData> => {
   try {
+    if (!canRequestAuthMe()) {
+      return EMPTY_MY_REVIEWS_DATA;
+    }
+
     const authMeResponse = await httpClient.get('/auth/me');
     const currentUser = authMeResponse.data.data;
 
