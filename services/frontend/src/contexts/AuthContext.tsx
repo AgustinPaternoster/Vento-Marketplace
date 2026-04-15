@@ -3,6 +3,7 @@ import httpClient from "../utils/httpClient";
 import type { AuthUser } from "../types/userTypes";
 import type { AuthSuccessResponse, AuthErrorResponse, AuthContextValue } from "../types/authTypes";
 import { AUTH_STATE_CHANGED_EVENT } from "../utils/authEvents";
+import { setAuthHint } from "../utils/authHint";
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
@@ -38,6 +39,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const logout = useCallback(async () => {
     await httpClient.post("/auth/logout");
     setUser(null);
+    setAuthHint(false);
   }, []);
 
   useEffect(() => {

@@ -2,6 +2,7 @@ import httpClient from "../../utils/httpClient";
 import { redirect, type ActionFunctionArgs } from "react-router";
 import { mapAuthActionError } from "../../utils/authActionErrors";
 import { notifyAuthStateChanged } from "../../utils/authEvents";
+import { setAuthHint } from "../../utils/authHint";
 
 export const loginAction = async ({ request }: ActionFunctionArgs) => {
   const formData = await request.formData();
@@ -27,6 +28,7 @@ export const loginAction = async ({ request }: ActionFunctionArgs) => {
 
     const userRes = await httpClient.get("/auth/me");
     const user = userRes.data.data;
+    setAuthHint(true);
 
     notifyAuthStateChanged();
 
