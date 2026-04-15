@@ -213,7 +213,9 @@ async function updateListing(request, reply) {
   const client = await request.server.pg.connect();
   const { title , description, price, latitude, longitude, idCategory, photos } = request.body;
   const { id: idListing } = request.params;
-  const findListing = 'SELECT id , user_id AS user FROM listings WHERE id = $1';
+  const findListing = 
+    `SELECT id , user_id AS user, state 
+    FROM listings WHERE id = $1 AND state != 'cancelled'`;
   const updateListing = `
     UPDATE listings
     SET title = $1, description = $2, price = $3, location = ST_SetSRID(ST_Point($4, $5), 4326)
@@ -234,6 +236,8 @@ async function updateListing(request, reply) {
       throw new AppError(`${idListing} not founded in db`, 'NOT_FOUND');
     if(currentListing[0].user !== id)
       throw new AppError(`You are not allow to modify ${idListing}`, 'FORBIDDEN' );
+    if(currentListing[0].state === 'sold')
+      throw new AppError('Sold listings cannot be modified or updated.', 'BAD_REQUEST');
     const { rows: updatedListing } = await client.query(updateListing,[title, description, price, longitude ,latitude, idListing]);
     const { rows: updateCatefories } = await client.query(updateCategories,[idCategory, idListing]);
     const listing = updatedListing[0];

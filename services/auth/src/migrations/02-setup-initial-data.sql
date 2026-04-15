@@ -1,8 +1,8 @@
 INSERT INTO users (id, name, last_names, email, password, location)
 VALUES
-('5e89669e-5e04-4860-8451-b3b0d2d2a45d', 'Carlos', 'Ruiz Mendoza', 'cruiz@email.com', '$2b$12$6K8k7j6h5g4f3d2s1a', ST_SetSRID(ST_Point(41.40647637689663, 2.170604730229544), 4326)),
-('7b11d33c-1d0c-4c6e-8e8e-c90a2334f55a', 'Elena', 'Soto Vargas', 'esoto@email.com', '$2b$12$9L2k3j4h5g6f7d8s9a', ST_SetSRID(ST_Point(41.35386627754097, 2.113651214731592), 4326)),
-('f47ac10b-58cc-4372-a567-0e02b2c3d479', 'Marcos', 'Peña Duarte', 'mpena@email.com', '$2b$12$2P4k5j6h7g8f9d0s1a', ST_SetSRID(ST_Point(40.449073582342976, -3.6819069244237217), 4326)),
-('2d931510-3970-47ff-8c3b-2c1f62e666a2', 'Lucía', 'Gómez Pardo', 'lgomez@email.com', '$2b$12$Q1wk2j3h4g5f6d7s8a', ST_SetSRID(ST_Point(40.4319477244714, -3.7143852430102227), 4326)),
+('5e89669e-5e04-4860-8451-b3b0d2d2a45d', 'Carlos', 'Ruiz Mendoza', 'cruiz@email.com', '$2b$10$CAfdhI4GnyUAbbcxtWEe5OdtaA2Kiusrslvgn76R3aOurOtVn9DJi', ST_SetSRID(ST_Point(41.40647637689663, 2.170604730229544), 4326)),
+('7b11d33c-1d0c-4c6e-8e8e-c90a2334f55a', 'Elena', 'Soto Vargas', 'esoto@email.com', '$2b$10$CAfdhI4GnyUAbbcxtWEe5OdtaA2Kiusrslvgn76R3aOurOtVn9DJi', ST_SetSRID(ST_Point(41.35386627754097, 2.113651214731592), 4326)),
+('f47ac10b-58cc-4372-a567-0e02b2c3d479', 'Marcos', 'Peña Duarte', 'mpena@email.com', '$2b$10$CAfdhI4GnyUAbbcxtWEe5OdtaA2Kiusrslvgn76R3aOurOtVn9DJi', ST_SetSRID(ST_Point(40.449073582342976, -3.6819069244237217), 4326)),
+('2d931510-3970-47ff-8c3b-2c1f62e666a2', 'Lucía', 'Gómez Pardo', 'lgomez@email.com', '$2b$10$CAfdhI4GnyUAbbcxtWEe5OdtaA2Kiusrslvgn76R3aOurOtVn9DJi', ST_SetSRID(ST_Point(40.4319477244714, -3.7143852430102227), 4326)),
 ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'Javier', 'Rivas Luna', 'jrivas@email.com', '$2b$10$CAfdhI4GnyUAbbcxtWEe5OdtaA2Kiusrslvgn76R3aOurOtVn9DJi', ST_SetSRID(ST_Point(39.47041134724549, -0.3899433102241607), 4326))
 ON CONFLICT (id) DO NOTHING;
