@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { CompactReviewItem } from '../CompactReviewItem';
-import { StarRating } from '../StarRating';
+import { ReviewsSummary } from '../ReviewsSummary';
 import type { ReviewWithBuyer, ReviewStats } from '../../types/reviewTypes';
 
 interface ReviewsModalProps {
@@ -106,12 +106,7 @@ export const ReviewsModal: React.FC<ReviewsModalProps> = ({
             <h2 className="text-xl md:text-2xl font-bold text-slate-800">
               Valoraciones de <span className="text-primary">{sellerName}</span>
             </h2>
-            <div className="flex items-center gap-3 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-100">
-              <StarRating rating={stats.reviewAvg} showText={false} size="sm" />
-              <span className="font-bold text-slate-700 text-sm">{stats.reviewAvg.toFixed(1)}</span>
-              <span className="text-slate-400 text-xs font-medium">•</span>
-              <span className="text-slate-600 text-xs font-semibold">{stats.totalReviews} valoraciones</span>
-            </div>
+            <ReviewsSummary stats={stats} />
           </div>
 
           <button 

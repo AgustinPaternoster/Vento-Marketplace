@@ -1,9 +1,10 @@
 import { CompactReviewItem } from '../../components/CompactReviewItem';
 import { useLoaderData } from 'react-router';
-import type { ReviewWithBuyer } from '../../types/reviewTypes';
+import { ReviewsSummary } from '../../components/ReviewsSummary';
+import type { MyReviewsLoaderData } from './loader';
 
 export const MyReviews = () => {
-  const reviews = useLoaderData() as ReviewWithBuyer[];
+  const { reviews, stats } = useLoaderData() as MyReviewsLoaderData;
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
@@ -19,6 +20,10 @@ export const MyReviews = () => {
             Estas son las reseñas que has recibido de otros usuarios
           </p>
         </div>
+      </div>
+
+      <div className="rounded-2xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
+        <ReviewsSummary stats={stats} className="w-fit bg-transparent border-0 p-0 rounded-none" />
       </div>
 
       {reviews.length === 0 ? (
