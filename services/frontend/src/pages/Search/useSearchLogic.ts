@@ -287,6 +287,24 @@ export const useSearchLogic = (initialData: SearchLoaderData): UseSearchLogicRes
     applyFilters(updatedFilters);
   };
 
+  const handleRadiusPreviewChange = (value: string) => {
+    setLocalFilters((prevFilters) => ({
+      ...prevFilters,
+      radius: normalizeRadius(value),
+    }));
+  };
+
+  const commitRadiusFilter = () => {
+    const normalizedRadius = normalizeRadius(localFilters.radius);
+    const updatedFilters: LocalFilters = {
+      ...localFilters,
+      radius: normalizedRadius,
+    };
+
+    setLocalFilters(updatedFilters);
+    applyFilters(updatedFilters);
+  };
+
   const clearFilters = () => {
     const resetFilters: LocalFilters = {
       categoryId: '',
@@ -321,6 +339,8 @@ export const useSearchLogic = (initialData: SearchLoaderData): UseSearchLogicRes
     currentRadius,
     currentRadiusStep,
     handleFilterChange,
+    handleRadiusPreviewChange,
+    commitRadiusFilter,
     clearFilters,
   };
 };

@@ -51,5 +51,7 @@ export type UseSearchLogicResult = {
   currentRadius: number;
   currentRadiusStep: number;
   handleFilterChange: (key: keyof LocalFilters, value: string) => void;
+  handleRadiusPreviewChange: (value: string) => void;
+  commitRadiusFilter: () => void;
   clearFilters: () => void;
 };

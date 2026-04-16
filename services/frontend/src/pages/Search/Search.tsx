@@ -19,6 +19,8 @@ export const Search = () => {
     currentRadius,
     currentRadiusStep,
     handleFilterChange,
+    handleRadiusPreviewChange,
+    commitRadiusFilter,
     clearFilters,
   } = useSearchLogic(initialData);
 
@@ -136,7 +138,10 @@ export const Search = () => {
                   max={MAX_RADIUS_KM}
                   step={currentRadiusStep}
                   value={currentRadius}
-                  onChange={(event) => handleFilterChange('radius', event.target.value)}
+                  onChange={(event) => handleRadiusPreviewChange(event.target.value)}
+                  onMouseUp={commitRadiusFilter}
+                  onTouchEnd={commitRadiusFilter}
+                  onKeyUp={commitRadiusFilter}
                   list="distance-marks"
                   className="w-full accent-blue-600 cursor-pointer"
                 />
