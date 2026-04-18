@@ -1,12 +1,12 @@
 import httpClient from '../../utils/httpClient';
 import type { Product } from '../../types/searchTypes';
-import { enrichProductsWithCity } from '../../utils/productLocation';
+import { enrichProductsForCard } from '../../utils/productCardEnrichment';
 
 export const favoritesLoader = async () => {
   try {
     const response = await httpClient.get('/catalog/wishlist');
     const products = (response.data.data ?? []) as Product[];
-    return await enrichProductsWithCity(products);
+    return await enrichProductsForCard(products);
   } catch (error: unknown) {
     if (
       error &&

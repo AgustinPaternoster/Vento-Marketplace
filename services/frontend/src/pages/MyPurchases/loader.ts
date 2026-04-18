@@ -1,7 +1,7 @@
 import httpClient from '../../utils/httpClient';
 import { getReviewBuyerId, getReviewListingId, isReceivedReview } from '../../utils/reviewUtils';
 import type { Product } from '../../types/searchTypes';
-import { enrichProductsWithCity } from '../../utils/productLocation';
+import { enrichProductsForCard } from '../../utils/productCardEnrichment';
 import type { RawReview } from '../../types/reviewTypes';
 import type { RawProduct } from '../Product/types';
 import { canRequestAuthMe } from '../../utils/authHint';
@@ -104,7 +104,9 @@ export const myPurchasesLoader = async () => {
     }
 
     const normalizedProducts = normalizePurchaseRows(purchaseRows, listingDetailsById);
-    const enrichedProducts = await enrichProductsWithCity(normalizedProducts);
+    const enrichedProducts = await enrichProductsForCard(normalizedProducts, {
+      listingDetailsById,
+    });
 
     if (!currentUserId || enrichedProducts.length === 0) {
       return enrichedProducts.map((product) => ({

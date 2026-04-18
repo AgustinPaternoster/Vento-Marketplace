@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import httpClient from "../../../utils/httpClient";
 import { enrichProductsWithCity } from "../../../utils/productLocation";
+import { fetchSellerReviewAverages } from "../../../utils/productCardEnrichment";
 import type {
   InboxChat,
   ChatSummary,
@@ -208,7 +209,15 @@ export const useInbox = ({ currentUserId }: UseInboxProps) => {
           })
         );
 
-        setInbox(formattedInbox);
+        const reviewAvgBySellerId = await fetchSellerReviewAverages(
+          formattedInbox.map((chat) => chat.productUserId)
+        );
+        const inboxWithRating = formattedInbox.map((chat) => ({
+          ...chat,
+          productReviewAvg: reviewAvgBySellerId.get(chat.productUserId) ?? chat.productReviewAvg,
+        }));
+
+        setInbox(inboxWithRating);
         if (formattedInbox.length > 0 && !activeChatId) {
           setActiveChatId(formattedInbox[0].id);
         }
