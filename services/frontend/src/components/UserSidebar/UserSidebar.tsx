@@ -1,6 +1,7 @@
 import { NavLink } from "react-router";
 import { useUserSidebar } from "./hooks/useUserSidebar";
-
+import { ExitIcon } from "./icons/SidebarIcons";
+ 
 export const UserSidebar = () => {
   const {
     isExpanded,
@@ -54,16 +55,16 @@ export const UserSidebar = () => {
           </div>
         </div>
 
-        <nav className="flex flex-col gap-1">
+        <nav className="flex flex-col gap-1 mx-1">
           {links.map((link) => (
             <NavLink
               key={link.path}
               to={link.disabled ? "#" : link.path}
               onClick={(e) => link.disabled && e.preventDefault()}
               className={({ isActive }) =>
-                `flex bg- items-center gap-3 px-3 py-3 text-[15px] font-medium transition-all ${
+                `flex items-center gap-3 px-3 py-3 text-[15px] font-medium transition-all ${
                   isActive && !link.disabled
-                    ? "bg-accent-light shadow-md shadow-primary/20"
+                    ? "bg-slate-50 text-primary shadow-sm shadow-primary/20"
                       : "text-slate-600 hover:bg-slate-50 hover:text-primary"
                 } ${link.disabled ? "opacity-50 cursor-not-allowed" : ""}`
               }
@@ -84,14 +85,12 @@ export const UserSidebar = () => {
             </NavLink>
           ))}
 
-          <div className="mt-4 border-t border-slate-100 pt-4">
+          <div className="mt-4 border-t border-slate-100 pt-4 mx-1">
             <button
               onClick={() => void logout()}
-              className="cursor-pointer flex w-full items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-medium text-red-500 transition-all hover:bg-red-50 hover:text-red-600"
+              className="cursor-pointer flex w-full items-center gap-3 px-3 py-3 text-[15px] text-slate-600 font-medium hover:bg-slate-50 hover:text-primary hover:shadow-sm hover:shadow-primary/20"
             >
-              <span className={`text-xl transition-all duration-300 ${!isExpanded && "md:mx-auto"}`}>
-                🚪
-              </span>
+              <ExitIcon />
               <span
                 className={`whitespace-nowrap transition-all duration-300 ${
                   !isExpanded ? "hidden" : "w-auto opacity-100"

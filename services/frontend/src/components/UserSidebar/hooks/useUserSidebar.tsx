@@ -1,12 +1,21 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, ReactNode } from 'react';
 import { useAuth } from '../../../contexts/AuthContext';
 import type { AuthUser } from '../../../types/userTypes';
+import { ProductsIcon, FavoritesIcon, ChatIcon, PurchasesIcon, SalesIcon, ReviewsIcon, ProfileIcon } from '../icons/SidebarIcons';
+
+
+interface SidebarLink {
+  name: string;
+  path: string;
+  icon: ReactNode;
+  disabled?: boolean;
+}
 
 interface UserSidebarProps {
   isExpanded: boolean;
   toggleSidebar: () => void;
   currentAvatarUrl: string | null;
-  links: { name: string; path: string; icon: string; disabled?: boolean }[];
+  links: SidebarLink[]; 
   logout: () => void;
   user: AuthUser | null;
 }
@@ -25,15 +34,16 @@ export const useUserSidebar = (): UserSidebarProps => {
     ? `${apiBaseUrl}/media/${user.avatarUrl}`
     : null;
 
-  const links = [
-    { name: 'Mis productos', path: '/my-products', icon: '📦' },
-    { name: 'Favoritos', path: '/favorites', icon: '❤️' },
-    { name: 'Chat', path: '/chat', icon: '💬' },
-    { name: 'Compras', path: '/my-purchases', icon: '🛍️' },
-    { name: 'Ventas', path: '/my-sales', icon: '💰' },
-    { name: 'Valoraciones', path: '/my-reviews', icon: '⭐️' },
-    { name: 'Perfil', path: '/profile', icon: '👤' },
+const links: SidebarLink[] = [
+    { name: 'Mis productos', path: '/my-products', icon: <ProductsIcon /> },
+    { name: 'Favoritos', path: '/favorites', icon: <FavoritesIcon /> },
+    { name: 'Chat', path: '/chat', icon: <ChatIcon /> },
+    { name: 'Compras', path: '/my-purchases', icon: <PurchasesIcon /> },
+    { name: 'Ventas', path: '/my-sales', icon: <SalesIcon /> },
+    { name: 'Valoraciones', path: '/my-reviews', icon: <ReviewsIcon /> },
+    { name: 'Perfil', path: '/profile', icon: <ProfileIcon /> },
   ];
+
 
   return {
     isExpanded,
