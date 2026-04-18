@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
-import type { FormEvent } from 'react';
+import type { ChangeEvent, FormEvent } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import httpClient from '../utils/httpClient';
 import { useGeolocation } from '../hooks/useGeolocation';
@@ -12,7 +12,8 @@ export const Profile = () => {
 
   const [name, setName] = useState('');
   const [lastNames, setLastNames] = useState('');
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [uploadedAvatarUrl, setUploadedAvatarUrl] = useState<string | null>(null);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const { coordinates, geoStatus, geoError } = useGeolocation();
@@ -21,9 +22,20 @@ export const Profile = () => {
   const apiBaseUrl = useMemo(() => (import.meta.env.VITE_API_URL ?? '/api').replace(/\/$/, ''), []);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const updatePreviewUrl = (nextUrl: string | null) => {
+    setPreviewUrl((currentUrl) => {
+      if (currentUrl && currentUrl.startsWith('blob:') && currentUrl !== nextUrl) {
+        URL.revokeObjectURL(currentUrl);
+      }
+      return nextUrl;
+    });
+  };
+
   useEffect(() => {
     return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      if (previewUrl && previewUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(previewUrl);
+      }
     };
   }, [previewUrl]);
 
@@ -42,13 +54,47 @@ export const Profile = () => {
       ? { lat: savedCoordinates.lat, lng: savedCoordinates.lng }
       : null);
 
+  const handleAvatarChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+    if (!file) {
+      setUploadedAvatarUrl(null);
+      updatePreviewUrl(null);
+      return;
+    }
+
+    const localPreviewUrl = URL.createObjectURL(file);
+    updatePreviewUrl(localPreviewUrl);
+    setStatusMessage(null);
+    setIsUploadingAvatar(true);
+
+    try {
+      const avatarFilename = `img_${crypto.randomUUID()}.webp`;
+      const mediaFormData = new FormData();
+      mediaFormData.append('names', avatarFilename);
+      mediaFormData.append('avatar', file);
+
+      const mediaResponse = await httpClient.post('/media/upload', mediaFormData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+
+      const avatarPath = mediaResponse.data?.data?.files?.[0] ?? avatarFilename;
+      setUploadedAvatarUrl(avatarPath);
+      updatePreviewUrl(`${apiBaseUrl}/media/${avatarPath}`);
+    } catch {
+      setUploadedAvatarUrl(null);
+      handleAction('error', 'Error', 'No se pudo subir el avatar. Inténtalo de nuevo.');
+    } finally {
+      setIsUploadingAvatar(false);
+    }
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!user) return;
 
     const scrollY = window.scrollY;
 
-    const photoChanged = !!avatarFile;
+    const photoChanged = Boolean(uploadedAvatarUrl && uploadedAvatarUrl !== user.avatarUrl);
     const nameChanged = name !== (user.name ?? '');
     const lastNamesChanged = lastNames !== (user.lastNames ?? '');
     const anyChangeMade = photoChanged || nameChanged || lastNamesChanged;
@@ -67,21 +113,6 @@ export const Profile = () => {
     setStatusMessage(null);
 
     try {
-      let newAvatarUrl: string | undefined;
-
-      if (avatarFile) {
-        const avatarFilename = `img_${crypto.randomUUID()}.webp`;
-        const mediaFormData = new FormData();
-        mediaFormData.append('names', avatarFilename);
-        mediaFormData.append('avatar', avatarFile);
-
-        const mediaResponse = await httpClient.post('/media/upload', mediaFormData, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-        });
-
-        newAvatarUrl = mediaResponse.data?.data?.files?.[0] ?? avatarFilename;
-      }
-
       const payload: {
         name: string;
         lastNames: string;
@@ -95,15 +126,15 @@ export const Profile = () => {
         lng: coordinates.lng,
       };
 
-      if (newAvatarUrl) {
-        payload.avatarUrl = newAvatarUrl;
+      if (photoChanged && uploadedAvatarUrl) {
+        payload.avatarUrl = uploadedAvatarUrl;
       }
 
       await httpClient.put(`/auth/user/${user.id}`, payload);
       await refreshSession();
 
-      setAvatarFile(null);
-      setPreviewUrl(null);
+      setUploadedAvatarUrl(null);
+      updatePreviewUrl(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
 
       if (photoChanged) {
@@ -176,9 +207,7 @@ export const Profile = () => {
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 onChange={(event) => {
-                  const file = event.target.files?.[0] ?? null;
-                  setAvatarFile(file);
-                  if (file) setPreviewUrl(URL.createObjectURL(file));
+                  void handleAvatarChange(event);
                 }}
                 className="w-full cursor-pointer rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600 focus:outline-none"
               />
@@ -186,8 +215,8 @@ export const Profile = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    setAvatarFile(null);
-                    setPreviewUrl(null);
+                    setUploadedAvatarUrl(null);
+                    updatePreviewUrl(null);
                     if (fileInputRef.current) fileInputRef.current.value = "";
                   }}
                   className="text-[10px] font-bold uppercase text-red-500 hover:underline cursor-pointer"
@@ -229,10 +258,10 @@ export const Profile = () => {
 
         <button
           type="submit"
-          disabled={isSaving || !coordinates}
+          disabled={isSaving || isUploadingAvatar || !coordinates}
           className="cursor-pointer w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-60"
         >
-          {isSaving ? 'Guardando...' : 'Actualizar perfil'}
+          {isUploadingAvatar ? 'Subiendo avatar...' : isSaving ? 'Guardando...' : 'Actualizar perfil'}
         </button>
       </form>
 
