@@ -50,8 +50,10 @@ export const MyPurchases = () => {
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {products.map((product) => (
-            <div key={product.id} className="space-y-3">
-              <ProductCard product={product} isPrivateView={true} />
+            <div key={product.id} className="flex h-full flex-col gap-3">
+              <div className="flex-1">
+                <ProductCard product={product} isPrivateView={true} />
+              </div>
 
               {product.canReview ? (
                 <button

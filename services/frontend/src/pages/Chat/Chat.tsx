@@ -137,9 +137,11 @@ export const Chat = () => {
       </div>
 
       {/* Sidebar: Product Details */}
-      <div className="hidden w-1/4 min-w-[280px] flex-col border-l border-slate-200 bg-slate-50 p-6 lg:flex">
+      <div className="hidden w-1/4 min-w-[280px] flex-col border-l border-slate-200 bg-slate-50 p-6 lg:flex items-start">
         {activeChatProduct ? (
-          <ProductCard product={activeChatProduct} isPrivateView={true} />
+          <div className="w-full">
+            <ProductCard product={activeChatProduct} isPrivateView={true} />
+          </div>
         ) : null}
       </div>
     </div>
