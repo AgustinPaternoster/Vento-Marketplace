@@ -1,11 +1,16 @@
 import httpClient from "../../utils/httpClient";
 import { redirect, type ActionFunctionArgs } from "react-router";
-import { mapAuthActionError } from "../../utils/authActionErrors";
+import { createAuthActionError, mapAuthActionError } from "../../utils/authActionErrors";
 import { notifyAuthStateChanged } from "../../utils/authEvents";
 import { setAuthHint } from "../../utils/authHint";
 
 export const registerAction = async ({ request }: ActionFunctionArgs) => {
   const formData = await request.formData();
+  const acceptedTerms = formData.get("acceptTerms") === "on";
+
+  if (!acceptedTerms) {
+    return createAuthActionError("Debes aceptar términos y condiciones para registrarte", 400);
+  }
   
   let redirectTo = "/";
   const pendingActionData = sessionStorage.getItem('vento_pending_action');

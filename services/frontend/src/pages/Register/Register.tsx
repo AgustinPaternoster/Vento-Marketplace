@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { Form, useActionData, useLocation } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Form, Link, useActionData, useLocation } from 'react-router';
 import type { AuthActionError } from '../../utils/authActionErrors';
 import { ButtonPrimary as Button } from '../../components/ButtonPrimary';
 import { useRegisterForm } from './hooks/useRegisterForm';
@@ -14,6 +14,7 @@ export const Register = () => {
   const actionData = useActionData() as AuthActionError | undefined;
   const location = useLocation();
   const { getPendingAction, setPendingAction } = usePendingAction();
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   useEffect(() => {
     const from = location.state?.from;
@@ -95,12 +96,42 @@ export const Register = () => {
           />
         </div>
 
+        <label className="flex items-start gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
+          <input
+            id="acceptTerms"
+            name="acceptTerms"
+            type="checkbox"
+            checked={acceptedTerms}
+            onChange={(event) => setAcceptedTerms(event.target.checked)}
+            required
+            className="mt-1 h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-500"
+          />
+          <span>
+            Acepto los{' '}
+            <Link
+              to="/terms"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-slate-900 underline underline-offset-2 hover:text-slate-700"
+            >
+              términos y condiciones
+            </Link>
+            .
+          </span>
+        </label>
+
         {coordinates ? <input type="hidden" name="lat" value={coordinates.lat} /> : null}
         {coordinates ? <input type="hidden" name="lng" value={coordinates.lng} /> : null}
 
         {geoStatus !== 'success' ? (
           <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-700">
             Debes permitir el acceso a tu ubicación para continuar
+          </p>
+        ) : null}
+
+        {!acceptedTerms ? (
+          <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-700">
+            Debes aceptar los términos y condiciones para continuar
           </p>
         ) : null}
 
@@ -111,7 +142,7 @@ export const Register = () => {
         ) : null}
         <Button
           type="submit"
-          disabled={!coordinates}
+          disabled={!coordinates || !acceptedTerms}
           className="w-full bg-slate-900 text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
           Crear cuenta
