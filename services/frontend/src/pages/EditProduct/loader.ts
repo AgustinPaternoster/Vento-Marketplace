@@ -37,6 +37,10 @@ export const editProductLoader = async ({ params }: LoaderFunctionArgs) => {
       return redirect(`/product/${id}`);
     }
 
+    if (listing.state === "sold") {
+      return redirect(`/product/${id}`);
+    }
+
     const data: EditProductLoaderData = {
       id: listing.id,
       title: listing.title ?? "",

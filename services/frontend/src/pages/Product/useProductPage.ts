@@ -55,6 +55,8 @@ export const useProductPage = () => {
   }, [data.id, isOwner]);
 
   const handleOpenChat = async () => {
+    if (!user || data.state === "sold") return;
+
     try {
       setIsCreatingChat(true);
       const response = await httpClient.post("/chats", {
@@ -82,11 +84,16 @@ export const useProductPage = () => {
   };
 
   const handleOpenOfferModal = () => {
-    if (isOwner || data.state === "sold") return;
+    if (!user || isOwner || data.state === "sold") return;
     setIsOfferModalOpen(true);
   };
 
   const handleSendOffer = async (payload: { price: number; message: string }) => {
+    if (!user || isOwner || data.state === "sold") {
+      toast.error("Este producto ya no acepta ofertas");
+      return;
+    }
+
     try {
       setIsSendingOffer(true);
 
@@ -119,7 +126,11 @@ export const useProductPage = () => {
   };
 
   const handleDelete = async () => {
-    if (!data.id) return;
+    if (!data.id || data.state === "sold") {
+      toast.error("No puedes eliminar un anuncio vendido");
+      setShowDeleteConfirm(false);
+      return;
+    }
 
     try {
       setIsDeleting(true);
@@ -142,11 +153,21 @@ export const useProductPage = () => {
   };
 
   const handleEdit = () => {
+    if (data.state === "sold") {
+      toast.error("No puedes editar un anuncio vendido");
+      return;
+    }
+
     navigate(`/my-products/${data.id}/edit`);
   };
 
   const handleToggleReserve = async () => {
-    if (!isOwner) return;
+    if (!isOwner || data.state === "sold") {
+      if (data.state === "sold") {
+        toast.error("No puedes cambiar el estado de un anuncio vendido");
+      }
+      return;
+    }
 
     try {
       setIsReserving(true);
@@ -229,7 +250,7 @@ export const useProductPage = () => {
   };
 
   const handleConfirmSell = async () => {
-    if (!selectedBuyerId || !isOwner) return;
+    if (!selectedBuyerId || !isOwner || data.state === "sold") return;
 
     try {
       setIsSelling(true);
@@ -268,6 +289,7 @@ export const useProductPage = () => {
     handleOpenOfferModal,
     handleSendOffer,
     isSendingOffer,
+    isAuthenticated: Boolean(user),
     buyerDisplayName,
     isOwner,
     isDeleting,

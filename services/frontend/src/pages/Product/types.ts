@@ -78,6 +78,7 @@ export interface ProductActionButtonsProps {
   product: ProductDetail;
   onOffer: () => void;
   onContact: () => void;
+  isAuthenticated?: boolean;
   onEdit?: () => void;
   onDelete?: () => void;
   onReserve?: () => void;

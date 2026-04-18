@@ -29,6 +29,7 @@ import { Help } from './pages/Help';
 import { Rules } from './pages/Rules';
 import { SafetyTips } from './pages/SafetyTips';
 import { SellerProfile, sellerLoader } from './pages/SellerProfile';
+import { NotFound } from './pages/NotFound';
 import { FavoritesProvider } from './contexts/FavoritesContext';
 
 const GlobalScrollWrapper = () => (
@@ -175,6 +176,10 @@ export const router = createBrowserRouter([
         action: resetPasswordAction,
       },
     ]
+  },
+  {
+    path: '*',
+    element: <NotFound />,
   }
   ]
 }

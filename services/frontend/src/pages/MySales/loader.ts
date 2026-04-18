@@ -37,7 +37,8 @@ const normalizeSalesRows = (rows: SalesListingRow[], ownerId: string): Product[]
         userId: String(row.userId ?? row.sellerId ?? ownerId),
         title: String(row.title ?? 'Producto vendido'),
         description: String(row.description ?? ''),
-        price: String(row.transactionPrice ?? row.listinPrice ?? row.price ?? 0),
+        // For sales, keep card price aligned with the listing marked price.
+        price: String(row.listinPrice ?? row.price ?? row.transactionPrice ?? 0),
         state: toProductState(row.state),
         createdAt: String(row.transactionDate ?? row.listingDate ?? row.createdAt ?? new Date().toISOString()),
         latitude: toNumeric(row.latitude),

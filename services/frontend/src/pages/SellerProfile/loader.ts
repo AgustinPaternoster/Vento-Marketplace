@@ -1,7 +1,7 @@
 import { redirect, type LoaderFunctionArgs } from "react-router";
 import httpClient from "../../utils/httpClient";
 import { enrichReviews } from "../../utils/reviewUtils";
-import type { Product } from "../../types/searchTypes";
+import { enrichProductsWithCity } from "../../utils/productLocation";
 import type { SellerProfileLoaderData } from "./types";
 import { canRequestAuthMe } from "../../utils/authHint";
 
@@ -43,7 +43,8 @@ export const sellerLoader = async ({ params }: LoaderFunctionArgs): Promise<Sell
     const rawReviews = reviewsResponse.data?.data || [];
     const rawStats = statsResponse.data?.data || { totalReviews: 0, reviewAvg: 0 };
 
-    // Use shared utility for enrichment
+    // Use shared utilities for enrichment
+    const enrichedProducts = await enrichProductsWithCity(Array.isArray(rawProducts) ? rawProducts : []);
     const enrichedReviews = await enrichReviews(rawReviews);
 
     return {
@@ -55,7 +56,7 @@ export const sellerLoader = async ({ params }: LoaderFunctionArgs): Promise<Sell
           ? `Miembro desde ${new Date(user.createdAt || user.created_at).getFullYear()}`
           : "Nuevo miembro",
       },
-      products: (Array.isArray(rawProducts) ? rawProducts : []) as Product[],
+      products: enrichedProducts,
       reviews: enrichedReviews,
       stats: {
         userId: sellerId,

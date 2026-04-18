@@ -17,10 +17,6 @@ export const useMyPurchases = () => {
     navigate('/search');
   };
 
-  const handleOpenReviewsPage = () => {
-    navigate('/reviews');
-  };
-
   const handleOpenReviewModal = (product: Product) => {
     setSelectedProduct(product);
     setIsReviewModalOpen(true);
@@ -44,7 +40,6 @@ export const useMyPurchases = () => {
   return {
     products,
     handleStartShopping,
-    handleOpenReviewsPage,
     selectedProduct,
     isReviewModalOpen,
     handleOpenReviewModal,

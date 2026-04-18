@@ -24,6 +24,7 @@ export const Product = () => {
     handleOpenOfferModal,
     handleSendOffer,
     isSendingOffer,
+    isAuthenticated,
     buyerDisplayName,
     isOwner,
     isDeleting,
@@ -86,6 +87,7 @@ export const Product = () => {
             product={data}
             onOffer={handleOpenOfferModal}
             onContact={handleOpenChat}
+            isAuthenticated={isAuthenticated}
             onEdit={handleEdit}
             onReserve={handleToggleReserve}
             onSell={handleOpenSellModal}

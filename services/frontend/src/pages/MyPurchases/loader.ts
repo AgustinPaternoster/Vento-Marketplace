@@ -48,7 +48,8 @@ const normalizePurchaseRows = (
         userId: getRawProductUserId(detail),
         title: String(row.title ?? detail?.title ?? 'Producto comprado'),
         description: String(row.description ?? detail?.description ?? ''),
-        price: String(row.transactionPrice ?? row.listinPrice ?? detail?.price ?? row.price ?? 0),
+        // For purchases, show the listing marked price instead of negotiated transaction price.
+        price: String(row.listinPrice ?? detail?.price ?? row.price ?? row.transactionPrice ?? 0),
         state: toProductState(row.state ?? detail?.state),
         createdAt: String(row.transactionDate ?? row.listingDate ?? detail?.createdAt ?? detail?.created_at ?? new Date().toISOString()),
         latitude: toNumeric(row.latitude ?? detail?.latitude),

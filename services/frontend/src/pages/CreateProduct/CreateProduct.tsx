@@ -17,6 +17,7 @@ export const CreateProduct = () => {
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState('');
   const [selectedThirdLevelCategoryId, setSelectedThirdLevelCategoryId] = useState('');
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
+  const [draggedImageIndex, setDraggedImageIndex] = useState<number | null>(null);
   const imageInputRef = useRef<HTMLInputElement | null>(null);
   const submit = useSubmit();
 
@@ -53,6 +54,46 @@ export const CreateProduct = () => {
 
   const handleRemoveImage = (indexToRemove: number) => {
     setSelectedImages((currentFiles) => currentFiles.filter((_, index) => index !== indexToRemove));
+  };
+
+  const reorderImages = (fromIndex: number, toIndex: number) => {
+    if (fromIndex === toIndex) {
+      return;
+    }
+
+    setSelectedImages((currentFiles) => {
+      if (
+        fromIndex < 0 ||
+        toIndex < 0 ||
+        fromIndex >= currentFiles.length ||
+        toIndex >= currentFiles.length
+      ) {
+        return currentFiles;
+      }
+
+      const reorderedFiles = [...currentFiles];
+      const [movedFile] = reorderedFiles.splice(fromIndex, 1);
+
+      if (!movedFile) {
+        return currentFiles;
+      }
+
+      reorderedFiles.splice(toIndex, 0, movedFile);
+      return reorderedFiles;
+    });
+  };
+
+  const handleDragStartImage = (index: number) => {
+    setDraggedImageIndex(index);
+  };
+
+  const handleDropImage = (targetIndex: number) => {
+    if (draggedImageIndex === null) {
+      return;
+    }
+
+    reorderImages(draggedImageIndex, targetIndex);
+    setDraggedImageIndex(null);
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -213,15 +254,37 @@ export const CreateProduct = () => {
           <p className="text-xs text-slate-500">
             Formatos permitidos: JPG, PNG o WEBP. Máximo 2MB por archivo.
           </p>
+          {selectedImages.length > 1 ? (
+            <p className="text-xs text-slate-500">Arrastra y suelta para cambiar el orden.</p>
+          ) : null}
 
           {selectedImages.length > 0 ? (
             <ul className="space-y-2">
               {selectedImages.map((image, index) => (
                 <li
                   key={`${image.name}-${image.lastModified}-${index}`}
-                  className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
+                  draggable
+                  onDragStart={() => {
+                    handleDragStartImage(index);
+                  }}
+                  onDragOver={(event) => {
+                    event.preventDefault();
+                  }}
+                  onDrop={() => {
+                    handleDropImage(index);
+                  }}
+                  onDragEnd={() => {
+                    setDraggedImageIndex(null);
+                  }}
+                  className={`flex cursor-grab items-center justify-between rounded-lg border px-3 py-2 text-sm text-slate-700 ${
+                    draggedImageIndex === index
+                      ? 'border-blue-300 bg-blue-50/70 opacity-80'
+                      : 'border-slate-200 bg-slate-50'
+                  }`}
                 >
-                  <span className="truncate pr-3">{image.name}</span>
+                  <span className="truncate pr-3">
+                    {index + 1}. {image.name}
+                  </span>
                   <button
                     type="button"
                     onClick={() => {

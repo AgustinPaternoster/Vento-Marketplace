@@ -24,6 +24,17 @@ export const editProductAction = async ({ request, params }: ActionFunctionArgs)
 
   const formData = await request.formData();
 
+  try {
+    const listingResponse = await httpClient.get(`/catalog/listings/${listingId}`);
+    const listingState = String(listingResponse.data?.data?.state ?? "").toLowerCase();
+
+    if (listingState === "sold") {
+      return createEditProductActionError("No puedes editar un anuncio vendido", 403);
+    }
+  } catch {
+    return createEditProductActionError("No se pudo validar el estado del anuncio", 400);
+  }
+
   const existingPhotoPaths = formData
     .getAll("existingPhotoPaths")
     .map((entry) => String(entry))

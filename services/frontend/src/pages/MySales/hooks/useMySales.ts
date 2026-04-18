@@ -9,13 +9,8 @@ export const useMySales = () => {
     navigate('/my-products/new');
   };
 
-  const handleOpenReviewsPage = () => {
-    navigate('/reviews');
-  };
-
   return {
     products,
     handleStartSelling,
-    handleOpenReviewsPage,
   };
 };

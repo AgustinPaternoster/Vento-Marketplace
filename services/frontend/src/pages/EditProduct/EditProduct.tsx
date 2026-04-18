@@ -67,6 +67,8 @@ export const EditProduct = () => {
   const [selectedThirdLevelCategoryId, setSelectedThirdLevelCategoryId] = useState("");
   const [keptExistingPaths, setKeptExistingPaths] = useState<string[]>(loaderData.existingPhotos);
   const [newImages, setNewImages] = useState<File[]>([]);
+  const [draggedExistingImageIndex, setDraggedExistingImageIndex] = useState<number | null>(null);
+  const [draggedNewImageIndex, setDraggedNewImageIndex] = useState<number | null>(null);
 
   useEffect(() => {
     if (categories.length === 0 || selectedCategoryId) {
@@ -132,6 +134,60 @@ export const EditProduct = () => {
 
   const handleRemoveNewImage = (indexToRemove: number) => {
     setNewImages((currentFiles) => currentFiles.filter((_, index) => index !== indexToRemove));
+  };
+
+  const reorderExistingImages = (fromIndex: number, toIndex: number) => {
+    if (fromIndex === toIndex) {
+      return;
+    }
+
+    setKeptExistingPaths((currentPaths) => {
+      if (
+        fromIndex < 0 ||
+        toIndex < 0 ||
+        fromIndex >= currentPaths.length ||
+        toIndex >= currentPaths.length
+      ) {
+        return currentPaths;
+      }
+
+      const reorderedPaths = [...currentPaths];
+      const [movedPath] = reorderedPaths.splice(fromIndex, 1);
+
+      if (!movedPath) {
+        return currentPaths;
+      }
+
+      reorderedPaths.splice(toIndex, 0, movedPath);
+      return reorderedPaths;
+    });
+  };
+
+  const reorderNewImages = (fromIndex: number, toIndex: number) => {
+    if (fromIndex === toIndex) {
+      return;
+    }
+
+    setNewImages((currentFiles) => {
+      if (
+        fromIndex < 0 ||
+        toIndex < 0 ||
+        fromIndex >= currentFiles.length ||
+        toIndex >= currentFiles.length
+      ) {
+        return currentFiles;
+      }
+
+      const reorderedFiles = [...currentFiles];
+      const [movedFile] = reorderedFiles.splice(fromIndex, 1);
+
+      if (!movedFile) {
+        return currentFiles;
+      }
+
+      reorderedFiles.splice(toIndex, 0, movedFile);
+      return reorderedFiles;
+    });
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -309,6 +365,9 @@ export const EditProduct = () => {
           <p className="text-xs text-slate-500">
             Puedes conservar, quitar o añadir imágenes antes de guardar los cambios.
           </p>
+          {keptExistingPaths.length > 1 || previewableNewImages.length > 1 ? (
+            <p className="text-xs text-slate-500">Arrastra y suelta para cambiar el orden.</p>
+          ) : null}
 
           {keptExistingPaths.length > 0 ? (
             <div className="space-y-2">
@@ -316,13 +375,41 @@ export const EditProduct = () => {
                 Imágenes actuales
               </p>
               <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {keptExistingPaths.map((path) => (
-                  <li key={path} className="relative overflow-hidden rounded-lg border border-slate-200">
+                {keptExistingPaths.map((path, index) => (
+                  <li
+                    key={path}
+                    draggable
+                    onDragStart={() => {
+                      setDraggedExistingImageIndex(index);
+                    }}
+                    onDragOver={(event) => {
+                      event.preventDefault();
+                    }}
+                    onDrop={() => {
+                      if (draggedExistingImageIndex === null) {
+                        return;
+                      }
+
+                      reorderExistingImages(draggedExistingImageIndex, index);
+                      setDraggedExistingImageIndex(null);
+                    }}
+                    onDragEnd={() => {
+                      setDraggedExistingImageIndex(null);
+                    }}
+                    className={`relative overflow-hidden rounded-lg border ${
+                      draggedExistingImageIndex === index
+                        ? "border-blue-300 bg-blue-50/70 opacity-80"
+                        : "border-slate-200"
+                    }`}
+                  >
                     <img
                       src={`${apiBaseUrl}/media/${path}`}
                       alt="Imagen actual del anuncio"
                       className="h-28 w-full object-cover"
                     />
+                    <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-xs font-semibold text-white">
+                      {index + 1}
+                    </span>
                     <button
                       type="button"
                       onClick={() => {
@@ -345,8 +432,36 @@ export const EditProduct = () => {
               </p>
               <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {previewableNewImages.map((image, index) => (
-                  <li key={image.id} className="relative overflow-hidden rounded-lg border border-slate-200">
+                  <li
+                    key={image.id}
+                    draggable
+                    onDragStart={() => {
+                      setDraggedNewImageIndex(index);
+                    }}
+                    onDragOver={(event) => {
+                      event.preventDefault();
+                    }}
+                    onDrop={() => {
+                      if (draggedNewImageIndex === null) {
+                        return;
+                      }
+
+                      reorderNewImages(draggedNewImageIndex, index);
+                      setDraggedNewImageIndex(null);
+                    }}
+                    onDragEnd={() => {
+                      setDraggedNewImageIndex(null);
+                    }}
+                    className={`relative overflow-hidden rounded-lg border ${
+                      draggedNewImageIndex === index
+                        ? "border-blue-300 bg-blue-50/70 opacity-80"
+                        : "border-slate-200"
+                    }`}
+                  >
                     <img src={image.url} alt={image.name} className="h-28 w-full object-cover" />
+                    <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-xs font-semibold text-white">
+                      {index + 1}
+                    </span>
                     <button
                       type="button"
                       onClick={() => {
