@@ -3,30 +3,35 @@ import { ProductCard } from '../../components/ProductCard';
 import type { Product } from '../../types/searchTypes';
 import { useState, useEffect } from 'react';
 import { ButtonPrimary } from '../../components/ButtonPrimary';
+import { toast } from 'sonner';
 
 export const MyProducts = () => {
   const initialProducts = useLoaderData() as Product[];
   const [products] = useState<Product[]>(initialProducts);
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [showCreatedBanner, setShowCreatedBanner] = useState(
-    searchParams.get('created') === 'true'
-  );
 
   useEffect(() => {
-    if (!showCreatedBanner) return;
+    const created = searchParams.get('created');
+    const updated = searchParams.get('updated');
+    const deleted = searchParams.get('deleted');
 
-    setSearchParams(
-      (prev) => {
-        prev.delete('created');
-        return prev;
-      },
-      { replace: true }
-    );
+    if (created === 'true') {
+      toast.success('Producto publicado correctamente');
+    } else if (updated === 'true') {
+      toast.success('Producto actualizado correctamente');
+    } else if (deleted === 'true') {
+      toast.success('Producto eliminado correctamente');
+    }
 
-    const timer = setTimeout(() => setShowCreatedBanner(false), 2000);
-    return () => clearTimeout(timer);
-  }, [setSearchParams, showCreatedBanner]);
+    if (created || updated || deleted) {
+      const newParams = new URLSearchParams(searchParams);
+      newParams.delete('created');
+      newParams.delete('updated');
+      newParams.delete('deleted');
+      setSearchParams(newParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
@@ -46,12 +51,6 @@ export const MyProducts = () => {
           </ButtonPrimary>
         )}
       </div>
-
-      {showCreatedBanner ? (
-        <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
-          Producto publicado correctamente
-        </p>
-      ) : null}
 
       {products.length === 0 ? (
         <div className="flex min-h-75 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-100 bg-slate-50/50 p-12 text-center">

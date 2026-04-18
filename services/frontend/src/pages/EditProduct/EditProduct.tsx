@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useCallback, useState } from "react";
 import type { FormEvent } from "react";
-import { Form, useActionData, useLoaderData, useSubmit } from "react-router";
+import { Form, useActionData, useLoaderData, useSubmit, useNavigation } from "react-router";
+import { toast } from "sonner";
 import { ButtonPrimary } from "../../components/ButtonPrimary";
 import { InputText } from "../../components/InputText";
 import { InputTextarea } from "../../components/InputTextarea/InputTextarea";
 import { InputSelect } from "../../components/InputSelect/InputSelect";
 import { useCategories } from "../CreateProduct/hooks/useCategories";
 import type { EditProductActionResult, EditProductLoaderData } from "./types";
+import { ImageUploadManager, type UploadedImage } from "../../components/ImageUploadManager";
 
 type CategoryPath = {
   categoryId: string;
@@ -57,18 +59,23 @@ const findCategoryPath = (targetCategoryId: number, categories: ReturnType<typeo
 export const EditProduct = () => {
   const loaderData = useLoaderData() as EditProductLoaderData;
   const actionData = useActionData() as EditProductActionResult;
+  const navigation = useNavigation();
   const submit = useSubmit();
-  const imageInputRef = useRef<HTMLInputElement | null>(null);
-  const apiBaseUrl = useMemo(() => (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, ""), []);
   const { categories, isLoadingCategories, categoriesError } = useCategories();
 
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState("");
   const [selectedThirdLevelCategoryId, setSelectedThirdLevelCategoryId] = useState("");
-  const [keptExistingPaths, setKeptExistingPaths] = useState<string[]>(loaderData.existingPhotos);
-  const [newImages, setNewImages] = useState<File[]>([]);
-  const [draggedExistingImageIndex, setDraggedExistingImageIndex] = useState<number | null>(null);
-  const [draggedNewImageIndex, setDraggedNewImageIndex] = useState<number | null>(null);
+  const [images, setImages] = useState<UploadedImage[]>([]);
+
+  const isSubmitting = navigation.state === "submitting";
+
+  // Error feedback
+  useEffect(() => {
+    if (actionData?.status === "error") {
+      toast.error(actionData.message || "Error al actualizar el anuncio");
+    }
+  }, [actionData]);
 
   useEffect(() => {
     if (categories.length === 0 || selectedCategoryId) {
@@ -91,121 +98,72 @@ export const EditProduct = () => {
 
   const hasSubcategories = availableSubcategories.length > 0;
   const hasThirdLevelCategories = availableThirdLevelCategories.length > 0;
+
   const finalCategoryId =
     selectedThirdLevelCategoryId ||
     selectedSubcategoryId ||
     selectedCategoryId ||
     String(loaderData.categoryId || "");
-  const hasValidCategorySelection = Boolean(finalCategoryId);
-  const canSubmit = !isLoadingCategories && !categoriesError && hasValidCategorySelection;
 
-  const previewableNewImages = useMemo(
-    () =>
-      newImages.map((image, index) => ({
-        id: `${image.name}-${image.lastModified}-${index}`,
-        name: image.name,
-        url: URL.createObjectURL(image),
-      })),
-    [newImages]
-  );
-
-  useEffect(() => {
-    return () => {
-      previewableNewImages.forEach((image) => {
-        URL.revokeObjectURL(image.url);
-      });
-    };
-  }, [previewableNewImages]);
-
-  const handleNewImagesChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const incomingFiles = Array.from(event.target.files ?? []);
-
-    if (incomingFiles.length === 0) {
-      return;
-    }
-
-    setNewImages((currentFiles) => [...currentFiles, ...incomingFiles]);
-    event.target.value = "";
-  };
-
-  const handleRemoveExistingImage = (pathToRemove: string) => {
-    setKeptExistingPaths((currentPaths) => currentPaths.filter((path) => path !== pathToRemove));
-  };
-
-  const handleRemoveNewImage = (indexToRemove: number) => {
-    setNewImages((currentFiles) => currentFiles.filter((_, index) => index !== indexToRemove));
-  };
-
-  const reorderExistingImages = (fromIndex: number, toIndex: number) => {
-    if (fromIndex === toIndex) {
-      return;
-    }
-
-    setKeptExistingPaths((currentPaths) => {
-      if (
-        fromIndex < 0 ||
-        toIndex < 0 ||
-        fromIndex >= currentPaths.length ||
-        toIndex >= currentPaths.length
-      ) {
-        return currentPaths;
-      }
-
-      const reorderedPaths = [...currentPaths];
-      const [movedPath] = reorderedPaths.splice(fromIndex, 1);
-
-      if (!movedPath) {
-        return currentPaths;
-      }
-
-      reorderedPaths.splice(toIndex, 0, movedPath);
-      return reorderedPaths;
-    });
-  };
-
-  const reorderNewImages = (fromIndex: number, toIndex: number) => {
-    if (fromIndex === toIndex) {
-      return;
-    }
-
-    setNewImages((currentFiles) => {
-      if (
-        fromIndex < 0 ||
-        toIndex < 0 ||
-        fromIndex >= currentFiles.length ||
-        toIndex >= currentFiles.length
-      ) {
-        return currentFiles;
-      }
-
-      const reorderedFiles = [...currentFiles];
-      const [movedFile] = reorderedFiles.splice(fromIndex, 1);
-
-      if (!movedFile) {
-        return currentFiles;
-      }
-
-      reorderedFiles.splice(toIndex, 0, movedFile);
-      return reorderedFiles;
-    });
-  };
+  const handleImagesChange = useCallback((newImages: UploadedImage[]) => {
+    setImages(newImages);
+  }, []);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const formData = new FormData(event.currentTarget);
-    formData.delete("images");
-    formData.delete("existingPhotoPaths");
+    
+    const title = String(formData.get("title") ?? "").trim();
+    const description = String(formData.get("description") ?? "").trim();
+    const priceStr = String(formData.get("price") ?? "").trim();
+    const price = Number(priceStr);
 
-    keptExistingPaths.forEach((path) => {
-      formData.append("existingPhotoPaths", path);
-    });
+    if (!title) {
+      toast.warning("El título es obligatorio");
+      return;
+    }
+    if (title.length < 3) {
+      toast.warning("El título debe tener al menos 3 caracteres");
+      return;
+    }
 
-    newImages.forEach((file) => {
-      formData.append("images", file);
-    });
+    if (!description) {
+      toast.warning("La descripción es obligatoria");
+      return;
+    }
 
-    submit(formData, {
+    if (!priceStr) {
+      toast.warning("El precio es obligatorio");
+      return;
+    }
+    if (isNaN(price) || price <= 0) {
+      toast.warning("El precio debe ser un número mayor a 0");
+      return;
+    }
+
+    if (!finalCategoryId) {
+      toast.warning("Debes seleccionar una categoría");
+      return;
+    }
+
+    const finalFormData = new FormData(event.currentTarget);
+    finalFormData.delete("images");
+
+    const photosMetadata = images.map((img) => {
+      if (img.existingPath) {
+        return { type: "existing", value: img.existingPath };
+      }
+      if (img.file) {
+        finalFormData.append("images", img.file);
+        return { type: "new", value: img.id };
+      }
+      return null;
+    }).filter(Boolean);
+
+    finalFormData.append("photosMetadata", JSON.stringify(photosMetadata));
+
+    submit(finalFormData, {
       method: "post",
       encType: "multipart/form-data",
     });
@@ -219,40 +177,25 @@ export const EditProduct = () => {
         <p className="text-sm text-slate-500">Actualiza la información de tu producto</p>
       </div>
 
-      {isLoadingCategories ? (
-        <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">
-          Cargando categorías...
-        </p>
-      ) : null}
-      {categoriesError ? (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-          {categoriesError}
-        </p>
-      ) : null}
-
       <Form
         method="post"
         encType="multipart/form-data"
         onSubmit={handleSubmit}
         className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
+        noValidate
       >
         <InputText
           id="title"
           name="title"
           label="Título"
-          placeholder={loaderData.title}
           defaultValue={loaderData.title}
-          minLength={3}
-          required
         />
 
         <InputTextarea
           id="description"
           name="description"
           label="Descripción"
-          placeholder={loaderData.description}
           defaultValue={loaderData.description}
-          required
           rows={4}
         />
 
@@ -262,18 +205,13 @@ export const EditProduct = () => {
             name="price"
             type="number"
             label="Precio (€)"
-            min={1}
-            step="0.01"
-            placeholder={String(loaderData.price)}
             defaultValue={String(loaderData.price)}
-            required
           />
 
           <InputSelect
             id="category"
             name="category"
             label="Categoría"
-            required
             disabled={isLoadingCategories || Boolean(categoriesError)}
             value={selectedCategoryId}
             onChange={(event) => {
@@ -336,168 +274,19 @@ export const EditProduct = () => {
         <input type="hidden" name="latitude" value={String(loaderData.latitude)} />
         <input type="hidden" name="longitude" value={String(loaderData.longitude)} />
 
-        <div className="space-y-2">
-          <label htmlFor="images" className="mb-2 block text-sm font-medium text-slate-700">
-            Imágenes
-          </label>
-
-          <ButtonPrimary
-            type="button"
-            onClick={() => {
-              imageInputRef.current?.click();
-            }}
-            className="border border-slate-300 bg-white text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-          >
-            Añadir imágenes
-          </ButtonPrimary>
-
-          <input
-            ref={imageInputRef}
-            id="images"
-            name="images"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            multiple
-            onChange={handleNewImagesChange}
-            className="sr-only"
-          />
-
-          <p className="text-xs text-slate-500">
-            Puedes conservar, quitar o añadir imágenes antes de guardar los cambios.
-          </p>
-          {keptExistingPaths.length > 1 || previewableNewImages.length > 1 ? (
-            <p className="text-xs text-slate-500">Arrastra y suelta para cambiar el orden.</p>
-          ) : null}
-
-          {keptExistingPaths.length > 0 ? (
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Imágenes actuales
-              </p>
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {keptExistingPaths.map((path, index) => (
-                  <li
-                    key={path}
-                    draggable
-                    onDragStart={() => {
-                      setDraggedExistingImageIndex(index);
-                    }}
-                    onDragOver={(event) => {
-                      event.preventDefault();
-                    }}
-                    onDrop={() => {
-                      if (draggedExistingImageIndex === null) {
-                        return;
-                      }
-
-                      reorderExistingImages(draggedExistingImageIndex, index);
-                      setDraggedExistingImageIndex(null);
-                    }}
-                    onDragEnd={() => {
-                      setDraggedExistingImageIndex(null);
-                    }}
-                    className={`relative overflow-hidden rounded-lg border ${
-                      draggedExistingImageIndex === index
-                        ? "border-blue-300 bg-blue-50/70 opacity-80"
-                        : "border-slate-200"
-                    }`}
-                  >
-                    <img
-                      src={`${apiBaseUrl}/media/${path}`}
-                      alt="Imagen actual del anuncio"
-                      className="h-28 w-full object-cover"
-                    />
-                    <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-xs font-semibold text-white">
-                      {index + 1}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        handleRemoveExistingImage(path);
-                      }}
-                      className="absolute right-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-xs font-semibold text-white"
-                    >
-                      Quitar
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-
-          {previewableNewImages.length > 0 ? (
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Nuevas imágenes
-              </p>
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {previewableNewImages.map((image, index) => (
-                  <li
-                    key={image.id}
-                    draggable
-                    onDragStart={() => {
-                      setDraggedNewImageIndex(index);
-                    }}
-                    onDragOver={(event) => {
-                      event.preventDefault();
-                    }}
-                    onDrop={() => {
-                      if (draggedNewImageIndex === null) {
-                        return;
-                      }
-
-                      reorderNewImages(draggedNewImageIndex, index);
-                      setDraggedNewImageIndex(null);
-                    }}
-                    onDragEnd={() => {
-                      setDraggedNewImageIndex(null);
-                    }}
-                    className={`relative overflow-hidden rounded-lg border ${
-                      draggedNewImageIndex === index
-                        ? "border-blue-300 bg-blue-50/70 opacity-80"
-                        : "border-slate-200"
-                    }`}
-                  >
-                    <img src={image.url} alt={image.name} className="h-28 w-full object-cover" />
-                    <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-xs font-semibold text-white">
-                      {index + 1}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        handleRemoveNewImage(index);
-                      }}
-                      className="absolute right-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-xs font-semibold text-white"
-                    >
-                      Quitar
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </div>
-
-        {!hasValidCategorySelection ? (
-          <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-700">
-            Debes seleccionar una categoría para actualizar
-          </p>
-        ) : null}
+        <ImageUploadManager 
+          initialExistingImages={loaderData.existingPhotos}
+          onImagesChange={handleImagesChange}
+        />
 
         <ButtonPrimary
           type="submit"
-          disabled={!canSubmit}
-          className="w-full bg-slate-900 text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+          disabled={isSubmitting}
+          className="w-full bg-slate-900 text-white hover:bg-slate-800 disabled:cursor-wait disabled:opacity-60"
         >
-          Guardar cambios
+          {isSubmitting ? "Guardando..." : "Guardar cambios"}
         </ButtonPrimary>
       </Form>
-
-      {actionData?.status === "error" ? (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-          {actionData.message}
-        </p>
-      ) : null}
     </div>
   );
 };

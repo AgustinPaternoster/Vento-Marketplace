@@ -35,20 +35,16 @@ export const editProductAction = async ({ request, params }: ActionFunctionArgs)
     return createEditProductActionError("No se pudo validar el estado del anuncio", 400);
   }
 
-  const existingPhotoPaths = formData
-    .getAll("existingPhotoPaths")
-    .map((entry) => String(entry))
-    .filter(Boolean);
+  const photosMetadataRaw = String(formData.get("photosMetadata") ?? "");
+  const photosMetadata: Array<{ type: "existing" | "new"; value: string }> = photosMetadataRaw
+    ? JSON.parse(photosMetadataRaw)
+    : [];
 
   const imageFiles = formData
     .getAll("images")
     .filter((entry): entry is File => entry instanceof File && entry.size > 0);
 
-  const photos: Array<{ path: string; position: number }> = [];
-  existingPhotoPaths.forEach((path, index) => {
-    photos.push({ path, position: index + 1 });
-  });
-
+  let uploadedFiles: string[] = [];
   if (imageFiles.length > 0) {
     try {
       const mediaFormData = new FormData();
@@ -65,10 +61,7 @@ export const editProductAction = async ({ request, params }: ActionFunctionArgs)
         },
       });
 
-      const uploadedFiles: string[] = mediaResponse.data?.data?.files ?? [];
-      uploadedFiles.forEach((path, index) => {
-        photos.push({ path, position: existingPhotoPaths.length + index + 1 });
-      });
+      uploadedFiles = mediaResponse.data?.data?.files ?? [];
     } catch (error: unknown) {
       const backendMessage = axios.isAxiosError<{ message?: string }>(error)
         ? error.response?.data?.message
@@ -81,6 +74,37 @@ export const editProductAction = async ({ request, params }: ActionFunctionArgs)
       );
     }
   }
+
+  const photos: Array<{ path: string; position: number }> = [];
+
+  if (photosMetadata.length > 0) {
+    let newImageIndex = 0;
+    photosMetadata.forEach((meta, index) => {
+      if (meta.type === "existing") {
+        photos.push({ path: meta.value, position: index + 1 });
+      } else if (meta.type === "new") {
+        const path = uploadedFiles[newImageIndex];
+        if (path) {
+          photos.push({ path, position: index + 1 });
+          newImageIndex++;
+        }
+      }
+    });
+  } else {
+    const existingPhotoPaths = formData
+      .getAll("existingPhotoPaths")
+      .map((entry) => String(entry))
+      .filter(Boolean);
+
+    existingPhotoPaths.forEach((path, index) => {
+      photos.push({ path, position: index + 1 });
+    });
+
+    uploadedFiles.forEach((path, index) => {
+      photos.push({ path, position: existingPhotoPaths.length + index + 1 });
+    });
+  }
+
 
   const latitude = Number(formData.get("latitude") ?? 0);
   const longitude = Number(formData.get("longitude") ?? 0);
