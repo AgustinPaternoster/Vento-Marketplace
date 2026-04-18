@@ -7,6 +7,7 @@ const SLIDES = [
     title: 'Encuentra lo que necesitas',
     subtitle: 'El mejor mercado de segunda mano en tu bolsillo.',
     cta: 'Comprar',
+    link: '/search',
     bgColor: 'bg-teal-500',
     image:
       'https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=1200&q=80',
@@ -16,6 +17,7 @@ const SLIDES = [
     title: 'Dale otra oportunidad a tus cosas',
     subtitle: 'Vende lo que no usas en menos de un minuto.',
     cta: 'Vender',
+    link: '/my-products/new',
     bgColor: 'bg-indigo-600',
     image:
       'https://images.unsplash.com/photo-1510672277783-ea03bdd8b602?q=80&w=2080&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
@@ -25,6 +27,7 @@ const SLIDES = [
     title: 'Compra y vende de forma consciente',
     subtitle: 'Se parte del consumo responsable.',
     cta: 'Vender',
+    link: '/my-products/new',
     bgColor: 'bg-indigo-600',
     image:
       'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
@@ -74,7 +77,10 @@ export const HeroSlider = () => {
               </p>
               
               <div className="h-14 flex items-center">
-                <button onClick={() => {navigate("/login")}} className="rounded-full h-10 px-6 text-md font-bold text-white transition bg-[var(--color-primary)] hover:bg-[var(--color-primary-light)] cursor-pointer">
+                <button 
+                  onClick={() => navigate(slide.link)} 
+                  className="rounded-full h-10 px-6 text-md font-bold text-white transition bg-[var(--color-primary)] hover:bg-[var(--color-primary-light)] cursor-pointer"
+                >
                   {slide.cta}
                 </button>
               </div>
