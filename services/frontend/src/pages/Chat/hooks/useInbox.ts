@@ -11,9 +11,10 @@ import type {
 
 interface UseInboxProps {
   currentUserId?: string;
+  autoSelect?: boolean;
 }
 
-export const useInbox = ({ currentUserId }: UseInboxProps) => {
+export const useInbox = ({ currentUserId, autoSelect = true }: UseInboxProps) => {
   const [inbox, setInbox] = useState<InboxChat[]>([]);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
   const apiBaseUrl = (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, "");
@@ -218,14 +219,14 @@ export const useInbox = ({ currentUserId }: UseInboxProps) => {
         }));
 
         setInbox(inboxWithRating);
-        if (formattedInbox.length > 0 && !activeChatId) {
+        if (autoSelect && formattedInbox.length > 0 && !activeChatId) {
           setActiveChatId(formattedInbox[0].id);
         }
       }
     } catch (err) {
       console.error("Error fetching inbox data:", err);
     }
-  }, [currentUserId, activeChatId, apiBaseUrl]);
+  }, [currentUserId, activeChatId, apiBaseUrl, autoSelect]);
 
   useEffect(() => {
     loadInbox();

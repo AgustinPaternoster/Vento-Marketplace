@@ -106,7 +106,7 @@ export const CreateProduct = () => {
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6">
+    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 pb-20 lg:px-10 lg:pt-10 lg:pb-16">
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Publicar</p>
         <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">Nuevo producto</h1>

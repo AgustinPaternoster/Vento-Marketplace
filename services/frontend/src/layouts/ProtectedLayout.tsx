@@ -31,9 +31,11 @@ export const ProtectedLayout = () => {
   }
 
   return (
-    <>
+    <div className="flex h-dvh flex-col">
       <Header />
-      <Outlet />
-    </>
+      <div className="min-h-0 flex-1">
+        <Outlet />
+      </div>
+    </div>
   );
 };
