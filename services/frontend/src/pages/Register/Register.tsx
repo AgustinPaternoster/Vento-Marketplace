@@ -31,8 +31,10 @@ export const Register = () => {
     geoStatus,
     geoError,
     formErrors,
+    avatarError,
     handleOnChange,
     handleOnBlur,
+    handleAvatarChange,
     handleSubmit,
   } = useRegisterForm();
   return (
@@ -92,8 +94,13 @@ export const Register = () => {
             id="avatar"
             name="avatar"
             accept="image/jpeg,image/png,image/webp"
+            onChange={handleAvatarChange}
+            aria-invalid={Boolean(avatarError)}
             className="w-full rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600"
           />
+          <p className={`text-xs ${avatarError ? 'text-red-600' : 'text-slate-400'}`}>
+            {avatarError || 'Formatos: JPG, PNG, WEBP (Máx. 2MB)'}
+          </p>
         </div>
 
         <label className="flex items-start gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
@@ -142,7 +149,7 @@ export const Register = () => {
         ) : null}
         <Button
           type="submit"
-          disabled={!coordinates || !acceptedTerms}
+          disabled={!coordinates || !acceptedTerms || Boolean(avatarError)}
           className="w-full bg-slate-900 text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
           Crear cuenta

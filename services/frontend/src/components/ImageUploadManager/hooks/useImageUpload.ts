@@ -1,5 +1,8 @@
 import { useState, useCallback, useEffect, useMemo } from 'react';
+import { toast } from 'sonner';
 import type { UploadedImage } from '../types';
+
+const MAX_IMAGE_SIZE_BYTES = 2 * 1024 * 1024;
 
 export const useImageUpload = (
   initialExistingImages: string[] = [],
@@ -38,7 +41,24 @@ export const useImageUpload = (
         file,
       }));
 
-      return [...prev, ...newItems];
+      const acceptedItems: UploadedImage[] = [];
+      let rejectedOversizeCount = 0;
+
+      newItems.forEach((item) => {
+        if ((item.file?.size ?? 0) > MAX_IMAGE_SIZE_BYTES) {
+          rejectedOversizeCount += 1;
+          URL.revokeObjectURL(item.previewUrl);
+          return;
+        }
+
+        acceptedItems.push(item);
+      });
+
+      if (rejectedOversizeCount > 0) {
+        toast.warning('imagen demasiado grande');
+      }
+
+      return [...prev, ...acceptedItems];
     });
   }, [maxFiles]);
 
