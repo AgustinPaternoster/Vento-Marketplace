@@ -25,7 +25,7 @@ coverage/
 
 # --- Environment Variables & Secrets (CRITICAL) ---
 # Never commit keys, passwords, or local configs
-.env
+.envip
 .env.local
 .env.*.local
 *.pem
