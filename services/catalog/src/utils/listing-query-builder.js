@@ -14,16 +14,16 @@ export async function buildSearchQuery(request, query)
         userId = null;
     }
     sqlData.push(userId);
-    
+
     sqlBlocks.sqlbase = buildSqlBaseClause(query,state,sqlData);
     sqlBlocks.reviewsAvg = `
         review_average AS (
         SELECT l.user_id , ROUND(AVG(r.stars),1) AS reviewavg
         from listings AS l
-        LEFT JOIN reviews AS r ON l.id = r.listing_id 
+        LEFT JOIN reviews AS r ON l.id = r.listing_id
         GROUP BY l.user_id)
     `;
-    sqlBlocks.photos = 
+    sqlBlocks.photos =
         `CTE_photos AS (
         SELECT p.listing_id , JSON_AGG(JSON_BUILD_OBJECT('photoId', id, 'path', path, 'position', position) ORDER BY position) AS photos
         FROM photos AS p
@@ -33,10 +33,10 @@ export async function buildSearchQuery(request, query)
         l.created_at AS "createdAt", ST_X(l.location) AS longitude, ST_Y(l.location) as latitude,
         f.name AS "categoryName" ,f.id  AS "categoryId",  p.photos , w.id NOTNULL AS wishlist , a.reviewAvg AS "reviewAvg"
         FROM hierachy f`;
-    sqlBlocks.count = 
+    sqlBlocks.count =
         `SELECT COUNT(DISTINCT  l.id)
         FROM hierachy f \n`;
-    sqlBlocks.joins = 
+    sqlBlocks.joins =
         `JOIN listing_categories AS lc ON lc.categorie_id = f.id
         JOIN listings AS l ON l.id = lc.listing_id
         LEFT JOIN wishlists AS w ON l.id = w.listing_id AND w.user_id = $1`
@@ -61,7 +61,7 @@ function buildSqlBaseClause(query , state , sqlData)
     }
     else
         categoryId += "parent_id IS NULL";
-    const sqlStatement = 
+    const sqlStatement =
         `WITH RECURSIVE hierachy AS (
         SELECT id , name , parent_id
         FROM categories
@@ -79,7 +79,7 @@ function buildSqlBaseClause(query , state , sqlData)
 function buildWhereClause(query, state, sqlData){
     let parameters ="";
     const filterArr= [];
-    const filterMap = { 
+    const filterMap = {
         get minPrice() {return  `price >= ${parameters}`;},
         get maxPrice() {return `price <= ${parameters}`;},
         get timeFilter() { return `created_at >= CURRENT_DATE - (INTERVAL '1 DAYS' * ${parameters} )`;},
@@ -104,22 +104,22 @@ function buildWhereClause(query, state, sqlData){
                         sqlData.push(query[value]);
                 }
             }
-    if(Object.hasOwn(query, 'lng') && Object.hasOwn(query, 'lat') && Object.hasOwn(query, 'radius')) 
+    if(Object.hasOwn(query, 'lng') && Object.hasOwn(query, 'lat') && Object.hasOwn(query, 'radius'))
         filterArr.push(buildGeoFilter(query,state,sqlData));
     return `WHERE ${filterArr.join(" AND ")}`;
 }
 
 function buildOrderByClause(query)
-{   
-    const lng = Object.hasOwn(query,"lng") ? query.lng: 40.41680711317895;
-    const lat = Object.hasOwn(query,"lat") ? query.lat: -3.703429994493817;
+{
+    const lng = Object.hasOwn(query,"lng") ? query.lng: -3.703429994493817;
+    const lat = Object.hasOwn(query,"lat") ? query.lat: 40.41680711317895;
     let orderBy = "ORDER BY ";
     const orderMap = {
-        "price_low_to_high": "price ASC",
-        "price_high_to_low": "price DESC",
-        "newest":  "l.created_at DESC",
-        "closest": `l.location::geography <-> ST_SetSRID(ST_Point(${lng}, ${lat}), 4326)`,
-    };    
+        "price_low_to_high": "price ASC, l.id ASC",
+        "price_high_to_low": "price DESC, l.id DESC",
+        "newest":  "l.created_at DESC, l.id DESC",
+        "closest": `l.location::geography <-> ST_SetSRID(ST_Point(${lng}, ${lat}), 4326), l.id ASC`,
+    };
     if(Object.hasOwn(query, "orderBy") && query.orderBy !== "closest" )
         orderBy += orderMap[query.orderBy];
     else
@@ -147,14 +147,14 @@ function buildOffsetClause(query, state, sqlData)
 function buildGeoFilter(query , state ,sqlData)
 {
     const parameters = [];
-    const geodata= 
+    const geodata=
     {
         "lng" : "",
         "lat": "",
         "radius": "",
     };
     geodata.lng = query.lng;
-    geodata.lat = query.lat;    
+    geodata.lat = query.lat;
     geodata.radius = query.radius * 1000;
     for(const value in geodata)
     {

@@ -87,12 +87,23 @@ const validatePriceFilters = (filters: { minPrice: string; maxPrice: string }) =
   return '';
 };
 
+const dedupeProductsById = (products: Product[]) => {
+  const seen = new Set<string>();
+  return products.filter((product) => {
+    if (seen.has(product.id)) {
+      return false;
+    }
+    seen.add(product.id);
+    return true;
+  });
+};
+
 export const useSearchLogic = (initialData: SearchLoaderData): UseSearchLogicResult => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const userHasCoordinates = hasUserCoordinates(user?.coordinates?.lat, user?.coordinates?.lng);
 
-  const [allProducts, setAllProducts] = useState<Product[]>(initialData.products);
+  const [allProducts, setAllProducts] = useState<Product[]>(() => dedupeProductsById(initialData.products));
   const [currentPage, setCurrentPage] = useState(initialData.currentPage);
   const [totalItems, setTotalItems] = useState(initialData.totalItems);
   const [isLoading, setIsLoading] = useState(false);
@@ -107,10 +118,10 @@ export const useSearchLogic = (initialData: SearchLoaderData): UseSearchLogicRes
   const [priceError, setPriceError] = useState('');
 
   useEffect(() => {
-    setAllProducts(initialData.products);
+    setAllProducts(dedupeProductsById(initialData.products));
     setCurrentPage(initialData.currentPage);
     setTotalItems(initialData.totalItems);
-    setHasMore(initialData.products.length < initialData.totalItems);
+    setHasMore(dedupeProductsById(initialData.products).length < initialData.totalItems);
     currentPageRef.current = initialData.currentPage;
     isFetchingRef.current = false;
     setLocalFilters(buildInitialFilters(initialData.filters, userHasCoordinates));
@@ -138,6 +149,7 @@ export const useSearchLogic = (initialData: SearchLoaderData): UseSearchLogicRes
     ) {
       normalizedFilters.lat = userLat.toString();
       normalizedFilters.lng = userLng.toString();
+      normalizedFilters.capitalId = '';
     } else {
       normalizedFilters.originType = 'capital';
       normalizedFilters.capitalId = toSafeCapitalId(normalizedFilters.capitalId);
@@ -159,7 +171,9 @@ export const useSearchLogic = (initialData: SearchLoaderData): UseSearchLogicRes
     if (filters.keywords) params.set('keywords', filters.keywords);
     if (filters.orderBy) params.set('orderBy', filters.orderBy);
     if (filters.originType) params.set('originType', filters.originType);
-    if (filters.capitalId) params.set('capitalId', filters.capitalId);
+    if (filters.originType === 'capital' && filters.capitalId) {
+      params.set('capitalId', filters.capitalId);
+    }
 
     params.set('lat', filters.lat);
     params.set('lng', filters.lng);
@@ -186,8 +200,8 @@ export const useSearchLogic = (initialData: SearchLoaderData): UseSearchLogicRes
       const newProducts = await enrichProductsWithCity(fetchedProducts);
       const newTotalItems = parseInt(response.data.data?.total_items?.[0]?.count ?? '0', 10);
 
-      setAllProducts((prev) => {
-        const mergedProducts = [...prev, ...newProducts];
+      setAllProducts((prev: Product[]) => {
+        const mergedProducts = dedupeProductsById([...prev, ...newProducts]);
         setHasMore(mergedProducts.length < newTotalItems);
         return mergedProducts;
       });
@@ -288,7 +302,7 @@ export const useSearchLogic = (initialData: SearchLoaderData): UseSearchLogicRes
   };
 
   const handleRadiusPreviewChange = (value: string) => {
-    setLocalFilters((prevFilters) => ({
+    setLocalFilters((prevFilters: LocalFilters) => ({
       ...prevFilters,
       radius: normalizeRadius(value),
     }));
