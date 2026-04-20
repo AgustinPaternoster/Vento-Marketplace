@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useNavigate, Link, useLocation } from "react-router";
 import { useAuth } from "../../contexts/AuthContext";
 
@@ -7,10 +6,9 @@ export const User = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isAuthenticated, isLoading, logout } = useAuth();
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '/api').replace(/\/$/, '');
   const avatarUrl = user?.avatarUrl ? `${apiBaseUrl}/media/${user.avatarUrl}` : null;
-  // const fullName = `${user?.name ?? ''} ${user?.lastNames ?? ''}`.trim() || 'Usuario';
+  const fullName = `${user?.name.split(" ")[0] ?? ''} ${user?.lastNames.split(" ")[0] ?? ''}`.trim() || 'Usuario';
 
   const handleLogin = () => {
     navigate("/login", { state: { from: location.pathname + location.search } });
@@ -20,14 +18,6 @@ export const User = () => {
     navigate("/register", { state: { from: location.pathname + location.search } });
   };
 
-  const handleLogout = async () => {
-    setIsLoggingOut(true);
-    try {
-      await logout();
-    } finally {
-      setIsLoggingOut(false);
-    }
-  };
 
   if (isLoading) {
     return (
@@ -76,7 +66,7 @@ export const User = () => {
 
   return (
     <div className="flex items-center gap-3">
-      <Link to="/profile" className="flex items-center gap-2 transition hover:opacity-80">
+      <Link to="/profile" className="flex items-center gap-2 mx-2 transition hover:opacity-80">
         {avatarUrl ? (
           <img
             src={avatarUrl}
@@ -94,17 +84,9 @@ export const User = () => {
         )
       }
         <span className="hidden text-sm font-medium text-slate-700 sm:inline">
-          {user?.name ?? 'Usuario'}
+          {fullName ?? 'Usuario'}
         </span>
       </Link>
-      <button
-        type="button"
-        onClick={handleLogout}
-        disabled={isLoggingOut}
-        className="cursor-pointer rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {isLoggingOut ? 'Cerrando...' : 'Cerrar sesión'}
-      </button>
     </div>
   );
 };

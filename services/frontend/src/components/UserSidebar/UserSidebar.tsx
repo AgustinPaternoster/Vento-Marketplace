@@ -49,7 +49,7 @@ export const UserSidebar = () => {
           
           <div className={`transition-all duration-300 ${!isExpanded ? "md:opacity-0 md:h-0 overflow-hidden" : "opacity-100"}`}>
             <h3 className="whitespace-nowrap text-lg font-bold text-slate-900">
-              {user?.name} {user?.lastNames}
+              {user?.name.split(" ")[0]} {user?.lastNames.split(" ")[0]}
             </h3>
             <p className="text-sm text-slate-500">{user?.email}</p>
           </div>
