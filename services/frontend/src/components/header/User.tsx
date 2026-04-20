@@ -5,7 +5,7 @@ import { useAuth } from "../../contexts/AuthContext";
 export const User = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const { user, isAuthenticated, isLoading} = useAuth();
   const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '/api').replace(/\/$/, '');
   const avatarUrl = user?.avatarUrl ? `${apiBaseUrl}/media/${user.avatarUrl}` : null;
   const fullName = `${user?.name.split(" ")[0] ?? ''} ${user?.lastNames.split(" ")[0] ?? ''}`.trim() || 'Usuario';
@@ -50,8 +50,8 @@ export const User = () => {
         </button>
 
         <div className="md:hidden">
-          <Link 
-            to="/login" 
+          <Link
+            to="/login"
             state={{ from: location.pathname + location.search }}
             aria-label="Ir a iniciar sesión"
           >
@@ -73,7 +73,7 @@ export const User = () => {
             alt={`Avatar de ${user?.name ?? 'Usuario'}`}
             className="h-9 w-9 rounded-full object-contain"
           />
-        ) : 
+        ) :
         (
           <div
             className={`flex h-10 w-10 rounded-full items-center  justify-center bg-primary/10 font-bold text-primary transition-all duration-300"

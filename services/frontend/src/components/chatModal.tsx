@@ -48,7 +48,6 @@ export const ChatModal = ({ seller, productId, conversationId, onClose }: ChatMo
 			conversationId: conversationId,
 			content: message,
 		});
-	console.log(`Sent to ${seller.name} (Product: ${productId}):`, message);
 	onClose();
   } catch (error) {
 	console.error("Error sending message:", error);
@@ -76,7 +75,7 @@ export const ChatModal = ({ seller, productId, conversationId, onClose }: ChatMo
             ✕
           </button>
         </div>
-        
+
         {/* Historial de Chat (Centro) */}
         <div className="flex-1 overflow-y-auto p-6 bg-slate-50/50 min-h-[150px]">
           {isLoadingHistory ? (
@@ -109,17 +108,17 @@ export const ChatModal = ({ seller, productId, conversationId, onClose }: ChatMo
           />
 
           <div className="flex justify-end gap-3">
-            <button 
-              type="button" 
-              onClick={onClose} 
+            <button
+              type="button"
+              onClick={onClose}
               disabled={isSubmitting}
               className="rounded-full px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors disabled:opacity-50"
             >
               Cancelar
             </button>
-            <button 
-              type="submit" 
-              disabled={isSubmitting || !message.trim()} 
+            <button
+              type="submit"
+              disabled={isSubmitting || !message.trim()}
               className="rounded-full bg-teal-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-teal-600 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? "Enviando..." : "Enviar mensaje"}
