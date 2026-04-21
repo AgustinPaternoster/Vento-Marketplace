@@ -4,6 +4,7 @@ import type { RawProduct } from "../Product/types";
 import type { AuthSuccessResponse } from "../../types/authTypes";
 import type { EditProductLoaderData } from "./types";
 import { canRequestAuthMe } from "../../utils/authHint";
+import { notify } from "../../utils/notifications";
 
 const FALLBACK_LAT = 41.3851;
 const FALLBACK_LNG = 2.1734;
@@ -56,8 +57,8 @@ export const editProductLoader = async ({ params }: LoaderFunctionArgs) => {
     };
 
     return data;
-  } catch (error) {
-    console.error("Failed to load edit product page:", error);
+  } catch {
+    notify('error', 'Error de edición', 'No se ha podido cargar el anuncio para editar.');
     return redirect("/404");
   }
 };

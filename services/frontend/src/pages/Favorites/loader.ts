@@ -1,6 +1,7 @@
 import httpClient from '../../utils/httpClient';
 import type { Product } from '../../types/searchTypes';
 import { enrichProductsForCard } from '../../utils/productCardEnrichment';
+import { notify } from '../../utils/notifications';
 
 export const favoritesLoader = async () => {
   try {
@@ -16,7 +17,7 @@ export const favoritesLoader = async () => {
     ) {
       return [];
     }
-    console.error('Failed to fetch favorites:', error);
+    notify('error', 'Error de conexión', 'No hemos podido cargar tus favoritos.');
     return [];
   }
 };

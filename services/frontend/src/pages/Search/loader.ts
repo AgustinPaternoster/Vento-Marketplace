@@ -3,6 +3,7 @@ import httpClient from '../../utils/httpClient';
 import { enrichProductsWithCity } from '../../utils/productLocation';
 import type { Product } from '../../types/searchTypes';
 import type { SearchLoaderData, SearchParams } from './types';
+import { notify } from '../../utils/notifications';
 
 export const searchLoader = async ({ request }: LoaderFunctionArgs): Promise<SearchLoaderData> => {
   const url = new URL(request.url);
@@ -50,8 +51,8 @@ export const searchLoader = async ({ request }: LoaderFunctionArgs): Promise<Sea
       currentPage,
       filters: searchParams,
     };
-  } catch (error) {
-    console.error('Failed to load products:', error);
+  } catch {
+    notify('error', 'Error de búsqueda', 'No se han podido cargar los productos.');
     return {
       products: [],
       totalItems: 0,

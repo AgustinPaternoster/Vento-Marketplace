@@ -3,6 +3,7 @@ import type { Product } from '../../types/searchTypes';
 import { enrichProductsForCard } from '../../utils/productCardEnrichment';
 import { canRequestAuthMe } from '../../utils/authHint';
 import { isResponseStatus, normalizeSalesRows, type SalesListingRow } from './utils';
+import { notify } from '../../utils/notifications';
 
 const getOwnerId = async (): Promise<string> => {
   if (!canRequestAuthMe()) {
@@ -38,7 +39,6 @@ const loadSoldProducts = async (ownerId: string): Promise<Product[]> => {
     if (isResponseStatus(error, 401)) {
       throw error;
     }
-    console.error('Failed to fetch sold listings, using fallback:', error);
   }
 
   return loadSoldProductsFallback();
@@ -53,7 +53,7 @@ export const mySalesLoader = async () => {
     if (isResponseStatus(error, 401)) {
       return [];
     }
-    console.error('Failed to fetch my sales:', error);
+    notify('error', 'Error de conexión', 'No hemos podido cargar tus ventas.');
     return [];
   }
 };

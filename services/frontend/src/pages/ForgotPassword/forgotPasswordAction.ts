@@ -27,9 +27,7 @@ export async function forgotPasswordAction({
       status: "success",
       message: response.data.message || "Si el email está registrado, recibirás un enlace de recuperación",
     };
-  } catch (error) {
-    console.error("Forgot password error:", error);
-    
+  } catch {
     return {
       status: "error",
       message: "Error al procesar la solicitud. Inténtalo más tarde.",

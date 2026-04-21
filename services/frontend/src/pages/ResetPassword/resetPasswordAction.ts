@@ -48,8 +48,6 @@ export async function resetPasswordAction({
       message: response.data.message || "Contraseña actualizada exitosamente",
     };
   } catch (error) {
-    console.error("Reset password error:", error);
-    
     const axiosError = error as AxiosErrorResponse;
     const errorMessage = axiosError.response?.data?.message || "Error al restablecer la contraseña. Inténtalo más tarde.";
     

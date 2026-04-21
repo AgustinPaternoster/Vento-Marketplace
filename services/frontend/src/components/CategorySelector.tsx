@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import httpClient from '../utils/httpClient';
 import type { CategoryTree } from '../types/searchTypes';
+import { notify } from '../utils/notifications';
 
 interface CategorySelectorProps {
   selectedCategoryId: string;
@@ -19,8 +20,8 @@ export const CategorySelector = ({ selectedCategoryId, onCategoryChange }: Categ
         const response = await httpClient.get('/catalog/categories/tree');
         const categories: CategoryTree[] = response.data.data ?? [];
         setCategoryTree(categories);
-      } catch (error) {
-        console.error('Failed to load categories:', error);
+      } catch {
+        notify('error', 'Error de conexión', 'No se han podido cargar las categorías.');
       } finally {
         setLoading(false);
       }

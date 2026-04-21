@@ -36,7 +36,6 @@ export const SellerProfile = () => {
   }, [user, seller, navigate]);
 
   if (!seller) {
-    console.error("No seller data received from loader.");
     return (
       <div className="flex justify-center items-center h-screen">
         <p className="text-slate-500">Error cargando el perfil del vendedor.</p>

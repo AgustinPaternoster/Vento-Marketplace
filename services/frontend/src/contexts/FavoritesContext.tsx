@@ -4,6 +4,7 @@ import httpClient from '../utils/httpClient';
 import { useAuth } from './AuthContext';
 import { usePendingAction } from '../hooks/usePendingAction';
 import type { Product } from '../types/searchTypes';
+import { notify } from '../utils/notifications';
 
 interface FavoritesContextType {
   favoriteIds: Set<string>;
@@ -41,8 +42,7 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const wishlist: Product[] = response.data.data ?? [];
       const ids = new Set(wishlist.map((p) => p.id));
       setFavoriteIds(ids);
-    } catch (error) {
-      console.error('Failed to fetch wishlist:', error);
+    } catch {
       setFavoriteIds(new Set());
     } finally {
       setIsWishlistLoading(false);
@@ -86,8 +86,8 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           try {
             await httpClient.post('/catalog/wishlist', { listingId: productId });
             await fetchWishlist();
-          } catch (error) {
-            console.error('Failed to execute pending favorite action:', error);
+          } catch {
+            // Silent
           }
           clearPendingAction();
         }
@@ -120,9 +120,14 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       return;
     }
 
-    togglingIdsRef.current.add(productId);
-
     const isFav = favoriteIds.has(productId);
+
+    if (!isFav && product.state === 'sold') {
+      notify('info', 'Producto vendido', 'Este producto ya no está disponible y no se puede añadir a favoritos.');
+      return;
+    }
+
+    togglingIdsRef.current.add(productId);
 
     setFavoriteIds((prev) => {
       const next = new Set(prev);
@@ -140,8 +145,8 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       } else {
         await httpClient.post('/catalog/wishlist', { listingId: productId });
       }
-    } catch (error) {
-      console.error('Failed to toggle favorite:', error);
+    } catch {
+      notify('error', 'Favoritos', 'No se pudo actualizar tu lista de favoritos.');
       // Revert on error
       setFavoriteIds((prev) => {
         const next = new Set(prev);

@@ -99,8 +99,7 @@ export const enrichReviews = async (rawReviews: RawReview[]): Promise<ReviewWith
         includeFallbackBuyerMetadata: true,
       })
     );
-  } catch (error: unknown) {
-    console.error('Error enriching reviews:', error);
+  } catch {
     return rawReviews.map((review) => normalizeReview(review));
   }
 };

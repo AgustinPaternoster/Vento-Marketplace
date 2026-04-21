@@ -104,6 +104,16 @@ export const Profile = () => {
       return;
     }
 
+    if (name.trim().length < 2) {
+      handleAction("warning", "Nombre demasiado corto", "Tu nombre debe tener al menos 2 caracteres.");
+      return;
+    }
+
+    if (lastNames.trim().length < 2) {
+      handleAction("warning", "Apellidos demasiado cortos", "Tus apellidos deben tener al menos 2 caracteres.");
+      return;
+    }
+
     if (!coordinates) {
       setStatusMessage('La geolocalización es obligatoria para actualizar el perfil');
       return;

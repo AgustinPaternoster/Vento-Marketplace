@@ -47,8 +47,8 @@ export const useProductPage = () => {
         const count = await getWishlistCount(data.id);
         setFavoritesCount(count);
         seedWishlistCount(data.id, count);
-      } catch (error) {
-        console.error('Failed to fetch favorites count:', error);
+      } catch {
+        // Silently fail for background stats
       }
     };
 
@@ -74,11 +74,7 @@ export const useProductPage = () => {
           ? error.message
           : "Error desconocido";
 
-      console.error(
-        "Error DETALLADO al iniciar conversación:",
-        axios.isAxiosError(error) ? error.response?.data || error : error,
-      );
-      alert(`Fallo en el servidor: ${errorMessage}`);
+      toast.error(`No se pudo iniciar el chat: ${errorMessage}`);
     } finally {
       setIsCreatingChat(false);
     }
@@ -145,7 +141,6 @@ export const useProductPage = () => {
           ? error.message
           : "Error desconocido";
 
-      console.error("Error al eliminar producto:", error);
       toast.error(`No se pudo eliminar el anuncio: ${errorMessage}`);
     } finally {
       setIsDeleting(false);

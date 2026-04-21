@@ -10,8 +10,8 @@ const loadCacheFromStorage = (): Map<string, string> => {
       const parsed = JSON.parse(stored) as Record<string, string>;
       return new Map(Object.entries(parsed));
     }
-  } catch (error) {
-    console.warn('Failed to load city cache from storage:', error);
+  } catch {
+    // Silent
   }
   return new Map();
 };
@@ -21,8 +21,8 @@ const saveCacheToStorage = (cache: Map<string, string>) => {
   try {
     const obj = Object.fromEntries(cache.entries());
     sessionStorage.setItem(CACHE_KEY, JSON.stringify(obj));
-  } catch (error) {
-    console.warn('Failed to save city cache to storage:', error);
+  } catch {
+    // Silent
   }
 };
 

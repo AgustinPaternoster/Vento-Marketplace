@@ -9,6 +9,7 @@ import { formatCurrency } from '../../utils/formatCurrency';
 import { useFavorites } from '../../contexts/FavoritesContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { getWishlistCount, seedWishlistCount } from '../../utils/wishlistCount';
+import { notify } from '../../utils/notifications';
 
 export const ProductCard = ({ 
   product, 
@@ -33,8 +34,8 @@ export const ProductCard = ({
     try {
       const count = await getWishlistCount(product.id);
       setFavoritesCount(count);
-    } catch (error) {
-      console.error('Failed to fetch favorites count:', error);
+    } catch {
+      // Silent fail
     }
   }, [product.id, shouldShowFavoriteControl]);
 
@@ -65,10 +66,10 @@ export const ProductCard = ({
         seedWishlistCount(product.id, nextCount);
 
         await toggleFavorite(product);
-      } catch (error) {
+      } catch {
         setFavoritesCount(favoritesCount);
         seedWishlistCount(product.id, favoritesCount);
-        console.error('Error toggling favorite and fetching count:', error);
+        notify('error', 'Favoritos', 'No se pudo actualizar tu lista de favoritos.');
       }
     }
   };

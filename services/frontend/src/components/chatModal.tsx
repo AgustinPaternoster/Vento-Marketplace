@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import httpClient from '../utils/httpClient';
+import { notify } from '../utils/notifications';
 
 interface ChatModalProps {
   seller: { id: string | number; name: string; memberSince?: string };
@@ -25,8 +26,8 @@ export const ChatModal = ({ seller, productId, conversationId, onClose }: ChatMo
 	  try {
 		const response = await httpClient.get(`/chats/${conversationId}/messages`);
 		setChatHistory(response.data || []);
-	  } catch (error) {
-		console.error("Error loading chat history:", error);
+	  } catch {
+		notify('error', 'Chat', 'No se ha podido cargar el historial de mensajes.');
 	  } finally {
 		setIsLoadingHistory(false);
 	  }
@@ -49,8 +50,8 @@ export const ChatModal = ({ seller, productId, conversationId, onClose }: ChatMo
 			content: message,
 		});
 	onClose();
-  } catch (error) {
-	console.error("Error sending message:", error);
+  } catch {
+	notify('error', 'Chat', 'No se pudo enviar el mensaje.');
   }	 finally {	setIsSubmitting(false);} //Deactivate loading state regardless of success or failure
   };
 

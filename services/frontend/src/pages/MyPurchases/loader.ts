@@ -5,6 +5,7 @@ import { enrichProductsForCard } from '../../utils/productCardEnrichment';
 import type { RawReview } from '../../types/reviewTypes';
 import type { RawProduct } from '../Product/types';
 import { canRequestAuthMe } from '../../utils/authHint';
+import { notify } from '../../utils/notifications';
 
 type PurchaseListingRow = Partial<Product> & {
   listingId?: string;
@@ -156,7 +157,7 @@ export const myPurchasesLoader = async () => {
     ) {
       return [];
     }
-    console.error('Failed to fetch my purchases:', error);
+    notify('error', 'Error de conexión', 'No hemos podido cargar tus compras.');
     return [];
   }
 };

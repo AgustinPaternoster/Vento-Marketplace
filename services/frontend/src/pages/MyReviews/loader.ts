@@ -2,6 +2,7 @@ import httpClient from '../../utils/httpClient';
 import { enrichReviews } from '../../utils/reviewUtils';
 import type { ReviewStats, ReviewWithBuyer, RawReview } from '../../types/reviewTypes';
 import { canRequestAuthMe, setAuthHint } from '../../utils/authHint';
+import { notify } from '../../utils/notifications';
 
 export interface MyReviewsLoaderData {
   reviews: ReviewWithBuyer[];
@@ -62,7 +63,7 @@ export const myReviewsLoader = async (): Promise<MyReviewsLoaderData> => {
       return EMPTY_MY_REVIEWS_DATA;
     }
 
-    console.error('Failed to fetch and enrich my reviews:', error);
+    notify('error', 'Error de conexión', 'No hemos podido cargar tus valoraciones.');
     return EMPTY_MY_REVIEWS_DATA;
   }
 };

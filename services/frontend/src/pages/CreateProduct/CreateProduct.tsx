@@ -61,8 +61,8 @@ export const CreateProduct = () => {
       toast.warning('El título es obligatorio');
       return;
     }
-    if (title.length < 3) {
-      toast.warning('El título debe tener al menos 3 caracteres');
+    if (title.length < 5) {
+      toast.warning('El título debe tener al menos 5 caracteres');
       return;
     }
 
@@ -70,13 +70,17 @@ export const CreateProduct = () => {
       toast.warning('La descripción es obligatoria');
       return;
     }
+    if (description.length > 700) {
+      toast.warning('La descripción no puede superar los 700 caracteres');
+      return;
+    }
 
     if (!priceStr) {
       toast.warning('El precio es obligatorio');
       return;
     }
-    if (isNaN(price) || price <= 0) {
-      toast.warning('El precio debe ser un número mayor a 0');
+    if (isNaN(price) || price < 0) {
+      toast.warning('El precio no puede ser negativo');
       return;
     }
 

@@ -4,6 +4,7 @@ import { enrichReviews } from "../../utils/reviewUtils";
 import { enrichProductsWithCity } from "../../utils/productLocation";
 import type { SellerProfileLoaderData } from "./types";
 import { canRequestAuthMe } from "../../utils/authHint";
+import { notify } from "../../utils/notifications";
 
 export const sellerLoader = async ({ params }: LoaderFunctionArgs): Promise<SellerProfileLoaderData | Response> => {
   try {
@@ -65,8 +66,8 @@ export const sellerLoader = async ({ params }: LoaderFunctionArgs): Promise<Sell
       }
     };
 
-  } catch (error) {
-    console.error("Error loading seller profile:", error);
+  } catch {
+    notify('error', 'Error de perfil', 'No se ha podido cargar el perfil del vendedor.');
     return redirect("/");
   }
 };

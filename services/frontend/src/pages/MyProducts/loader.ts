@@ -1,6 +1,7 @@
 import httpClient from '../../utils/httpClient';
 import type { Product } from '../../types/searchTypes';
 import { enrichProductsWithCity } from '../../utils/productLocation';
+import { notify } from '../../utils/notifications';
 
 export const myProductsLoader = async () => {
   try {
@@ -19,7 +20,7 @@ export const myProductsLoader = async () => {
       // This ensures usePendingAction is used correctly in the UI layer
       return [];
     }
-    console.error('Failed to fetch my products:', error);
+    notify('error', 'Error de conexión', 'No hemos podido cargar tus productos.');
     return [];
   }
 };

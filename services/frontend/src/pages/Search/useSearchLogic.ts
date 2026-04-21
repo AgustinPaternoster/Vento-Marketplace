@@ -4,6 +4,7 @@ import httpClient from '../../utils/httpClient';
 import { useAuth } from '../../contexts/AuthContext';
 import { enrichProductsWithCity } from '../../utils/productLocation';
 import type { Product } from '../../types/searchTypes';
+import { notify } from '../../utils/notifications';
 import {
   DEFAULT_RADIUS_KM,
   MADRID_CAPITAL_ID,
@@ -208,8 +209,8 @@ export const useSearchLogic = (initialData: SearchLoaderData): UseSearchLogicRes
       setCurrentPage(nextPage);
       currentPageRef.current = nextPage;
       setTotalItems(newTotalItems);
-    } catch (error) {
-      console.error('Failed to load more products:', error);
+    } catch {
+      notify('error', 'Error de búsqueda', 'No se han podido cargar más productos.');
     } finally {
       isFetchingRef.current = false;
       setIsLoading(false);
