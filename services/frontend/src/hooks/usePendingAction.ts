@@ -20,6 +20,7 @@ export const usePendingAction = () => {
     try {
       return JSON.parse(data) as PendingAction;
     } catch {
+      sessionStorage.removeItem(STORAGE_KEY);
       return null;
     }
   }, []);

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import httpClient from "../../utils/httpClient";
 import { useAuth } from "../../contexts/AuthContext";
 import type { ProductDetail, SaleCandidate } from "./types";
+import { getWishlistCount, seedWishlistCount } from "../../utils/wishlistCount";
 
 type ChatSummaryForSale = {
   productId?: string | number;
@@ -43,9 +44,9 @@ export const useProductPage = () => {
 
     const fetchFavCount = async () => {
       try {
-        const response = await httpClient.get(`/catalog/wishlist/count/${data.id}`);
-        const countValue = response.data.data?.TotalWishlistCount;
-        setFavoritesCount(countValue ? parseInt(String(countValue), 10) : 0);
+        const count = await getWishlistCount(data.id);
+        setFavoritesCount(count);
+        seedWishlistCount(data.id, count);
       } catch (error) {
         console.error('Failed to fetch favorites count:', error);
       }

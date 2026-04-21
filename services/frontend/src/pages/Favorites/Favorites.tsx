@@ -1,12 +1,19 @@
+import { useEffect } from 'react';
 import { useLoaderData, useNavigate } from 'react-router';
 import { ProductCard } from '../../components/ProductCard';
 import { useSyncedFavorites } from '../../hooks/useSyncedFavorites';
 import type { Product } from '../../types/searchTypes';
+import { useFavorites } from '../../contexts/FavoritesContext';
 
 export const Favorites = () => {
   const initialFavorites = useLoaderData() as Product[];
   const navigate = useNavigate();
+  const { syncWishlistFromProducts } = useFavorites();
   const displayedFavorites = useSyncedFavorites(initialFavorites);
+
+  useEffect(() => {
+    syncWishlistFromProducts(initialFavorites);
+  }, [initialFavorites, syncWishlistFromProducts]);
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6 px-6 pb-20 lg:px-10 lg:pt-10 lg:pb-16">

@@ -13,11 +13,12 @@ export const registerAction = async ({ request }: ActionFunctionArgs) => {
   }
   
   let redirectTo = "/";
+  let pendingAction: { type?: string; redirectTo?: string } | null = null;
   const pendingActionData = sessionStorage.getItem('vento_pending_action');
   if (pendingActionData) {
     try {
-      const action = JSON.parse(pendingActionData);
-      redirectTo = action.redirectTo || "/";
+      pendingAction = JSON.parse(pendingActionData) as { type?: string; redirectTo?: string };
+      redirectTo = pendingAction.redirectTo || "/";
     } catch {
     }
   }
@@ -59,6 +60,10 @@ export const registerAction = async ({ request }: ActionFunctionArgs) => {
     setAuthHint(true);
 
     notifyAuthStateChanged();
+
+    if (pendingAction?.type === 'REDIRECT_ONLY') {
+      sessionStorage.removeItem('vento_pending_action');
+    }
 
     return redirect(redirectTo);
   } catch (error) {

@@ -46,6 +46,10 @@ export const loginAction = async ({ request }: ActionFunctionArgs) => {
       redirectTo = "/my-products";
     }
 
+    if (pendingAction?.type === 'REDIRECT_ONLY') {
+      sessionStorage.removeItem('vento_pending_action');
+    }
+
     return redirect(redirectTo);
   } catch (error) {
     return mapAuthActionError("login", error);

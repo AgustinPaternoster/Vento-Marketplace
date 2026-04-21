@@ -8,7 +8,7 @@ import { type ProductCardProps } from './types';
 import { formatCurrency } from '../../utils/formatCurrency';
 import { useFavorites } from '../../contexts/FavoritesContext';
 import { useAuth } from '../../contexts/AuthContext';
-import httpClient from '../../utils/httpClient';
+import { getWishlistCount, seedWishlistCount } from '../../utils/wishlistCount';
 
 export const ProductCard = ({ 
   product, 
@@ -20,25 +20,37 @@ export const ProductCard = ({
   const images = getProductImages(photos);
   const { user } = useAuth();
   const isOwner = !!user && user.id === userId;
+  const shouldShowFavoriteControl = !isPrivateView && !isOwner;
 
   const { isFavorite: isFavoriteContext, toggleFavorite } = useFavorites();
   const isFavorite = isFavoriteProp ?? isFavoriteContext(product.id);
   const [favoritesCount, setFavoritesCount] = useState<number>(product.favoritesCount ?? 0);
 
   const fetchFavCount = useCallback(async () => {
+    if (!shouldShowFavoriteControl) {
+      return;
+    }
     try {
-      const response = await httpClient.get(`/catalog/wishlist/count/${product.id}`);
-      const countValue = response.data.data?.TotalWishlistCount;
-      const count = countValue ? parseInt(String(countValue), 10) : 0;
+      const count = await getWishlistCount(product.id);
       setFavoritesCount(count);
     } catch (error) {
       console.error('Failed to fetch favorites count:', error);
     }
-  }, [product.id]);
+  }, [product.id, shouldShowFavoriteControl]);
 
   useEffect(() => {
+    if (!shouldShowFavoriteControl) {
+      return;
+    }
+
+    if (typeof product.favoritesCount === 'number') {
+      setFavoritesCount(product.favoritesCount);
+      seedWishlistCount(product.id, product.favoritesCount);
+      return;
+    }
+
     fetchFavCount();
-  }, [fetchFavCount]);
+  }, [fetchFavCount, product.id, product.favoritesCount, shouldShowFavoriteControl]);
 
   const handleToggleFavorite = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -48,9 +60,14 @@ export const ProductCard = ({
       onToggleFavoriteProp(product.id);
     } else {
       try {
+        const nextCount = Math.max(0, favoritesCount + (isFavorite ? -1 : 1));
+        setFavoritesCount(nextCount);
+        seedWishlistCount(product.id, nextCount);
+
         await toggleFavorite(product);
-        await fetchFavCount();
       } catch (error) {
+        setFavoritesCount(favoritesCount);
+        seedWishlistCount(product.id, favoritesCount);
         console.error('Error toggling favorite and fetching count:', error);
       }
     }

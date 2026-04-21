@@ -14,8 +14,6 @@ export const favoritesLoader = async () => {
       'response' in error &&
       (error as { response: { status: number } }).response?.status === 401
     ) {
-      // Return empty array and let ProtectedLayout handle the redirect to /login
-      // This ensures usePendingAction is used correctly in the UI layer
       return [];
     }
     console.error('Failed to fetch favorites:', error);
