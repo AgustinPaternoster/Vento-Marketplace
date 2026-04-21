@@ -31,6 +31,7 @@ import { SafetyTips } from './pages/SafetyTips';
 import { SellerProfile, sellerLoader } from './pages/SellerProfile';
 import { NotFound } from './pages/NotFound';
 import { FavoritesProvider } from './contexts/FavoritesContext';
+import { RootHydrateFallback } from './components/RootHydrateFallback';
 
 const GlobalScrollWrapper = () => (
   <FavoritesProvider>
@@ -42,6 +43,7 @@ const GlobalScrollWrapper = () => (
 export const router = createBrowserRouter([
   {
     element: <GlobalScrollWrapper />,
+    hydrateFallbackElement: <RootHydrateFallback />,
     children: [
     {
     path: '/',
