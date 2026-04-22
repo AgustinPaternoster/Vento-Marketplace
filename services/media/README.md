@@ -37,7 +37,7 @@ curl -X POST https://localhost/api/media/upload \
 
 **Validaciones:**
 - ✅ Formatos: `.jpg`, `.png`, `.webp` únicamente
-- ✅ Tamaño: Max 2MB por imagen
+- ✅ Tamaño: Max 5MB por imagen
 - ✅ Cantidad: Max 8 imágenes por request
 - ✅ Al menos 1 imagen requerida
 
@@ -102,7 +102,7 @@ const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 ### 2. Límites de Tamaño
 ```javascript
 limits: {
-  fileSize: 2 * 1024 * 1024,  // 2MB por archivo
+  fileSize: 5 * 1024 * 1024,  // 5MB por archivo
   files: 8                     // Máximo 8 archivos
 }
 ```
@@ -214,7 +214,7 @@ docker exec tr_media ls -lh /uploads/
 |--------|-------|-------|
 | 400 | No files uploaded | Request sin archivos |
 | 400 | Invalid file format | Formato no permitido |
-| 413 | File too large | Archivo > 2MB |
+| 413 | File too large | Archivo > 5MB |
 | 404 | Image not found | Imagen no existe en GET |
 | 500 | Internal server error | Error de procesamiento |
 

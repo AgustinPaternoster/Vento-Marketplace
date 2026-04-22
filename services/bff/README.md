@@ -26,16 +26,16 @@ Frontend → https://localhost/api/auth/signin
 
 ### 1. Rate Limiting (Nginx)
 ```nginx
-# 500 peticiones/minuto por IP + 200 burst
-limit_req_zone $binary_remote_addr zone=api_limit:10m rate=500r/m;
-limit_req zone=api_limit burst=200 nodelay;
+# 10000 peticiones/minuto por IP + 4000 burst
+limit_req_zone $binary_remote_addr zone=api_limit:10m rate=10000r/m;
+limit_req zone=api_limit burst=4000 nodelay;
 ```
 
 | Escenario | Resultado |
 |-----------|-----------|
 | Navegación normal (~20 req/min) | ✅ Permitido |
 | App real-time (~300 req/min) | ✅ Permitido |
-| Petición #701+ | ❌ HTTP 503 |
+| Petición #14001+ | ❌ HTTP 503 |
 
 ### 2. Headers de Seguridad (Nginx)
 ```nginx

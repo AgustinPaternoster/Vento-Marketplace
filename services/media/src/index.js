@@ -11,7 +11,7 @@ const SERVICE_NAME = process.env.SERVICE_NAME || 'Media Service';
 const PORT = parseInt(process.env.PORT) || 3003;
 const HOST = process.env.HOST || '0.0.0.0';
 const UPLOAD_DIR = process.env.UPLOAD_DIR || '/uploads';
-const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
 const fastify = Fastify({ logger: true });
 

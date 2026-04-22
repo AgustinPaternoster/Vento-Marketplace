@@ -7,7 +7,7 @@ import { unlink } from 'fs/promises';
 const UPLOAD_DIR = process.env.UPLOAD_DIR || '/uploads';
 const SERVICE_SECRET = process.env.SERVICE_SECRET;
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
 function isValidFileType(mimetype) {
   return ALLOWED_MIME_TYPES.includes(mimetype);
