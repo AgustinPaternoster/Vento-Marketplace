@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 const GOOGLE_MAPS_SCRIPT_ID = "google-maps-javascript-api";
+const GOOGLE_MAPS_CALLBACK_NAME = "__ventoGoogleMapsInit";
 
 let googleMapsScriptPromise: Promise<void> | null = null;
 
 type GoogleMapsWindow = Window & {
+  [GOOGLE_MAPS_CALLBACK_NAME]?: () => void;
   google?: {
     maps?: {
       Map: new (element: HTMLElement, options: Record<string, unknown>) => {
@@ -32,20 +34,42 @@ const loadGoogleMapsScript = (apiKey: string): Promise<void> => {
   googleMapsScriptPromise = new Promise((resolve, reject) => {
     const existingScript = document.getElementById(GOOGLE_MAPS_SCRIPT_ID) as HTMLScriptElement | null;
 
+    const onReady = () => {
+      resolve();
+      try {
+        delete mapsWindow[GOOGLE_MAPS_CALLBACK_NAME];
+      } catch {
+        mapsWindow[GOOGLE_MAPS_CALLBACK_NAME] = undefined;
+      }
+    };
+
+    mapsWindow[GOOGLE_MAPS_CALLBACK_NAME] = onReady;
+
     if (existingScript) {
-      existingScript.addEventListener("load", () => resolve(), { once: true });
+      if (mapsWindow.google?.maps) {
+        onReady();
+        return;
+      }
+
+      existingScript.addEventListener("load", () => {
+        if (mapsWindow.google?.maps) {
+          onReady();
+        }
+      }, { once: true });
       existingScript.addEventListener("error", () => reject(new Error("Google Maps script failed to load.")), { once: true });
       return;
     }
 
     const script = document.createElement("script");
     script.id = GOOGLE_MAPS_SCRIPT_ID;
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}`;
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&loading=async&callback=${GOOGLE_MAPS_CALLBACK_NAME}`;
     script.async = true;
     script.defer = true;
 
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error("Google Maps script failed to load."));
+    script.onerror = () => {
+      googleMapsScriptPromise = null;
+      reject(new Error("Google Maps script failed to load."));
+    };
 
     document.head.appendChild(script);
   });
